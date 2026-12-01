@@ -13,17 +13,17 @@
 // - CSS/JS/Schriften/Bilder der App mit ?v=… (Version) oder fester Datei: aus dem Cache, sonst vom Netz und merken.
 //   Neue Versionen haben eine neue Adresse (?v=Änderungszeit), veraltete Dateien gibt es dadurch nicht.
 // - API und alles andere: nicht abfangen.
-const cacheName = 'fuelstat-v9';
-// v2 (#206): die Fahrzeugseite mit Reitern gibt es nicht mehr, gemerkt werden Start und die Ansichten
-const seitenCache = 'fuelstat-seiten-v2';
-const bilderCache = 'fuelstat-bilder-v1';
+const cacheName = 'biazu-v10';
+// v3 (#207): neuer Name; v2 (#206): die Fahrzeugseite mit Reitern gibt es nicht mehr, gemerkt werden Start und die Ansichten
+const seitenCache = 'biazu-seiten-v3';
+const bilderCache = 'biazu-bilder-v2';
 const SEITEN_MAX = 20;
 const BILDER_MAX = 60;
 const SEITEN_MAX_ALTER = 7 * 24 * 60 * 60 * 1000;
 const vorab = [
   './images/platzhalter.jpg',
-  './images/icon-192x192.png',
-  './images/new-icon-512x512.png'
+  './images/marke/icon-192.png',
+  './images/marke/icon-512.png'
 ];
 
 self.addEventListener('install', (event) => {
@@ -83,8 +83,8 @@ async function bildMerken(url, antwort) {
   const schluessel = bildSchluessel(url);
   const vorhanden = await cache.match(schluessel);
   // Schon frisch gemerkt (unter einem Tag): nicht bei jedem Seitenaufruf neu schreiben
-  if (vorhanden && Date.now() - (Number(vorhanden.headers.get('X-Fuelstat-Gespeichert')) || 0) < 24 * 60 * 60 * 1000) return;
-  const kopf = new Headers({ 'Content-Type': typ, 'X-Fuelstat-Gespeichert': String(Date.now()) });
+  if (vorhanden && Date.now() - (Number(vorhanden.headers.get('X-Biazu-Gespeichert')) || 0) < 24 * 60 * 60 * 1000) return;
+  const kopf = new Headers({ 'Content-Type': typ, 'X-Biazu-Gespeichert': String(Date.now()) });
   await cache.delete(schluessel);
   await cache.put(schluessel, new Response(await antwort.blob(), { status: 200, headers: kopf }));
   const alle = await cache.keys();
@@ -95,7 +95,7 @@ async function gemerktesBild(url) {
   const cache = await caches.open(bilderCache);
   const treffer = await cache.match(bildSchluessel(url));
   if (!treffer) return null;
-  if (Date.now() - (Number(treffer.headers.get('X-Fuelstat-Gespeichert')) || 0) > SEITEN_MAX_ALTER) {
+  if (Date.now() - (Number(treffer.headers.get('X-Biazu-Gespeichert')) || 0) > SEITEN_MAX_ALTER) {
     await cache.delete(bildSchluessel(url));
     return null;
   }
@@ -106,7 +106,7 @@ async function seiteMerken(req, antwort) {
   const typ = antwort.headers.get('Content-Type') || '';
   if (!antwort.ok || antwort.type !== 'basic' || !typ.includes('text/html')) return;
   const kopf = new Headers(antwort.headers);
-  kopf.set('X-Fuelstat-Gespeichert', String(Date.now()));
+  kopf.set('X-Biazu-Gespeichert', String(Date.now()));
   const gemerkt = new Response(await antwort.blob(), { status: 200, headers: kopf });
   const cache = await caches.open(seitenCache);
   // Vorher löschen, damit die Seite ans Ende rückt: keys() liefert die Einträge in Einfügereihenfolge
@@ -121,7 +121,7 @@ async function gemerkteSeite(url) {
   const cache = await caches.open(seitenCache);
   const treffer = await cache.match(url);
   if (!treffer) return null;
-  const zeit = Number(treffer.headers.get('X-Fuelstat-Gespeichert')) || 0;
+  const zeit = Number(treffer.headers.get('X-Biazu-Gespeichert')) || 0;
   if (Date.now() - zeit > SEITEN_MAX_ALTER) {
     await cache.delete(url);
     return null;
@@ -139,7 +139,7 @@ async function offlineSeite() {
     : '';
   return new Response(
     '<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
-    + '<title>Offline – Fuelstat</title><body style="font-family:system-ui;padding:2rem;text-align:center">'
+    + '<title>Offline – Biazu</title><body style="font-family:system-ui;padding:2rem;text-align:center">'
     + '<h1>Keine Verbindung</h1><p>Diese Seite ist offline nicht verfügbar. Bitte später erneut versuchen.</p>'
     + link
     + '<p><a href="" onclick="location.reload();return false">Erneut versuchen</a></p></html>',
@@ -233,11 +233,11 @@ self.addEventListener('push', (event) => {
     if (u.origin === new URL(scope).origin) ziel = u.href;
   } catch (e) { /* Startseite */ }
   const badge = Number.isInteger(d.badge) && 'setAppBadge' in self.navigator ? self.navigator.setAppBadge(d.badge).catch(() => {}) : null;
-  event.waitUntil(Promise.all([self.registration.showNotification(d.title || 'Fuelstat', {
+  event.waitUntil(Promise.all([self.registration.showNotification(d.title || 'Biazu', {
     body: d.body || '',
     tag: d.tag || undefined,
     renotify: Boolean(d.tag),
-    icon: scope + 'images/icon-192x192.png',
+    icon: scope + 'images/marke/icon-192.png',
     data: { url: ziel }
   }), badge]));
 });

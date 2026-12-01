@@ -30,8 +30,8 @@ $email = ($b['email'] ?? '') !== '' ? htmlspecialchars(str_replace('@', '[at]', 
   <h2 class="h5">Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV</h2>
   <p><?= $anschrift ?></p>
 
-  <h2 class="h5">Über Fuelstat</h2>
-  <p>Fuelstat ist ein privates, nicht-kommerzielles Projekt und befindet sich in der Beta-Phase. Die Nutzung ist kostenlos. Es gibt keine Werbung und kein Tracking.</p>
+  <h2 class="h5">Über <?= appNameHtml() ?></h2>
+  <p><?= appNameHtml() ?> ist ein privates, nicht-kommerzielles Projekt und befindet sich in der Beta-Phase. Die Nutzung ist kostenlos. Es gibt keine Werbung und kein Tracking.</p>
 
   <h2 class="h5">Verbraucherstreitbeilegung</h2>
   <p>Ich bin nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.</p>

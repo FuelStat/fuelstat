@@ -67,7 +67,7 @@ include '../includes/header.php';
                     <div class="card-body p-4">
                         <h1 class="h4 mb-2"><i class="fas fa-comment-dots me-2 text-primary"></i>Feedback senden</h1>
                         <p class="text-body-secondary">
-                            <?php if (istBetaPhase()): ?>Fuelstat ist in der Beta-Phase. <?php endif; ?>
+                            <?php if (istBetaPhase()): ?><?= appNameHtml() ?> ist in der Beta-Phase. <?php endif; ?>
                             Jeder Hinweis hilft: Fehler, Ideen oder einfach, was dir gefällt. Deine Nachricht geht direkt an den Entwickler, Antworten kommen an deine E-Mail-Adresse.
                         </p>
                         <?php if ($error): ?>

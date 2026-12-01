@@ -32,7 +32,7 @@ $zustimmenNoetig = $angemeldet && !empty($currentUser['terms']['required']);
       <h1 class="h3 mb-3">Nutzungsbedingungen</h1>
       <?php if ($zustimmenNoetig): ?>
         <div class="alert alert-info" role="status">
-          <?= empty($currentUser['terms']['accepted_version']) ? 'Bitte lies die Nutzungsbedingungen und stimme ihnen unten zu, um Fuelstat weiter zu nutzen.' : 'Die Nutzungsbedingungen haben sich geändert. Bitte lies die neue Fassung und stimme ihr unten zu, um Fuelstat weiter zu nutzen.' ?>
+          <?= empty($currentUser['terms']['accepted_version']) ? 'Bitte lies die Nutzungsbedingungen und stimme ihnen unten zu, um ' . appNameHtml() . ' weiter zu nutzen.' : 'Die Nutzungsbedingungen haben sich geändert. Bitte lies die neue Fassung und stimme ihr unten zu, um ' . appNameHtml() . ' weiter zu nutzen.' ?>
         </div>
       <?php endif; ?>
       <?php if ($fehler): ?><div class="alert alert-danger" role="alert"><?= htmlspecialchars($fehler) ?></div><?php endif; ?>

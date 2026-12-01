@@ -67,7 +67,7 @@ try {
             <div class="card anmelde-karte">
                 <div class="card-body p-4">
                     <div class="text-center mb-4">
-                        <img src="<?= htmlspecialchars($baseUrl) ?>images/icon-192x192.png" alt="" class="anmelde-logo" width="64" height="64">
+                        <img src="<?= htmlspecialchars($baseUrl) ?>images/marke/biazu-icon.svg?v=<?= @filemtime(__DIR__ . '/../images/marke/biazu-icon.svg') ?: 1 ?>" alt="" class="anmelde-logo" width="64" height="64">
                         <h1 class="mt-3 mb-1">Konto erstellen</h1>
                         <p class="text-body-secondary mb-0">In einer Minute startklar.</p>
                     </div>

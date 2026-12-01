@@ -32,8 +32,19 @@ gemessen, Abweichung unter 1 % der Pixel). Liegt das Original als Vektor oder PD
 
 Kontrast auf Navy: Türkis 9,5 : 1, Orange 7,2 : 1.
 
-## Noch nicht eingebaut
+## Wo eingebaut
 
-Die Dateien liegen nur hier. `manifest.json`, `images/icon-*.png`, Favicon und die iOS-/Android-Icons werden
-erst mit dem Namenswechsel getauscht (#207, Phase 1 Web, Phase 4 iOS, Phase 5 Android), damit das neue Icon
-nicht unter dem alten Namen erscheint.
+**Web/PWA (#207, Phase 1):** Die Web-App nutzt die Dateien direkt aus diesem Ordner, die früheren Dateien
+`images/icon-*.png`, `images/new-icon*` und `images/apple-touch-icon.png` sind entfernt.
+
+- `<head>` (`includes/header.php`): `favicon.ico`, `favicon-16/32/48.png`, `apple-touch-icon.png`
+- `manifest.json`: `icon-192.png`, `icon-512.png` (`any`), `icon-maskable-512.png` (`maskable`), Kurzbefehle mit
+  `icon-192.png`
+- `service-worker.js`: Vorab-Cache und Symbol der Push-Nachrichten (`icon-192.png`)
+- Logo in Kopfleiste, Anmeldung, Registrierung, Willkommensseite und im Hinweis zur Umbenennung: `biazu-icon.svg`
+
+Alle Adressen tragen `?v=` (Änderungszeit der Datei) bzw. stehen in einem neuen Cache des Service Workers, damit
+Browser die neuen Symbole laden. Ersetzt eine neue Fassung eine Datei hier, ändert sich `?v=` von selbst; nur
+`manifest.json` und `service-worker.js` nennen die Dateien ohne `?v=` (dort bei Bedarf den Cache-Namen erhöhen).
+
+**Noch offen:** iOS (Phase 4) und Android (Phase 5) übernehmen die Icons mit ihrem Namenswechsel.

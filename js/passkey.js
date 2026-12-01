@@ -18,7 +18,7 @@
 
   var TEXTE = {
     NotAllowedError: 'Abgebrochen oder nicht erlaubt. Versuche es noch einmal.',
-    unknown_passkey: 'Diesen Passkey kennt Fuelstat nicht (mehr). Melde dich mit Passwort an und richte ihn neu ein.',
+    unknown_passkey: 'Diesen Passkey kennt Biazu nicht (mehr). Melde dich mit Passwort an und richte ihn neu ein.',
     invalid_passkey_response: 'Der Passkey konnte nicht geprüft werden. Versuche es noch einmal.',
     invalid_challenge: 'Die Anfrage ist abgelaufen. Versuche es noch einmal.',
     invalid_current_password: 'Das Passwort stimmt nicht.',

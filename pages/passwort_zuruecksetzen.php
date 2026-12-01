@@ -67,7 +67,7 @@ include '../includes/header.php';
             <?php if (str_contains($fehler, 'neuen an')): ?><a href="passwort_vergessen.php" class="alert-link">Neuen Link anfordern</a><?php endif; ?>
           </div>
         <?php endif; ?>
-        <?php if (isset($_GET['token']) && $_GET['token'] !== '' && ($knopf = appKnopf('reset-password', 'In der Fuelstat-App fortsetzen', ['token' => $token])) !== ''): ?>
+        <?php if (isset($_GET['token']) && $_GET['token'] !== '' && ($knopf = appKnopf('reset-password', 'In der ' . APP_NAME . '-App fortsetzen', ['token' => $token])) !== ''): ?>
           <div class="mb-3">
             <?= $knopf ?>
             <p class="fs-label mt-2 mb-0 d-none" data-nur-ios>Oder hier im Browser ein neues Passwort festlegen:</p>

@@ -10,7 +10,7 @@
 (function () {
     'use strict';
 
-    var SCHLUESSEL = 'fuelstat-geaendert';
+    var SCHLUESSEL = 'biazu-geaendert';
     var MAX_ALTER = 10 * 60 * 1000;
     var geladen = Date.now();
     var balken = null;

@@ -98,7 +98,7 @@ class FuelstatApi
     public function getEntriesCsv(string $vehicleId, ?int $jahr = null): array
     {
         $url = $this->baseUrl . '/vehicles/' . rawurlencode($vehicleId) . '/export' . ($jahr !== null ? '?year=' . $jahr : '');
-        $dateiname = 'fuelstat.csv';
+        $dateiname = 'biazu.csv';
         $ch = curl_init();
         curl_setopt($ch, CURLOPT_URL, $url);
         curl_setopt_array($ch, $this->curlOptionen('GET', ['Accept: text/csv']));

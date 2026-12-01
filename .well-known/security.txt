@@ -1,4 +1,4 @@
-# Found a security vulnerability in Fuelstat?
+# Found a security vulnerability in Biazu (formerly Fuelstat)?
 # Please report it confidentially rather than through public issues.
 
 Contact: https://github.com/FuelStat/fuelstat/security/advisories/new

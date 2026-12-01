@@ -3,9 +3,12 @@
 if (!function_exists('getApiBaseUrl')) {
     function getApiBaseUrl(): string
     {
-        $envBase = getenv('FUELSTAT_API_BASE_URL');
-        if (is_string($envBase) && trim($envBase) !== '') {
-            return rtrim(trim($envBase), '/');
+        // BIAZU_API_BASE_URL (#207), sonst wie bisher FUELSTAT_API_BASE_URL
+        foreach (['BIAZU_API_BASE_URL', 'FUELSTAT_API_BASE_URL'] as $name) {
+            $envBase = getenv($name);
+            if (is_string($envBase) && trim($envBase) !== '') {
+                return rtrim(trim($envBase), '/');
+            }
         }
 
         // Standard: API auf demselben Server (Docker-Port nur auf 127.0.0.1). Nie über die öffentliche Adresse:
@@ -17,7 +20,12 @@ if (!function_exists('getApiBaseUrl')) {
 // Das API-Token liegt in der Session und zusätzlich in einem eigenen Cookie. PHP räumt Session-Dateien
 // nach session.gc_maxlifetime auf (Debian/Ubuntu per Cronjob, Standard 24 Minuten); ohne das Cookie
 // wäre man danach ausgeloggt, obwohl das Token noch gültig ist.
-const FUELSTAT_AUTH_COOKIE = 'fuelstat_auth';
+// Seit der Umbenennung (#207) heißt es biazu_auth; das bisherige fuelstat_auth wird noch gelesen und beim ersten Aufruf
+// übernommen (migriereAuthCookie() unten), danach gelöscht.
+const AUTH_COOKIE = 'biazu_auth';
+const AUTH_COOKIE_ALT = 'fuelstat_auth';
+// Bisheriger Name der Konstante, falls eigene Erweiterungen sie nutzen
+const FUELSTAT_AUTH_COOKIE = AUTH_COOKIE;
 
 if (!function_exists('apiTokenPayload')) {
     /** Payload eines JWT (ohne Signaturprüfung – die macht die API bei jeder Anfrage) */
@@ -40,13 +48,37 @@ if (!function_exists('setAuthCookie')) {
             return;
         }
         $https = function_exists('isHttpsRequest') ? isHttpsRequest() : false;
-        setcookie(FUELSTAT_AUTH_COOKIE, $wert, [
-            'expires' => $ablauf,
-            'path' => '/',
-            'secure' => $https,
-            'httponly' => true,
-            'samesite' => 'Lax',
-        ]);
+        $optionen = ['path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax'];
+        setcookie(AUTH_COOKIE, $wert, ['expires' => $ablauf] + $optionen);
+        // Das alte Cookie (vor #207) nie neu setzen, nur löschen: beim Abmelden immer, sonst wenn es noch da ist
+        if ($wert === '' || isset($_COOKIE[AUTH_COOKIE_ALT])) {
+            setcookie(AUTH_COOKIE_ALT, '', ['expires' => time() - 3600] + $optionen);
+        }
+    }
+}
+
+if (!function_exists('migriereAuthCookie')) {
+    /**
+     * Umbenennung (#207): Ein noch vorhandenes fuelstat_auth wird als biazu_auth übernommen (falls es das neue noch
+     * nicht gibt) und gelöscht. Läuft bei jedem Aufruf, unabhängig davon, ob die Sitzung den Token schon kennt.
+     */
+    function migriereAuthCookie(): void
+    {
+        $alt = $_COOKIE[AUTH_COOKIE_ALT] ?? null;
+        if (!is_string($alt) || headers_sent()) {
+            return;
+        }
+        unset($_COOKIE[AUTH_COOKIE_ALT]);
+        $neu = $_COOKIE[AUTH_COOKIE] ?? null;
+        if ((!is_string($neu) || $neu === '') && preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', $alt)) {
+            $ablauf = (int)(apiTokenPayload($alt)['exp'] ?? 0);
+            if ($ablauf > time()) {
+                $_COOKIE[AUTH_COOKIE] = $alt;
+                setAuthCookie($alt, $ablauf);
+            }
+        }
+        $https = function_exists('isHttpsRequest') ? isHttpsRequest() : false;
+        setcookie(AUTH_COOKIE_ALT, '', ['expires' => time() - 3600, 'path' => '/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
     }
 }
 
@@ -75,7 +107,7 @@ if (!function_exists('getApiToken')) {
         }
         // Session abgelaufen: aus dem Cookie wiederherstellen, solange das Token nicht abgelaufen ist.
         // Ob es widerrufen wurde, prüft die API (401 → header.php meldet ab und löscht das Cookie).
-        $cookie = $_COOKIE[FUELSTAT_AUTH_COOKIE] ?? null;
+        $cookie = $_COOKIE[AUTH_COOKIE] ?? ($_COOKIE[AUTH_COOKIE_ALT] ?? null);
         if (!is_string($cookie) || !preg_match('/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/', $cookie)) {
             return null;
         }
@@ -108,7 +140,7 @@ if (!function_exists('clearApiToken')) {
     function clearApiToken(): void
     {
         unset($_SESSION['api_token'], $_SESSION['user_id'], $_SESSION['user_email']);
-        unset($_COOKIE[FUELSTAT_AUTH_COOKIE]);
+        unset($_COOKIE[AUTH_COOKIE], $_COOKIE[AUTH_COOKIE_ALT]);
         setAuthCookie('', time() - 3600);
     }
 }
@@ -144,3 +176,6 @@ if (!function_exists('verlaengereAnmeldung')) {
         return true;
     }
 }
+
+// Umbenennung (#207): altes Anmelde-Cookie einmal je Aufruf übernehmen
+migriereAuthCookie();

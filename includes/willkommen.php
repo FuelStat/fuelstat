@@ -23,11 +23,11 @@ $funktionen = [
 
 <!-- Willkommensfläche: Navy wie das App-Icon in beiden Modi, weiße Schrift, Teal-Akzente (docs/design.md 2) -->
 <section class="willkommen-hero mb-5 text-center">
-    <img src="<?= htmlspecialchars($baseUrl) ?>images/new-icon-512x512.png" alt="" class="willkommen-logo mb-4" width="96" height="96">
+    <img src="<?= htmlspecialchars($baseUrl) ?>images/marke/biazu-icon.svg?v=<?= @filemtime(__DIR__ . '/../images/marke/biazu-icon.svg') ?: 1 ?>" alt="" class="willkommen-logo mb-4" width="96" height="96">
     <?php if ($beta): ?>
         <div class="mb-3"><span class="willkommen-beta"><i class="fas fa-flask" aria-hidden="true"></i>Offene Beta · kostenlos</span></div>
     <?php endif; ?>
-    <h1 class="mb-3">Willkommen bei Fuelstat</h1>
+    <h1 class="mb-3">Willkommen bei <?= appNameHtml() ?></h1>
     <p class="willkommen-text mx-auto mb-4">
         Behalte Verbrauch, Kosten und Termine deiner Fahrzeuge im Blick. Für Benzin, Diesel, Gas und Elektro.
     </p>
@@ -47,7 +47,7 @@ $funktionen = [
 </section>
 
 <section class="mb-5">
-    <h2 class="text-center mb-3">Was Fuelstat für dich erledigt</h2>
+    <h2 class="text-center mb-3">Was <?= appNameHtml() ?> für dich erledigt</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">
         <?php foreach ($funktionen as [$icon, $titel, $text]): ?>
         <div class="col">
@@ -71,7 +71,7 @@ $funktionen = [
                 ? ['Konto anlegen', 'Mit E-Mail und Passwort, auf Wunsch zusätzlich mit Zwei-Faktor-Schutz.']
                 : ['Zugang erhalten', 'Mit den Zugangsdaten anmelden, die du vom Betreiber bekommen hast.'],
             ['Fahrzeug hinzufügen', 'Name, Antriebsart und gern ein Foto. Bisherige Daten lassen sich per CSV übernehmen.'],
-            ['Losfahren & erfassen', 'Nach jedem Tank- oder Ladestopp kurz eintragen, den Rest rechnet Fuelstat für dich aus.'],
+            ['Losfahren & erfassen', 'Nach jedem Tank- oder Ladestopp kurz eintragen, den Rest rechnet ' . APP_NAME . ' für dich aus.'],
         ] as $nr => [$titel, $text]): ?>
         <div class="col-md-4">
             <div class="d-flex gap-3">
@@ -93,8 +93,8 @@ $funktionen = [
             <div class="d-flex flex-column flex-md-row gap-3 align-items-md-center">
                 <span class="symbol-kreis symbol-kreis-token symbol-kreis-gross" style="--farbe: var(--fs-brand)" aria-hidden="true"><i class="fas fa-flask"></i></span>
                 <div>
-                    <h2 class="h4 mb-2">Fuelstat ist in der Beta-Phase</h2>
-                    <p class="text-body-secondary mb-3">Alle Funktionen sind schon nutzbar, und du kannst mitbestimmen, wie es weitergeht. Als Beta-Tester hilfst du, Fuelstat besser zu machen.</p>
+                    <h2 class="h4 mb-2"><?= appNameHtml() ?> ist in der Beta-Phase</h2>
+                    <p class="text-body-secondary mb-3">Alle Funktionen sind schon nutzbar, und du kannst mitbestimmen, wie es weitergeht. Als Beta-Tester hilfst du, <?= appNameHtml() ?> besser zu machen.</p>
                     <ul class="list-unstyled mb-0 small">
                         <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Kostenlos während der gesamten Beta</li>
                         <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Feedback direkt aus der App senden: Fehler, Ideen, Lob</li>
@@ -110,7 +110,7 @@ $funktionen = [
 
 <section class="text-center bg-body-tertiary rounded-4 px-4 py-5 mb-4">
     <h2 class="h4 mb-3">Bereit für den ersten Tank- oder Ladestopp?</h2>
-    <p class="text-body-secondary mb-4">Fuelstat läuft im Browser und lässt sich auf dem Handy wie eine App installieren.</p>
+    <p class="text-body-secondary mb-4"><?= appNameHtml() ?> läuft im Browser und lässt sich auf dem Handy wie eine App installieren.</p>
     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
         <?php if ($registrierungOffen): ?>
             <a href="<?= htmlspecialchars($baseUrl) ?>pages/register.php" class="btn btn-primary px-4">Jetzt registrieren</a>

@@ -42,7 +42,7 @@ header('Cache-Control: no-store');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Weiterleitung – Fuelstat</title>
+<title>Weiterleitung – <?= appNameHtml() ?></title>
 <script>
   (function () {
     var ziele = <?= json_encode($ziele, JSON_UNESCAPED_SLASHES) ?>;

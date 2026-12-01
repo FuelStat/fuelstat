@@ -47,7 +47,7 @@ include '../includes/header.php';
 
 <div class="container mt-5">
     <?php if (!$isAuthenticated): ?>
-        <h1 class="mb-3">Willkommen bei Fuelstat</h1>
+        <h1 class="mb-3">Willkommen bei <?= appNameHtml() ?></h1>
         <p class="mb-4">Um zu starten, erstellen Sie bitte ein Konto.</p>
         <a href="register.php" class="btn btn-primary">
             <i class="fas fa-user-plus me-2"></i>Jetzt registrieren

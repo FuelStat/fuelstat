@@ -233,12 +233,12 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
 <html lang="de" class="light-style layout-menu-fixed layout-compact" dir="ltr">
 <head>
     <meta charset="utf-8" />
-    <title><?= $dokumentTitel !== null ? htmlspecialchars($dokumentTitel) . ' – ' : '' ?>Fuelstat</title>
+    <title><?= $dokumentTitel !== null ? htmlspecialchars($dokumentTitel) . ' – ' : '' ?><?= htmlspecialchars(APP_NAME) ?></title>
 
     <meta name="description" content="" />
 
     <!-- Apple Information and PWA-Function -->
-    <link rel="manifest" href="<?= htmlspecialchars($baseUrl) ?>manifest.json">
+    <link rel="manifest" href="<?= htmlspecialchars($baseUrl) ?>manifest.json?v=<?= @filemtime(__DIR__ . '/../manifest.json') ?: 1 ?>">
     <meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="mobile-web-app-capable" content="yes">
     <!-- iOS-Web-App: Statusleiste nicht durchsichtig, Inhalt beginnt darunter. Mit "black-translucent" lag die Kopfleiste
@@ -247,16 +247,31 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <!-- Farbe der Statusleiste = Token Background des aktiven Modus (docs/design.md 11) -->
     <meta name="theme-color" content="#F2F6F8">
-    <link rel="apple-touch-icon" href="<?= htmlspecialchars($baseUrl) ?>images/apple-touch-icon.png">
-	<link rel="icon" type="image/x-icon" href="<?= htmlspecialchars($baseUrl) ?>images/new-icon.ico">
+    <!-- Symbole der Marke (#207, images/marke/README.md) -->
+    <link rel="apple-touch-icon" sizes="180x180" href="<?= htmlspecialchars($baseUrl) ?>images/marke/apple-touch-icon.png?v=<?= @filemtime(__DIR__ . '/../images/marke/apple-touch-icon.png') ?: 1 ?>">
+    <link rel="icon" type="image/png" sizes="32x32" href="<?= htmlspecialchars($baseUrl) ?>images/marke/favicon-32.png?v=<?= @filemtime(__DIR__ . '/../images/marke/favicon-32.png') ?: 1 ?>">
+    <link rel="icon" type="image/png" sizes="16x16" href="<?= htmlspecialchars($baseUrl) ?>images/marke/favicon-16.png?v=<?= @filemtime(__DIR__ . '/../images/marke/favicon-16.png') ?: 1 ?>">
+    <link rel="icon" type="image/png" sizes="48x48" href="<?= htmlspecialchars($baseUrl) ?>images/marke/favicon-48.png?v=<?= @filemtime(__DIR__ . '/../images/marke/favicon-48.png') ?: 1 ?>">
+    <link rel="icon" type="image/x-icon" href="<?= htmlspecialchars($baseUrl) ?>images/marke/favicon.ico?v=<?= @filemtime(__DIR__ . '/../images/marke/favicon.ico') ?: 1 ?>">
+    <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_NAME) ?>">
+    <meta name="application-name" content="<?= htmlspecialchars(APP_NAME) ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 
 
     <!-- Darkmode: gespeicherte Wahl, sonst Systemeinstellung (vor dem CSS, damit nichts aufblitzt) -->
     <script>
       (function () {
+        // Umbenennung (#207): Werte unter den alten Schlüsseln übernehmen, bevor irgendetwas sie liest
+        try {
+          ['theme', 'cookie-hinweis', 'version-gesehen', 'geaendert'].forEach(function (name) {
+            var alt = localStorage.getItem('fuelstat-' + name);
+            if (alt === null) return;
+            if (localStorage.getItem('biazu-' + name) === null) localStorage.setItem('biazu-' + name, alt);
+            localStorage.removeItem('fuelstat-' + name);
+          });
+        } catch (e) { /* kein Speicher: nichts zu übernehmen */ }
         var theme = null;
-        try { theme = localStorage.getItem('fuelstat-theme'); } catch (e) {}
+        try { theme = localStorage.getItem('biazu-theme'); } catch (e) {}
         if (theme !== 'light' && theme !== 'dark') {
           theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         }
@@ -297,8 +312,8 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
         </div>
         <?php endif; ?>
         <a class="navbar-brand kopf-marke me-lg-3 <?= $seitenTitel !== null ? 'd-none d-lg-inline-flex' : '' ?>" href="<?= htmlspecialchars($baseUrl) ?>index.php">
-            <img src="<?= htmlspecialchars($baseUrl) ?>images/icon-192x192.png" alt="" width="32" height="32">
-            Fuelstat<?php if ($betaPhase): ?> <span class="badge text-bg-warning beta-badge">Beta</span><?php endif; ?>
+            <img src="<?= htmlspecialchars($baseUrl) ?>images/marke/biazu-icon.svg?v=<?= @filemtime(__DIR__ . '/../images/marke/biazu-icon.svg') ?: 1 ?>" alt="" width="32" height="32">
+            <?= htmlspecialchars(APP_NAME) ?><?php if ($betaPhase): ?> <span class="badge text-bg-warning beta-badge">Beta</span><?php endif; ?>
         </a>
 
         <!-- Mobil: Aktionen rechts in der Kopfleiste -->

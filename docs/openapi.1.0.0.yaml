@@ -9,13 +9,13 @@ info:
     Ausführliche Regeln: docs/api.md im Repository.
   contact:
     name: Mario Caraggiu
-    url: https://tanken.1emc.de/pages/impressum.php
+    url: https://biazu.de/pages/impressum.php
   license:
     name: AGPL-3.0
     url: https://github.com/FuelStat/fuelstat/blob/main/LICENSE
 servers:
-  - url: https://tanken.1emc.de
-    description: Produktivinstanz
+  - url: https://biazu.de
+    description: Produktivinstanz (früher tanken.1emc.de, leitet weiter)
 
 tags:
   - name: Health

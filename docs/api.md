@@ -1,6 +1,6 @@
 # Biazu V2 API
 
-Base URL: https://tanken.1emc.de/api/v1  
+Base URL: https://biazu.de/api/v1 (früher https://tanken.1emc.de/api/v1, leitet mit 308 weiter)  
 Content-Type: application/json (Uploads: multipart/form-data)  
 Auth: Bearer JWT (Authorization Header), Token gilt 7 Tage
 

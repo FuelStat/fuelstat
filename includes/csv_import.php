@@ -38,7 +38,7 @@ function importNormalisiereKopf(string $kopf): string
 }
 
 /**
- * Spalten automatisch zuordnen anhand üblicher Überschriften (Fuelstat-Export, Spritmonitor, Excel-Listen).
+ * Spalten automatisch zuordnen anhand üblicher Überschriften (Export aus Biazu bzw. früher Fuelstat, Spritmonitor, Excel-Listen).
  * @return array Feld => Spaltenindex
  */
 function importErkenneZuordnung(array $kopfzeile): array

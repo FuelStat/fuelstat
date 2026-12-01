@@ -14,6 +14,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Konten, deren Adresse nie bestätigt wurde, werden nach einer Erinnerung gelöscht, frühestens 2 Tage danach (#141).
 - Schutz vor Massen-Registrierungen und Mail-Fluten: Von einem Anschluss gehen nur noch wenige Registrierungen je Stunde und Tag, an eine Adresse höchstens 3 Registrierungsmails am Tag (#198).
 
+### Abgekündigt
+- Die Kopfzeile `X-Fuelstat-Client` gilt weiter, Apps senden künftig `X-Biazu-Client`. Entfallen darf die alte, sobald die Mindest-App-Version eine App nennt, die nur noch die neue sendet (#207).
+
 ### Technik
 - `POST /auth/register` antwortet mit Mailserver mit 202 ohne Token; das Konto legt erst `POST /auth/verify-email` an (`accountCreated`). iOS-Apps vor 0.2.3 bekommen übergangsweise die alte Antwort. Neue Grenze je IP mit 429 und `Retry-After`, neuer Admin-Endpunkt `GET /auth/registrations`. Das nginx-Beispiel schaltet HTTP/2 nicht mehr ein (#141, #198, #231).
 - Umbenennung in Biazu (#207): Die API nimmt die Kopfzeile `X-Biazu-Client` zusätzlich zu `X-Fuelstat-Client` an, `GET /health` meldet den neuen Namen. Die alte Adresse tanken.1emc.de leitet dauerhaft auf biazu.de weiter, auch die API.

@@ -18,7 +18,9 @@ if (!$umbenennungZeigen) {
     return;
 }
 $umbenennungName = htmlspecialchars(APP_NAME);
-$umbenennungAdresse = htmlspecialchars(UMBENENNUNG_ADRESSE);
+$umbenennungAdresse = htmlspecialchars(umbenennungAdresse());
+// Neue Adresse nur beim gehosteten Dienst (biazu.de); eigene Installationen behalten ihre Adresse
+$umbenennungNeueAdresse = umbenennungAdresse() === 'biazu.de';
 ?>
 <div class="modal fade umbenennung" id="umbenennungHinweis" tabindex="-1" aria-labelledby="umbenennungTitel" aria-describedby="umbenennungText">
   <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
@@ -29,10 +31,14 @@ $umbenennungAdresse = htmlspecialchars(UMBENENNUNG_ADRESSE);
         <button type="button" class="btn-close ms-auto" data-bs-dismiss="modal" aria-label="Schließen"></button>
       </div>
       <div class="modal-body">
+        <?php if ($umbenennungNeueAdresse): ?>
         <p id="umbenennungText">Neuer Name, neue Adresse: <strong><?= $umbenennungAdresse ?></strong>. Deine Daten und deine Anmeldung bleiben gleich.</p>
+        <?php else: ?>
+        <p id="umbenennungText">Neuer Name, sonst bleibt alles gleich: Adresse, Daten und Anmeldung.</p>
+        <?php endif; ?>
 
         <h3 class="fs-headline mt-4 mb-2">App auf dem Home-Bildschirm</h3>
-        <p>Das alte Symbol behält den alten Namen und die alte Adresse. Entferne es und füge <?= $umbenennungName ?> neu hinzu.</p>
+        <p>Das alte Symbol behält den alten Namen<?= $umbenennungNeueAdresse ? ' und die alte Adresse' : '' ?>. Entferne es und füge <?= $umbenennungName ?> neu hinzu.</p>
         <div data-umbenennung-schritte>
           <div class="umbenennung-schritt" data-plattform="ios">
             <p class="fw-semibold mb-1">iPhone und iPad</p>
@@ -52,8 +58,10 @@ $umbenennungAdresse = htmlspecialchars(UMBENENNUNG_ADRESSE);
           <div class="mt-2" data-umbenennung-andere-liste></div>
         </details>
 
+        <?php if ($umbenennungNeueAdresse): ?>
         <h3 class="fs-headline mt-4 mb-2">Passkeys</h3>
         <p class="mb-0">Hast du dich mit einem Passkey angemeldet? Lege ihn unter <a href="<?= htmlspecialchars($baseUrl) ?>pages/passkeys.php">Profil → Passkeys</a> neu an, der alte gilt nur für die alte Adresse.</p>
+        <?php endif; ?>
       </div>
       <div class="modal-footer">
         <button type="button" class="btn btn-primary" data-bs-dismiss="modal">Verstanden</button>

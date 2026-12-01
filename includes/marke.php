@@ -13,7 +13,17 @@ if (!defined('APP_NAME')) {
 // Umbenennung (includes/umbenennung_hinweis.php)
 const UMBENENNUNG_ALTER_NAME = 'Fuelstat';
 const UMBENENNUNG_DATUM = '2026-12-01';
-const UMBENENNUNG_ADRESSE = 'biazu.de';
+
+if (!function_exists('umbenennungAdresse')) {
+    /** Adresse dieser Installation für den Hinweis (Host der Seite ohne „www.“); bei biazu.de also „biazu.de“ */
+    function umbenennungAdresse(): string
+    {
+        $host = strtolower((string)($_SERVER['HTTP_HOST'] ?? ''));
+        $host = preg_replace('/:\d+$/', '', $host);
+        $host = preg_replace('/^www\./', '', $host);
+        return preg_match('/^[a-z0-9.-]+$/', $host) ? $host : 'biazu.de';
+    }
+}
 
 if (!function_exists('appName')) {
     function appName(): string

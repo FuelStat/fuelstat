@@ -5,5 +5,5 @@ Contact: https://github.com/FuelStat/fuelstat/security/advisories/new
 Contact: mailto:mario@caraggiu.eu
 Expires: 2027-10-30T00:00:00.000Z
 Preferred-Languages: de, en
-Canonical: https://tanken.1emc.de/.well-known/security.txt
+Canonical: https://biazu.de/.well-known/security.txt
 Policy: https://github.com/FuelStat/fuelstat/security/policy

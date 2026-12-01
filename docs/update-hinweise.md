@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-01
+
 - **Umbenennung in Biazu, neue Adresse biazu.de (#207), nur tanken.1emc.de:** `biazu.de` und `www.biazu.de` zeigen
   schon auf den Server, das Zertifikat `tanken.1emc.de` enthält beide Namen (DNS-Prüfung über Cloudflare). Danach
   leitet `tanken.1emc.de` dauerhaft weiter: Seiten mit 301, die API mit 308 (POST und PATCH behalten ihren Inhalt).

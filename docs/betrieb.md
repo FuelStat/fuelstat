@@ -105,7 +105,7 @@ Wer einen eigenen Stand betreibt (Fork, Entwicklung) oder kein Image laden kann,
 
    ```bash
    cd infra && sudo docker compose up -d --build   # API: neues Image mit aktuellem Code und aktuellen Paketen
-   sudo systemctl reload php8.4-fpm                 # Frontend
+   sudo systemctl reload php8.6-fpm                 # Frontend; laufende Version: systemctl list-units 'php*-fpm*'
    ```
 
 7. **Kontrollieren:** `curl -s http://127.0.0.1:3000/api/v1/health` meldet die neue Version; unter „Neuigkeiten“ erscheint für Admins keine Warnung zu unterschiedlichen Versionen.
@@ -178,7 +178,7 @@ Beispiel: der Umzug von `tanken.1emc.de` nach `biazu.de` (#207). Die genauen Sch
 1. Zertifikat für die neue Domain holen (die alte bleibt darin, solange sie weiterleitet), DNS einrichten.
 2. Sichern, dann in `infra/.env` `APP_URL` auf die neue Adresse stellen; `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS` und
    `CORS_ORIGINS` nur anpassen, wenn sie ausdrücklich gesetzt sind. API neu starten (`cd infra && sudo docker compose up -d`)
-   und `sudo systemctl reload php8.4-fpm`.
+   und PHP-FPM neu laden (`sudo systemctl reload php8.6-fpm`, Version wie auf dem Server).
 3. nginx: `server_name` des Hauptblocks auf die neue Domain, für die alte Domain den Weiterleitungsblock aus
    `infra/nginx/fuelstat.conf.example` (Seiten 301, `/api/` 308). `sudo nginx -t && sudo systemctl reload nginx`.
 4. Folgen für Nutzer: Anmeldung und Cookies gelten je Domain (einmal neu anmelden), Passkeys sind an die Domain

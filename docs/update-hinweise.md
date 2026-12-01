@@ -30,7 +30,7 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
      ```bash
      (cd infra && sudo docker compose up -d)
-     sudo systemctl reload php8.4-fpm
+     sudo systemctl reload php8.6-fpm   # Version wie auf dem Server: systemctl list-units 'php*-fpm*'
      ```
 
   5. nginx (`/etc/nginx/sites-enabled/tanken.1emc.de.conf`, vorher sichern:

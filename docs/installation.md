@@ -67,7 +67,7 @@ Was die Beispielkonfiguration erledigt:
 - Das Snippet sperrt interne Verzeichnisse (`backend/`, `infra/`, `tests/`, `docs/` …), versteckte Dateien wie `.env` und `.git`, alle `*.key`-Dateien, Doku-/Konfigurationsdateien (`*.md`, `*.yml`, `*.sql`, `*.sh` …) und `/uploads/`, und liefert `/.well-known/security.txt` als Text aus. **Ohne diese Regeln sind `.env`-Dateien und API-Schlüssel abrufbar.**
 - Domain gewechselt? Der auskommentierte Block am Ende von `infra/nginx/fuelstat.conf.example` leitet die alte Domain dauerhaft um: Seiten mit 301, die API mit 308 (POST/PATCH bleiben erhalten). Danach `APP_URL` auf die neue Adresse stellen; Passkeys müssen unter der neuen Domain neu eingerichtet werden (siehe [Betrieb](betrieb.md#domain-wechseln)).
 - Nach Updates prüfen, ob sich die Beispiele geändert haben (`git diff ORIG_HEAD -- infra/nginx-sicherheit.conf.example infra/nginx/fuelstat.conf.example`), und die Änderungen übernehmen.
-- Bei OPcache mit `opcache.validate_timestamps=0` nach jedem Deploy PHP-FPM neu laden (z. B. `systemctl reload php8.4-fpm`).
+- Bei OPcache mit `opcache.validate_timestamps=0` nach jedem Deploy PHP-FPM neu laden (z. B. `systemctl reload php8.6-fpm`, je nach installierter Version).
 
 **Prüfen** (Domain einsetzen; `--resolve` fragt am Server direkt nginx, an einem CDN vorbei):
 

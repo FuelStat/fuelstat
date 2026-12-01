@@ -68,7 +68,7 @@ API-Änderungen, die Apps anpassen müssen). Die geplanten Versionen sind die Mi
    PHP-FPM neu und prüft `/api/v1/health`. Zurückrollen: dasselbe Skript mit der vorigen Version.
 
    Von Hand (ohne Registry): sichern → Tag auschecken → Hinweise lesen → Migrationen → `.env`/nginx →
-   `cd infra && sudo docker compose up -d --build` und `sudo systemctl reload php8.4-fpm` →
+   `cd infra && sudo docker compose up -d --build` und `sudo systemctl reload php8.6-fpm` (laufende PHP-Version; `ausrollen.sh` findet sie selbst) →
    `/api/v1/health`. Wer Ausroll-Schritte nennt (in PRs, CHANGELOG oder Antworten), nennt sie in
    dieser Reihenfolge.
 

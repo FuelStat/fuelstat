@@ -8,7 +8,7 @@ const path = require('node:path');
 const YAML = require('yaml');
 const Ajv = require('ajv');
 const addFormats = require('ajv-formats');
-const { compareVersions, parseClient, requireSupportedApp } = require('../src/lib/appVersions');
+const { clientOf, compareVersions, fromApp, legacyRegistration, parseClient, requireSupportedApp } = require('../src/lib/appVersions');
 
 test('App-Versionen: Header lesen und vergleichen', () => {
   assert.deepEqual(parseClient('ios/0.2.0'), { platform: 'ios', version: '0.2.0' });
@@ -39,6 +39,31 @@ test('App-Versionen: zu alte App bekommt 426, /health immer', () => {
   assert.equal(lauf(undefined).weiter, true, 'Web-App schickt keinen Header');
 });
 
+test('App-Versionen: Header X-Biazu-Client, alter Name X-Fuelstat-Client gilt weiter (#207)', () => {
+  const anfrage = (headers, p = '/api/v1/vehicles') => ({ path: p, header: (name) => headers[name.toLowerCase()] });
+  const mw = requireSupportedApp({ ios: { minimum: '0.3.0', recommended: '0.4.0' }, android: { minimum: null, recommended: null } });
+  const lauf = (headers) => {
+    let status = null; let weiter = false;
+    const res = { status(s) { status = s; return this; }, json() { return this; } };
+    mw(anfrage(headers), res, () => { weiter = true; });
+    return { status, weiter };
+  };
+  assert.equal(lauf({ 'x-biazu-client': 'ios/0.2.9 (5)' }).status, 426);
+  assert.equal(lauf({ 'x-biazu-client': 'ios/0.3.0 (6)' }).weiter, true);
+  assert.equal(lauf({ 'x-fuelstat-client': 'ios/0.2.9 (5)' }).status, 426, 'alter Header');
+  assert.equal(lauf({ 'x-fuelstat-client': 'ios/0.3.0' }).weiter, true, 'alter Header');
+  // Neuer Header hat Vorrang, ein ungültiger neuer fällt auf den alten zurück
+  assert.equal(lauf({ 'x-biazu-client': 'ios/0.3.0', 'x-fuelstat-client': 'ios/0.1.0' }).weiter, true);
+  assert.equal(lauf({ 'x-biazu-client': 'kaputt', 'x-fuelstat-client': 'ios/0.1.0' }).status, 426);
+
+  assert.equal(fromApp(anfrage({ 'x-biazu-client': 'ios/0.2.3 (5)' })), true);
+  assert.equal(fromApp(anfrage({ 'x-fuelstat-client': 'ios/0.2.3 (5)' })), true);
+  assert.equal(fromApp(anfrage({})), false);
+  assert.deepEqual(clientOf(anfrage({ 'x-biazu-client': 'android/1.0.0' })), { platform: 'android', version: '1.0.0' });
+  assert.equal(legacyRegistration(anfrage({ 'x-biazu-client': 'ios/0.2.2' })), true);
+  assert.equal(legacyRegistration(anfrage({ 'x-biazu-client': 'ios/0.2.3' })), false);
+});
+
 if (!process.env.DATABASE_URL) {
   test('Vertragstests gegen die OpenAPI übersprungen: DATABASE_URL fehlt', { skip: true }, () => {});
   return;
@@ -48,6 +73,7 @@ process.env.JWT_SECRET = process.env.JWT_SECRET || 'test-jwt-secret-0123456789ab
 process.env.NOTIFICATIONS_ENABLED = 'false';
 process.env.UPLOAD_DIR = process.env.UPLOAD_DIR || require('node:os').tmpdir();
 delete process.env.PLAN_LIMITS_ENABLED;
+delete process.env.APP_NAME;
 
 const { app, pool } = require('../src/server');
 let server;
@@ -105,14 +131,14 @@ function responseSchema(method, template, status) {
 }
 
 const geprueft = new Set();
-async function vertrag(method, template, params, { token, body, status, client } = {}) {
+async function vertrag(method, template, params, { token, body, status, client, clientHeader = 'x-biazu-client' } = {}) {
   const p = template.replace(/\{(\w+)\}/g, (_, k) => params[k]);
   const res = await fetch(base + p, {
     method,
     headers: {
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...(client ? { 'x-fuelstat-client': client } : {})
+      ...(client ? { [clientHeader]: client } : {})
     },
     body: body === undefined ? undefined : typeof body === 'string' ? body : JSON.stringify(body)
   });
@@ -137,6 +163,9 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   const device = { name: 'iPhone Vertrag', platform: 'ios', appVersion: '0.2.0' };
   const email = `vertrag-${unique()}@example.test`;
   const health = await vertrag('GET', '/health', {}, { status: 200 });
+  // Produktname (#207): Standard ohne APP_NAME
+  assert.equal(health.body.name, 'Biazu');
+  assert.equal(health.body.service, 'biazu-api');
   // Mindestversion iOS (lib/appVersions.js): 0.1.x bekommt 426, /health aber immer
   assert.deepEqual(health.body.apps.ios, { minimum_version: '0.2.2', recommended_version: '0.2.2' });
   const alt = await vertrag('GET', '/fuels', {}, { client: 'ios/0.1.0 (3)', status: 426 });
@@ -144,6 +173,9 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   await vertrag('GET', '/health', {}, { client: 'ios/0.1.0', status: 200 });
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.1 (7)', status: 426 });
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.2 (7)', status: 200 });
+  // Alter Header-Name (abgekündigt, #207) wirkt genauso
+  await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.1 (7)', clientHeader: 'x-fuelstat-client', status: 426 });
+  await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.2 (7)', clientHeader: 'x-fuelstat-client', status: 200 });
   const reg = await vertrag('POST', '/auth/register', {}, { body: { email, password: 'Passwort123', device }, status: 201 });
   await pool.query('UPDATE users SET email_verified_at = now() WHERE id = $1', [reg.body.user.id]);
   await vertrag('POST', '/auth/login', {}, { body: { email, password: 'falsch123' }, status: 401 });

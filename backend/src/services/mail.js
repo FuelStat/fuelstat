@@ -4,11 +4,13 @@ const crypto = require('crypto');
 const dns = require('dns').promises;
 const net = require('net');
 const nodemailer = require('nodemailer');
+const { APP_NAME } = require('../lib/appName');
 
 const ALLOWED_PORTS = [25, 465, 587, 2525];
 
 // Schlüssel für gespeicherte Geheimnisse: MAIL_ENCRYPTION_KEY, sonst aus JWT_SECRET abgeleitet.
 // purpose trennt die Schlüssel je Verwendung ('mail' für SMTP-Passwörter, 'mfa' für 2FA-Secrets).
+// Das Präfix „fuelstat-mail:“ bleibt nach der Umbenennung (#207), sonst lassen sich gespeicherte Geheimnisse nicht mehr lesen.
 function encryptionKey(purpose = 'mail') {
   const base = process.env.MAIL_ENCRYPTION_KEY || `fuelstat-mail:${process.env.JWT_SECRET}`;
   const source = purpose === 'mail' ? base : `${purpose}:${base}`;
@@ -90,7 +92,8 @@ async function sendUserMail(settings, { subject, text, html, to, replyTo }) {
   try {
     const from = settings.from_address || settings.smtp_user || settings.account_email;
     return await transport.sendMail({
-      from: `Fuelstat <${from}>`,
+      // Absendername ist der Produktname (#207); als Objekt, damit nodemailer Sonderzeichen im Namen sauber kodiert
+      from: { name: APP_NAME, address: from },
       to: to || settings.to_address || settings.account_email,
       replyTo,
       subject,

@@ -100,7 +100,7 @@ async function nearbyChargingStations(params, { apiKey, fetchImpl = fetch, now =
   try {
     // Key im Header, nicht in der URL (taucht so in keinem Log auf)
     const res = await fetchImpl(url, {
-      headers: { 'X-API-Key': apiKey, Accept: 'application/json', 'User-Agent': 'Fuelstat (https://github.com/FuelStat/fuelstat)' },
+      headers: { 'X-API-Key': apiKey, Accept: 'application/json', 'User-Agent': 'Biazu (https://github.com/FuelStat/fuelstat)' },
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
     if (!res.ok) return null;

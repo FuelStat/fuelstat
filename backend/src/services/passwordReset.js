@@ -8,6 +8,7 @@ const { revokeAllForUser } = require('./deviceSessions');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const TOKEN_MINUTES = 60;
 const MAX_MAILS_PER_HOUR = 3;
@@ -16,22 +17,22 @@ const MIN_PASSWORD = 8;
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
 
-// app: Anfrage kam aus einer App (Header X-Fuelstat-Client, #175). Der Link bleibt https, bekommt aber quelle=app,
-// damit die Seite auf iPhone/iPad „In der Fuelstat-App fortsetzen“ anbieten kann.
+// app: Anfrage kam aus einer App (Header X-Biazu-Client bzw. X-Fuelstat-Client, #175). Der Link bleibt https, bekommt
+// aber quelle=app, damit die Seite auf iPhone/iPad „In der App fortsetzen“ anbieten kann.
 function resetMail(token, appUrl = process.env.APP_URL, { app = false } = {}) {
   const base = appUrl ? String(appUrl).replace(/\/+$/, '') : null;
   const link = base ? `${base}/pages/passwort_zuruecksetzen.php?token=${encodeURIComponent(token)}${app ? '&quelle=app' : ''}` : null;
-  const subject = 'Fuelstat: Passwort zurücksetzen';
+  const subject = `${APP_NAME}: Passwort zurücksetzen`;
   const weg = link
     ? `Neues Passwort festlegen (gültig ${TOKEN_MINUTES} Minuten):\n${link}`
-    : `In Fuelstat unter „Passwort vergessen?“ → „Code eingeben“ diesen Code verwenden (gültig ${TOKEN_MINUTES} Minuten):\n${token}`;
-  const text = `Hallo,\n\nfür dein Fuelstat-Konto wurde ein neues Passwort angefordert.\n\n${weg}\n\n`
-    + 'Wenn du das nicht warst, kannst du diese Mail ignorieren. Dein Passwort bleibt unverändert.\n\nDeine Fuelstat-App';
-  const html = '<p>Hallo,</p><p>für dein Fuelstat-Konto wurde ein neues Passwort angefordert.</p>'
+    : `In ${APP_NAME} unter „Passwort vergessen?“ → „Code eingeben“ diesen Code verwenden (gültig ${TOKEN_MINUTES} Minuten):\n${token}`;
+  const text = `Hallo,\n\nfür dein ${APP_NAME}-Konto wurde ein neues Passwort angefordert.\n\n${weg}\n\n`
+    + `Wenn du das nicht warst, kannst du diese Mail ignorieren. Dein Passwort bleibt unverändert.\n\nDeine ${APP_NAME}-App`;
+  const html = `<p>Hallo,</p><p>für dein ${APP_NAME_HTML}-Konto wurde ein neues Passwort angefordert.</p>`
     + (link
       ? `<p><a href="${esc(link)}">Neues Passwort festlegen</a> (gültig ${TOKEN_MINUTES} Minuten)</p>`
-      : `<p>In Fuelstat unter „Passwort vergessen?“ → „Code eingeben“ diesen Code verwenden (gültig ${TOKEN_MINUTES} Minuten):</p><p><code>${esc(token)}</code></p>`)
-    + '<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. Dein Passwort bleibt unverändert.</p><p>Deine Fuelstat-App</p>';
+      : `<p>In ${APP_NAME_HTML} unter „Passwort vergessen?“ → „Code eingeben“ diesen Code verwenden (gültig ${TOKEN_MINUTES} Minuten):</p><p><code>${esc(token)}</code></p>`)
+    + `<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. Dein Passwort bleibt unverändert.</p><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 

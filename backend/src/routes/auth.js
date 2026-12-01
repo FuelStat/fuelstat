@@ -5,7 +5,7 @@ const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const bcrypt = require('bcrypt');
 const jwt = require('jsonwebtoken');
 const { randomBytes } = require('crypto');
-const { isBetaPhase, termsVersion } = require('../config');
+const { APP_NAME, isBetaPhase, termsVersion } = require('../config');
 const { pool } = require('../db');
 const { LOGIN_IP_MAX_FAILURES, LOGIN_MAX_FAILURES, MFA_MAX_FAILURES, clearFailures, isLockedOut, recordFailure, tooManyAttempts } = require('../lib/attempts');
 const { serverError } = require('../lib/http');
@@ -336,10 +336,11 @@ router.post('/auth/mfa/setup', auth, async (req, res) => {
 
     const secret = base32Encode(randomBytes(20));
     await pool.query('UPDATE users SET mfa_secret = $1, updated_at = now() WHERE id = $2', [storeMfaSecret(secret), req.user.sub]);
-    const label = encodeURIComponent(`Fuelstat:${r.rows[0].email}`);
+    // Name in der Authenticator-App (#207); schon eingerichtete Einträge behalten ihren alten Namen und bleiben gültig
+    const label = encodeURIComponent(`${APP_NAME}:${r.rows[0].email}`);
     res.json({
       secret,
-      otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=Fuelstat&algorithm=SHA1&digits=6&period=30`
+      otpauthUrl: `otpauth://totp/${label}?secret=${secret}&issuer=${encodeURIComponent(APP_NAME)}&algorithm=SHA1&digits=6&period=30`
     });
   } catch (e) {
     serverError(res, e);

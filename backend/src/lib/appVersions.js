@@ -3,9 +3,9 @@
 // siehe docs/api.md „API-Vertrag“), hebt minimum an; recommended ist die App-Version, die alle Funktionen dieser
 // API-Version nutzt. null = keine Vorgabe.
 //
-// Apps schicken bei jeder Anfrage "X-Fuelstat-Client: ios/0.2.0" (Plattform/Version). Ist die Version kleiner als
+// Apps schicken bei jeder Anfrage "X-Biazu-Client: ios/0.2.0" (Plattform/Version). Ist die Version kleiner als
 // minimum, antwortet die API mit 426 app_update_required; /health beantwortet sie immer, damit die App den Hinweis
-// zeigen kann.
+// zeigen kann. Der alte Name "X-Fuelstat-Client" (gleiches Format) gilt weiter, solange Apps ihn schicken (#207).
 const APP_VERSIONS = {
   // iOS 0.2.0: erste Version mit Listen in Seiten (#160) und Gerätesitzungen (#117); 0.1.0 versteht die API nicht mehr
   // iOS 0.2.2: kommt mit der Archivierung von Fahrzeugen (409 vehicle_archived, Status, Archiv), den Bauteil-Terminen und den
@@ -25,6 +25,11 @@ const VERSION_RE = /^(\d{1,4})\.(\d{1,4})\.(\d{1,4})$/;
 function parseClient(header) {
   const m = /^(ios|android)\/(\d{1,4}\.\d{1,4}\.\d{1,4})(?:[ \t].{0,40})?$/i.exec(String(header || '').slice(0, 80));
   return m ? { platform: m[1].toLowerCase(), version: m[2] } : null;
+}
+
+/** App der Anfrage aus X-Biazu-Client, sonst aus dem abgekündigten X-Fuelstat-Client (#207); null ohne gültigen Header */
+function clientOf(req) {
+  return parseClient(req.header('X-Biazu-Client')) || parseClient(req.header('X-Fuelstat-Client'));
 }
 
 /** Vergleich zweier Versionen „x.y.z“: negativ, 0 oder positiv */
@@ -47,7 +52,7 @@ function appVersionsForHealth(versions = APP_VERSIONS) {
 /** Middleware: zu alte Apps bekommen 426 statt Antworten, die sie nicht verstehen */
 function requireSupportedApp(versions = APP_VERSIONS) {
   return (req, res, next) => {
-    const client = parseClient(req.header('X-Fuelstat-Client'));
+    const client = clientOf(req);
     const minimum = client && versions[client.platform]?.minimum;
     if (!minimum || req.path === '/api/v1/health' || compareVersions(client.version, minimum) >= 0) return next();
     return res.status(426).json({
@@ -61,12 +66,12 @@ function requireSupportedApp(versions = APP_VERSIONS) {
 
 /** Alte App, die nach der Registrierung sofort ein Token erwartet? (#141) */
 function legacyRegistration(req, versions = REGISTRATION_WITHOUT_TOKEN) {
-  const client = parseClient(req.header('X-Fuelstat-Client'));
+  const client = clientOf(req);
   const ab = client && versions[client.platform];
   return Boolean(ab) && compareVersions(client.version, ab) < 0;
 }
 
-/** Kam die Anfrage aus einer App (Header X-Fuelstat-Client)? Für Links in Mails (#175) */
-const fromApp = (req) => parseClient(req.header('X-Fuelstat-Client')) !== null;
+/** Kam die Anfrage aus einer App (Header X-Biazu-Client oder X-Fuelstat-Client)? Für Links in Mails (#175) */
+const fromApp = (req) => clientOf(req) !== null;
 
-module.exports = { APP_VERSIONS, REGISTRATION_WITHOUT_TOKEN, appVersionsForHealth, compareVersions, fromApp, legacyRegistration, parseClient, requireSupportedApp };
+module.exports = { APP_VERSIONS, REGISTRATION_WITHOUT_TOKEN, appVersionsForHealth, clientOf, compareVersions, fromApp, legacyRegistration, parseClient, requireSupportedApp };

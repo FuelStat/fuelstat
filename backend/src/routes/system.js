@@ -4,7 +4,7 @@ const express = require('express');
 const { UNVERIFIED_LIMITS } = require('../middleware/verified');
 const sharing = require('../services/sharing');
 const plans = require('../services/plans');
-const { API_VERSION, isBetaPhase, termsVersion } = require('../config');
+const { API_VERSION, APP_NAME, isBetaPhase, termsVersion } = require('../config');
 const { pool } = require('../db');
 const { serverError } = require('../lib/http');
 const { auth, isAdmin } = require('../middleware/auth');
@@ -18,7 +18,9 @@ router.get('/health', (req, res) => {
   res.status(200).json({
     status: 'healthy',
     timestamp: new Date().toISOString(),
-    service: 'fuelstat-api-v2',
+    service: 'biazu-api',
+    // Produktname für Anzeigen in Web und Apps (#207), z. B. bei selbst gehosteten Servern
+    name: APP_NAME,
     version: API_VERSION,
     registration_enabled: process.env.REGISTRATION_ENABLED !== 'false',
     beta_phase: isBetaPhase(),

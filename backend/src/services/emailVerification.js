@@ -7,6 +7,7 @@
 // verschicken: Dann gelten neue Konten sofort als bestätigt, damit niemand ausgesperrt wird.
 const crypto = require('crypto');
 const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const TOKEN_HOURS = 24;
 const RESEND_SECONDS = 60;
@@ -24,7 +25,7 @@ async function required(pool) {
   return enabled() && Boolean(await loadDefaultSmtp(pool));
 }
 
-// app: Anlass kam aus einer App (#175) – der https-Link bekommt quelle=app (Knopf „Zurück zur Fuelstat-App“)
+// app: Anlass kam aus einer App (#175): der https-Link bekommt quelle=app (Knopf „Zurück zur App“)
 // hours: Gültigkeit des Links; deleteOn: Erinnerung vor dem Löschen eines unbestätigten Kontos (#141)
 function verificationMail(email, token, { change = false, appUrl = process.env.APP_URL, app = false, hours = TOKEN_HOURS, deleteOn = null } = {}) {
   const base = appUrl ? String(appUrl).replace(/\/+$/, '') : null;
@@ -32,21 +33,21 @@ function verificationMail(email, token, { change = false, appUrl = process.env.A
   const loeschDatum = deleteOn
     ? new Date(deleteOn).toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric', timeZone: 'Europe/Berlin' })
     : null;
-  const subject = change ? 'Fuelstat: neue E-Mail-Adresse bestätigen'
-    : loeschDatum ? 'Fuelstat: Konto bestätigen, sonst wird es gelöscht' : 'Fuelstat: E-Mail-Adresse bestätigen';
+  const subject = change ? `${APP_NAME}: neue E-Mail-Adresse bestätigen`
+    : loeschDatum ? `${APP_NAME}: Konto bestätigen, sonst wird es gelöscht` : `${APP_NAME}: E-Mail-Adresse bestätigen`;
   const anlass = change
-    ? `du möchtest die E-Mail-Adresse deines Fuelstat-Kontos auf ${email} ändern.`
+    ? `du möchtest die E-Mail-Adresse deines ${APP_NAME}-Kontos auf ${email} ändern.`
     : loeschDatum
-      ? `deine E-Mail-Adresse ${email} ist noch nicht bestätigt. Ohne Bestätigung löschen wir dein Fuelstat-Konto samt Fahrzeugen und Einträgen am ${loeschDatum}.`
-      : `willkommen bei Fuelstat! Bitte bestätige noch deine E-Mail-Adresse ${email}.`;
+      ? `deine E-Mail-Adresse ${email} ist noch nicht bestätigt. Ohne Bestätigung löschen wir dein ${APP_NAME}-Konto samt Fahrzeugen und Einträgen am ${loeschDatum}.`
+      : `willkommen bei ${APP_NAME}! Bitte bestätige noch deine E-Mail-Adresse ${email}.`;
   const weg = link
     ? `Zum Bestätigen diesen Link öffnen (gültig ${hours} Stunden):\n${link}`
-    : `Zum Bestätigen in Fuelstat unter Profil → „E-Mail bestätigen“ diesen Code eingeben (gültig ${hours} Stunden):\n${token}`;
-  const text = `Hallo,\n\n${anlass}\n\n${weg}\n\nWenn du das nicht warst, kannst du diese Mail ignorieren.\n\nDeine Fuelstat-App`;
+    : `Zum Bestätigen in ${APP_NAME} unter Profil → „E-Mail bestätigen“ diesen Code eingeben (gültig ${hours} Stunden):\n${token}`;
+  const text = `Hallo,\n\n${anlass}\n\n${weg}\n\nWenn du das nicht warst, kannst du diese Mail ignorieren.\n\nDeine ${APP_NAME}-App`;
   const html = `<p>Hallo,</p><p>${esc(anlass)}</p>${link
     ? `<p><a href="${esc(link)}">E-Mail-Adresse bestätigen</a> (gültig ${hours} Stunden)</p>`
-    : `<p>Zum Bestätigen in Fuelstat unter Profil → „E-Mail bestätigen“ diesen Code eingeben (gültig ${hours} Stunden):</p><p><code>${esc(token)}</code></p>`
-  }<p>Wenn du das nicht warst, kannst du diese Mail ignorieren.</p><p>Deine Fuelstat-App</p>`;
+    : `<p>Zum Bestätigen in ${APP_NAME_HTML} unter Profil → „E-Mail bestätigen“ diesen Code eingeben (gültig ${hours} Stunden):</p><p><code>${esc(token)}</code></p>`
+  }<p>Wenn du das nicht warst, kannst du diese Mail ignorieren.</p><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 

@@ -8,6 +8,7 @@ const { optionalText, serverError } = require('../lib/http');
 const { auth, requireAdmin } = require('../middleware/auth');
 const { loadDefaultSmtp, sendUserMail, withDefaultSmtp } = require('../services/mail');
 const { requireVerified } = require('../middleware/verified');
+const { APP_NAME } = require('../lib/appName');
 
 const router = express.Router();
 
@@ -54,7 +55,7 @@ router.post('/feedback', auth, requireVerified('feedback'), async (req, res) => 
         await sendUserMail(withDefaultSmtp({}, defaults), {
           to,
           replyTo: user.email,
-          subject: `Fuelstat-Feedback (${FEEDBACK_CATEGORIES[category]}) von ${user.username || user.email}`,
+          subject: `${APP_NAME}-Feedback (${FEEDBACK_CATEGORIES[category]}) von ${user.username || user.email}`,
           text: `${zeilen.join('\n')}\n\n${message}\n`,
           html: `<p>${zeilen.map(esc).join('<br>')}</p><p style="white-space:pre-wrap">${esc(message)}</p>`
         });

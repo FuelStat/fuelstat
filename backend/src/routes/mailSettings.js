@@ -8,13 +8,14 @@ const { optionalNumber, optionalText, serverError } = require('../lib/http');
 const { auth } = require('../middleware/auth');
 const { ALLOWED_PORTS, encryptSecret, loadDefaultSmtp, resolveSmtpHost, sendUserMail } = require('../services/mail');
 const { requireVerified } = require('../middleware/verified');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const router = express.Router();
 
 // --- E-Mail-Benachrichtigungen (SMTP-Zugang je Benutzer) ---
 function mailSettingsResponse(row, defaults) {
   return {
-    // Ohne eigenen Server verschickt Fuelstat über den Standard-Mailserver an die Konto-Adresse
+    // Ohne eigenen Server verschickt die API über den Standard-Mailserver an die Konto-Adresse
     default_available: Boolean(defaults),
     default_from: defaults ? (defaults.from_address || defaults.smtp_user || defaults.account_email) : null,
     uses_default: Boolean(defaults) && !row?.smtp_host,
@@ -124,9 +125,9 @@ router.post('/auth/mail-settings/test', auth, requireVerified('mail'), async (re
     const settings = await notifier.loadUserSettings(pool, req.user.sub);
     if (manualMailLimited(settings, req.user.sub)) return tooManyAttempts(res);
     await sendUserMail(settings, {
-      subject: 'Fuelstat: Test-Mail',
-      text: 'Hallo,\n\ndie E-Mail-Einstellungen in Fuelstat funktionieren.\n\nDeine Fuelstat-App',
-      html: '<p>Hallo,</p><p>die E-Mail-Einstellungen in Fuelstat funktionieren.</p><p>Deine Fuelstat-App</p>'
+      subject: `${APP_NAME}: Test-Mail`,
+      text: `Hallo,\n\ndie E-Mail-Einstellungen in ${APP_NAME} funktionieren.\n\nDeine ${APP_NAME}-App`,
+      html: `<p>Hallo,</p><p>die E-Mail-Einstellungen in ${APP_NAME_HTML} funktionieren.</p><p>Deine ${APP_NAME_HTML}-App</p>`
     });
     res.json({ sent: true });
   } catch (e) {

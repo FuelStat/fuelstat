@@ -1,5 +1,5 @@
 <?php
-// Gemeinsame Weiterleitung der Stationssuchen an die Fuelstat-API (#123), genutzt von api/tankstellen.php
+// Gemeinsame Weiterleitung der Stationssuchen an die Biazu-API (#123), genutzt von api/tankstellen.php
 // und api/ladestationen.php. Antwortet mit dem JSON der API bzw. einer verständlichen Fehlermeldung.
 
 /**

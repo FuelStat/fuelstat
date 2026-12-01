@@ -2,7 +2,7 @@
 // Neues Passwort festlegen (#141): Link aus der Mail (?token=…) oder Code von Hand. Danach ist das betroffene Konto auf
 // allen Geräten abgemeldet und meldet sich mit dem neuen Passwort an (bei aktiver 2FA weiterhin mit Code).
 // Ist in diesem Browser ein anderes Konto angemeldet, bleibt es angemeldet (#175). Kommt der Link aus einer Mail, die
-// die iOS-App ausgelöst hat (quelle=app), gibt es auf iPhone/iPad zusätzlich „In der Fuelstat-App fortsetzen“.
+// die iOS-App ausgelöst hat (quelle=app), gibt es auf iPhone/iPad zusätzlich „In der Biazu-App fortsetzen“.
 include '../includes/session.php';
 require_once __DIR__ . '/../includes/api_helpers.php';
 require_once __DIR__ . '/../includes/basis_url.php';

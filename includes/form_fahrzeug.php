@@ -124,7 +124,7 @@ $abschnittEnde = fn() => $istNeu ? '</section>' : '</div></div></div>';
             <div class="col-12" id="sortenBereich" <?= $sortenErweitert ? '' : 'hidden' ?>>
                 <fieldset id="sortenAuswahl" aria-describedby="sortenHinweis">
                     <legend class="form-label fs-6 mb-1">Kraftstoffe</legend>
-                    <div class="form-text mt-0 mb-2" id="sortenHinweis">Für Fahrzeuge mit mehreren Kraftstoffen (z. B. Benzin und Autogas) oder wechselnden Sorten (E5 und E10, Diesel und Premium-Diesel). Verbrauch rechnet Fuelstat je Energieart, Preise je Sorte. Der Standard ist bei neuen Einträgen vorausgewählt.</div>
+                    <div class="form-text mt-0 mb-2" id="sortenHinweis">Für Fahrzeuge mit mehreren Kraftstoffen (z. B. Benzin und Autogas) oder wechselnden Sorten (E5 und E10, Diesel und Premium-Diesel). Verbrauch rechnet <?= appNameHtml() ?> je Energieart, Preise je Sorte. Der Standard ist bei neuen Einträgen vorausgewählt.</div>
                     <div class="row g-2">
                         <?php foreach ($katalog['energien'] as $energieKey => $energie):
                             $sortenDerEnergie = array_filter($katalog['sorten'], fn($s) => ($s['energy'] ?? '') === $energieKey);
@@ -205,7 +205,7 @@ $abschnittEnde = fn() => $istNeu ? '</section>' : '</div></div></div>';
             <div class="col-6 col-md-3 offset-md-5"><label for="taxAmount" class="form-label">Kfz-Steuer/Jahr (€)</label><input type="number" id="taxAmount" name="taxAmount" class="form-control" min="0" step="0.01" inputmode="decimal" value="<?= $zahl('tax_amount') ?>"></div>
             <div class="col-6 col-md-4"><label for="taxDueMonth" class="form-label">fällig im</label><?= $monatsAuswahl('taxDueMonth', $f['tax_due_month'] ?? null) ?></div>
         </div>
-        <div class="form-text">Mit Fälligkeitsmonat erinnert Fuelstat auch ohne vorherigen Eintrag.</div>
+        <div class="form-text">Mit Fälligkeitsmonat erinnert <?= appNameHtml() ?> auch ohne vorherigen Eintrag.</div>
     <?= $abschnittEnde() ?>
 
     <?= $abschnittStart('bild') ?>

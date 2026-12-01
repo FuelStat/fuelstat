@@ -1,28 +1,28 @@
-# Fuelstat
+# Biazu
 
 **Alle Fahrzeugkosten im Blick. Unabhängig vom Antrieb. Selbst gehostet.**
 
-Fuelstat ist eine selbst gehostete Fahrzeug- und Kostenverwaltung. Erfasse Tankfüllungen, Ladevorgänge, Wartungen und weitere Ausgaben an einem zentralen Ort. Analysiere Verbrauch, Kosten pro Kilometer und die Entwicklung deiner Fahrzeuge.
+Biazu (früher Fuelstat) ist eine selbst gehostete Fahrzeug- und Kostenverwaltung. Erfasse Tankfüllungen, Ladevorgänge, Wartungen und weitere Ausgaben an einem zentralen Ort. Analysiere Verbrauch, Kosten pro Kilometer und die Entwicklung deiner Fahrzeuge.
 
-Ob Benziner, Diesel, Autogas, Erdgas, Elektroauto, Hybrid oder Plug-in-Hybrid: Fuelstat unterstützt unterschiedliche Antriebsarten und hilft dir, die tatsächlichen Kosten deiner Mobilität zu verstehen.
+Ob Benziner, Diesel, Autogas, Erdgas, Elektroauto, Hybrid oder Plug-in-Hybrid: Biazu unterstützt unterschiedliche Antriebsarten und hilft dir, die tatsächlichen Kosten deiner Mobilität zu verstehen.
 
-**Live-Anwendung:** [tanken.1emc.de](https://tanken.1emc.de)  
+**Live-Anwendung:** [biazu.de](https://biazu.de)  
 **Quellcode:** [github.com/FuelStat/fuelstat](https://github.com/FuelStat/fuelstat)
 
 ---
 
-## Warum Fuelstat?
+## Warum Biazu?
 
 Die Kosten eines Fahrzeugs bestehen aus mehr als nur dem Kraftstoffpreis. Tankfüllungen, Ladestrom, Versicherung, Wartung, Reparaturen und viele weitere Ausgaben summieren sich über die Zeit.
 
-Fuelstat führt diese Informationen zusammen und macht sie nachvollziehbar.
+Biazu führt diese Informationen zusammen und macht sie nachvollziehbar.
 
 - **Alle Fahrzeuge an einem Ort:** Verwalte mehrere Fahrzeuge mit unterschiedlichen Antriebsarten.
 - **Verbrauch verstehen:** Analysiere Kraftstoff- und Stromverbrauch, Kosten pro Kilometer und langfristige Entwicklungen.
 - **Ausgaben kontrollieren:** Behalte sämtliche Fahrzeugkosten nach Kategorien und Zeiträumen im Blick.
 - **Wartung nicht vergessen:** Erhalte Erinnerungen an TÜV, Inspektionen, Versicherung und Steuer.
-- **Überall verfügbar:** Nutze Fuelstat im Browser oder installiere die Anwendung als Progressive Web App.
-- **Daten selbst verwalten:** Betreibe Fuelstat auf deinem eigenen Server und behalte die Kontrolle über deine Daten.
+- **Überall verfügbar:** Nutze Biazu im Browser oder installiere die Anwendung als Progressive Web App.
+- **Daten selbst verwalten:** Betreibe Biazu auf deinem eigenen Server und behalte die Kontrolle über deine Daten.
 
 ## Funktionen
 
@@ -93,7 +93,7 @@ Fuelstat führt diese Informationen zusammen und macht sie nachvollziehbar.
 
 - CSV-Export für Tabellenkalkulationen
 - Druckbare Berichte und PDF-Ausgabe
-- CSV-Import aus Excel, anderen Anwendungen oder Fuelstat-Exporten
+- CSV-Import aus Excel, anderen Anwendungen oder Biazu-Exporten
 - Spaltenzuordnung und Importvorschau
 - Erkennung möglicher Duplikate
 - Importvorlagen passend zur jeweiligen Antriebsart
@@ -127,7 +127,7 @@ Fuelstat führt diese Informationen zusammen und macht sie nachvollziehbar.
 
 ## Technologie und Architektur
 
-Fuelstat setzt auf eine getrennte Frontend- und Backend-Architektur. Die PHP-Anwendung kommuniziert ausschließlich über die API mit der Datenbank.
+Biazu setzt auf eine getrennte Frontend- und Backend-Architektur. Die PHP-Anwendung kommuniziert ausschließlich über die API mit der Datenbank.
 
 | Komponente | Technologie |
 |---|---|
@@ -168,7 +168,7 @@ Weitere technische Informationen:
 
 ## Installation und Self-Hosting
 
-Fuelstat kann auf einem eigenen Linux-Server betrieben werden. Hier die Kurzfassung; die vollständige, getestete Anleitung mit nginx-Tabelle, Prüfbefehlen und Hinweisen zu Cloudflare steht in **[docs/installation.md](docs/installation.md)**.
+Biazu kann auf einem eigenen Linux-Server betrieben werden. Hier die Kurzfassung; die vollständige, getestete Anleitung mit nginx-Tabelle, Prüfbefehlen und Hinweisen zu Cloudflare steht in **[docs/installation.md](docs/installation.md)**.
 
 ### Voraussetzungen
 
@@ -278,7 +278,7 @@ sudo systemctl reload nginx
 
 ### 5. Erstes Konto und Administrator einrichten
 
-1. Fuelstat im Browser öffnen und ein Konto registrieren.
+1. Biazu im Browser öffnen und ein Konto registrieren.
 2. Die eigene Benutzer-ID in der Datenbank ermitteln:
 
    ```bash
@@ -330,7 +330,7 @@ Alle Migrationen laufen innerhalb einer Transaktion und sind für eine wiederhol
 
 ### Datensicherung
 
-Fuelstat enthält Skripte zur Sicherung und Wiederherstellung der Datenbank und hochgeladener Bilder.
+Biazu enthält Skripte zur Sicherung und Wiederherstellung der Datenbank und hochgeladener Bilder.
 
 Die Backup-Funktionen unterstützen:
 
@@ -354,7 +354,7 @@ Eine regelmäßige Wiederherstellungsprobe wird ausdrücklich empfohlen.
 
 ## Sicherheit und Datenschutz
 
-Sicherheit und Datenschutz sind wichtige Bestandteile von Fuelstat.
+Sicherheit und Datenschutz sind wichtige Bestandteile von Biazu.
 
 Zu den vorhandenen Schutzmaßnahmen gehören:
 
@@ -375,7 +375,7 @@ Sicherheitslücken bitte vertraulich melden. Die Kontaktdaten und Hinweise zur v
 
 ## Entwicklung
 
-Fuelstat ist ein Open-Source-Projekt. Beiträge, Fehlerberichte und Verbesserungsvorschläge sind willkommen.
+Biazu ist ein Open-Source-Projekt. Beiträge, Fehlerberichte und Verbesserungsvorschläge sind willkommen.
 
 ### Lokale Entwicklungsumgebung
 
@@ -473,7 +473,7 @@ Aktuelle Version und alle Änderungen: [CHANGELOG.md](CHANGELOG.md), in der App 
 
 ## Lizenz
 
-Fuelstat wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht.
+Biazu wird unter der **GNU Affero General Public License v3.0 (AGPL-3.0)** veröffentlicht.
 
 Die Lizenz ermöglicht die private und kommerzielle Nutzung sowie die Weiterentwicklung des Projekts. Bei veränderten Versionen, die über ein Netzwerk bereitgestellt werden, müssen die entsprechenden Quellcode-Anforderungen der AGPL beachtet werden.
 
@@ -488,6 +488,6 @@ Details stehen in der [LICENSE](LICENSE).
 - GitHub: [@1emc](https://github.com/1emc)
 - Projekt: [github.com/FuelStat/fuelstat](https://github.com/FuelStat/fuelstat)
 - iOS-App (in Entwicklung, [Roadmap](https://github.com/FuelStat/fuelstat-ios#roadmap)): [github.com/FuelStat/fuelstat-ios](https://github.com/FuelStat/fuelstat-ios)
-- Live-Anwendung: [tanken.1emc.de](https://tanken.1emc.de)
+- Live-Anwendung: [biazu.de](https://biazu.de)
 
 

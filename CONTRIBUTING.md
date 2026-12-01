@@ -1,8 +1,8 @@
-# Contributing to Fuelstat
+# Contributing to Biazu
 
-First of all, thank you for your interest in contributing to **Fuelstat**!
+First of all, thank you for your interest in contributing to **Biazu**!
 
-Fuelstat is an open-source vehicle tracking and expense management application. Contributions of all kinds are welcome, including bug reports, feature requests, documentation improvements, translations, and code contributions.
+Biazu is an open-source vehicle tracking and expense management application. Contributions of all kinds are welcome, including bug reports, feature requests, documentation improvements, translations, and code contributions.
 
 This document explains how to contribute to the project.
 
@@ -31,7 +31,7 @@ Please do not open pull requests for changes that have not been discussed if the
 
 ## Reporting Bugs
 
-Bug reports are an important part of improving Fuelstat.
+Bug reports are an important part of improving Biazu.
 
 Please use the GitHub issue tracker and include as much relevant information as possible:
 
@@ -60,7 +60,7 @@ Feature requests should focus on the actual user benefit rather than prescribing
 
 ## Development Setup
 
-Fuelstat consists of a PHP-based web application and supporting backend services.
+Biazu consists of a PHP-based web application and supporting backend services.
 
 The project uses technologies including:
 
@@ -189,7 +189,7 @@ For further information, see the repository's [SECURITY.md](https://github.com/F
 
 ## License
 
-By contributing to Fuelstat, you agree that your contributions will be licensed under the same license as the project.
+By contributing to Biazu, you agree that your contributions will be licensed under the same license as the project.
 
 Please make sure that you have the right to submit the code or other material you contribute.
 
@@ -197,9 +197,9 @@ Do not submit code copied from incompatible licenses or proprietary sources.
 
 ---
 
-Thank you for helping make Fuelstat better!
+Thank you for helping make Biazu better!
 
 Every contribution, no matter how small, is appreciated.
 
-**Fuelstat**  
+**Biazu**  
 [GitHub Repository](https://github.com/FuelStat/fuelstat)

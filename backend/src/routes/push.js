@@ -10,6 +10,7 @@ const { auth } = require('../middleware/auth');
 const { requireVerified } = require('../middleware/verified');
 const push = require('../services/push');
 const { loadDefaultSmtp } = require('../services/mail');
+const { APP_NAME } = require('../lib/appName');
 const { OCCASIONS, MAIL_FLAG, PUSH_FLAG } = require('../services/notifier');
 
 const router = express.Router();
@@ -92,7 +93,7 @@ router.post('/push/test', auth, requireVerified('push'), async (req, res) => {
   try {
     if (!(await push.hasDevices(pool, req.user.sub))) return res.status(409).json({ error: 'no_push_devices' });
     const r = await push.sendToUser(pool, req.user.sub, {
-      title: 'Fuelstat', body: 'Push-Benachrichtigungen funktionieren auf diesem Gerät.', url: 'pages/benachrichtigungen.php', tag: 'test',
+      title: APP_NAME, body: 'Push-Benachrichtigungen funktionieren auf diesem Gerät.', url: 'pages/benachrichtigungen.php', tag: 'test',
       ttl: 60 * 60, urgency: 'high'
     });
     res.json(r);

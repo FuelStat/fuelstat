@@ -10,15 +10,15 @@ $dienst = htmlspecialchars(rtrim($baseUrl, '/') . '/');
 <p class="text-body-secondary">Stand: <?= htmlspecialchars($terminStand) ?></p>
 
 <h2 class="h5 mt-4">1. Anbieter und Geltungsbereich</h2>
-<p>(1) Diese Nutzungsbedingungen gelten für die Nutzung des Online-Dienstes FuelStat unter <?= $dienst ?> einschließlich der zugehörigen Webanwendung und der angebundenen mobilen Anwendungen, soweit diese auf den Online-Dienst zugreifen.</p>
-<p>(2) Anbieter und Betreiber von FuelStat ist:<br>
+<p>(1) Diese Nutzungsbedingungen gelten für die Nutzung des Online-Dienstes <?= appNameHtml() ?> unter <?= $dienst ?> einschließlich der zugehörigen Webanwendung und der angebundenen mobilen Anwendungen, soweit diese auf den Online-Dienst zugreifen.</p>
+<p>(2) Anbieter und Betreiber von <?= appNameHtml() ?> ist:<br>
 <strong><?= $e('name') ?></strong><br><?= $e('strasse') ?><br><?= $e('plz_ort') ?><br><?= $mail ?><br>
 <a href="<?= htmlspecialchars($baseUrl) ?>pages/impressum.php">Impressum</a><br>
 Nachfolgend „Betreiber“ genannt.</p>
-<p>(3) Diese Nutzungsbedingungen regeln ausschließlich die Nutzung des vom Betreiber bereitgestellten Online-Dienstes. Für eigenständig installierte und betriebene Versionen von FuelStat (Self-Hosting) gelten diese Bedingungen nicht. Hierfür sind insbesondere die jeweils geltenden Open-Source-Lizenzbedingungen maßgeblich.</p>
+<p>(3) Diese Nutzungsbedingungen regeln ausschließlich die Nutzung des vom Betreiber bereitgestellten Online-Dienstes. Für eigenständig installierte und betriebene Versionen von <?= appNameHtml() ?> (Self-Hosting) gelten diese Bedingungen nicht. Hierfür sind insbesondere die jeweils geltenden Open-Source-Lizenzbedingungen maßgeblich.</p>
 
 <h2 class="h5 mt-4">2. Leistungsbeschreibung</h2>
-<p>(1) FuelStat ist eine Anwendung zur Verwaltung von Fahrzeugen, Tank- und Ladevorgängen, Ausgaben, Wartungsinformationen und damit verbundenen Statistiken.</p>
+<p>(1) <?= appNameHtml() ?> ist eine Anwendung zur Verwaltung von Fahrzeugen, Tank- und Ladevorgängen, Ausgaben, Wartungsinformationen und damit verbundenen Statistiken.</p>
 <p>(2) Der Funktionsumfang kann insbesondere folgende Bereiche umfassen:</p>
 <ul>
   <li>Verwaltung mehrerer Fahrzeuge, auch gemeinsam mit anderen Konten,</li>
@@ -30,8 +30,8 @@ Nachfolgend „Betreiber“ genannt.</p>
   <li>Datenexport und weitere ergänzende Funktionen.</li>
 </ul>
 <p>(3) Der konkrete Funktionsumfang richtet sich nach der jeweils verfügbaren Version und dem gegebenenfalls gebuchten Tarif.</p>
-<p>(4) Der Betreiber entwickelt FuelStat fortlaufend weiter. Funktionen können ergänzt, verändert oder eingestellt werden, sofern dadurch keine zwingenden gesetzlichen Rechte der Nutzer beeinträchtigt werden.</p>
-<p>(5) FuelStat ist ein unterstützendes Verwaltungs- und Auswertungssystem. Die Anwendung ersetzt weder ein amtlich anerkanntes Fahrtenbuch noch eine professionelle Buchhaltungs-, Steuer-, Finanz- oder Fahrzeugdiagnosesoftware.</p>
+<p>(4) Der Betreiber entwickelt <?= appNameHtml() ?> fortlaufend weiter. Funktionen können ergänzt, verändert oder eingestellt werden, sofern dadurch keine zwingenden gesetzlichen Rechte der Nutzer beeinträchtigt werden.</p>
+<p>(5) <?= appNameHtml() ?> ist ein unterstützendes Verwaltungs- und Auswertungssystem. Die Anwendung ersetzt weder ein amtlich anerkanntes Fahrtenbuch noch eine professionelle Buchhaltungs-, Steuer-, Finanz- oder Fahrzeugdiagnosesoftware.</p>
 
 <h2 class="h5 mt-4">3. Registrierung und Benutzerkonto</h2>
 <p>(1) Für die Nutzung bestimmter Funktionen ist ein Benutzerkonto erforderlich.</p>
@@ -41,7 +41,7 @@ Nachfolgend „Betreiber“ genannt.</p>
 <p>(5) Der Betreiber kann Konten vorübergehend einschränken oder sperren, wenn konkrete Anhaltspunkte für einen Missbrauch, einen Sicherheitsvorfall oder einen Verstoß gegen diese Nutzungsbedingungen bestehen. Dabei werden die berechtigten Interessen der betroffenen Nutzer berücksichtigt.</p>
 
 <h2 class="h5 mt-4">4. Pflichten der Nutzer</h2>
-<p>(1) Nutzer dürfen FuelStat ausschließlich im Rahmen der geltenden Gesetze und dieser Nutzungsbedingungen verwenden.</p>
+<p>(1) Nutzer dürfen <?= appNameHtml() ?> ausschließlich im Rahmen der geltenden Gesetze und dieser Nutzungsbedingungen verwenden.</p>
 <p>(2) Insbesondere ist es untersagt:</p>
 <ul>
   <li>den Dienst für rechtswidrige Zwecke zu verwenden,</li>
@@ -54,7 +54,7 @@ Nachfolgend „Betreiber“ genannt.</p>
 <p>(4) Nutzer sind selbst dafür verantwortlich, ihre Fahrzeugdaten, Tank- und Ladevorgänge, Kilometerstände und Ausgaben korrekt und vollständig zu erfassen.</p>
 
 <h2 class="h5 mt-4">5. Richtigkeit von Berechnungen und Auswertungen</h2>
-<p>(1) FuelStat stellt Berechnungen, Statistiken, Prognosen und grafische Auswertungen auf Grundlage der vom Nutzer eingegebenen Daten sowie gegebenenfalls verfügbarer externer Datenquellen bereit.</p>
+<p>(1) <?= appNameHtml() ?> stellt Berechnungen, Statistiken, Prognosen und grafische Auswertungen auf Grundlage der vom Nutzer eingegebenen Daten sowie gegebenenfalls verfügbarer externer Datenquellen bereit.</p>
 <p>(2) Die Ergebnisse dienen ausschließlich der persönlichen Information und Orientierung. Sie stellen insbesondere keine verbindliche Auskunft dar über:</p>
 <ul>
   <li>den tatsächlichen technischen Zustand eines Fahrzeugs,</li>
@@ -65,10 +65,10 @@ Nachfolgend „Betreiber“ genannt.</p>
   <li>die Verfügbarkeit oder den Preis von Kraftstoffen oder Ladestationen.</li>
 </ul>
 <p>(3) Berechnungen können aufgrund unvollständiger, fehlerhafter oder verspäteter Eingaben sowie durch technische Einschränkungen oder Änderungen externer Datenquellen von tatsächlichen Werten abweichen.</p>
-<p>(4) Nutzer sind verpflichtet, wichtige Ergebnisse eigenständig zu überprüfen. Insbesondere dürfen sicherheitsrelevante Fahrzeugentscheidungen, Wartungsentscheidungen oder steuerliche Erklärungen nicht ausschließlich auf Grundlage der von FuelStat bereitgestellten Auswertungen getroffen werden.</p>
+<p>(4) Nutzer sind verpflichtet, wichtige Ergebnisse eigenständig zu überprüfen. Insbesondere dürfen sicherheitsrelevante Fahrzeugentscheidungen, Wartungsentscheidungen oder steuerliche Erklärungen nicht ausschließlich auf Grundlage der von <?= appNameHtml() ?> bereitgestellten Auswertungen getroffen werden.</p>
 
 <h2 class="h5 mt-4">6. Betrieb, Verfügbarkeit und Wartung</h2>
-<p>(1) Der Betreiber stellt FuelStat über eine angemietete Serverinfrastruktur eines externen Hosting-Dienstleisters bereit. Die technische Infrastruktur wird vom Betreiber eigenständig verwaltet und betrieben.</p>
+<p>(1) Der Betreiber stellt <?= appNameHtml() ?> über eine angemietete Serverinfrastruktur eines externen Hosting-Dienstleisters bereit. Die technische Infrastruktur wird vom Betreiber eigenständig verwaltet und betrieben.</p>
 <p>(2) Der Betreiber bemüht sich um einen möglichst sicheren und zuverlässigen Betrieb des Dienstes. Eine jederzeitige, unterbrechungsfreie oder fehlerfreie Verfügbarkeit kann jedoch nicht zugesichert werden.</p>
 <p>(3) Einschränkungen oder Unterbrechungen können insbesondere entstehen durch:</p>
 <ul>
@@ -89,7 +89,7 @@ Nachfolgend „Betreiber“ genannt.</p>
 <p>(4) Der Betreiber haftet für Datenverluste nach Maßgabe der Haftungsregelungen in Abschnitt 9. Insbesondere bleiben gesetzliche Ansprüche bei einer Verletzung vertraglicher Sicherungspflichten unberührt.</p>
 
 <h2 class="h5 mt-4">8. Externe Dienste und Schnittstellen</h2>
-<p>(1) FuelStat kann Informationen und Funktionen externer Anbieter einbinden. Dazu können beispielsweise Tankstelleninformationen, Kraftstoffpreise, Ladestationen, Kartenmaterial oder Benachrichtigungsdienste gehören.</p>
+<p>(1) <?= appNameHtml() ?> kann Informationen und Funktionen externer Anbieter einbinden. Dazu können beispielsweise Tankstelleninformationen, Kraftstoffpreise, Ladestationen, Kartenmaterial oder Benachrichtigungsdienste gehören.</p>
 <p>(2) Diese Informationen werden teilweise von externen Anbietern bereitgestellt. Der Betreiber hat auf deren Verfügbarkeit, Aktualität, Vollständigkeit und Richtigkeit nur begrenzten Einfluss.</p>
 <p>(3) Für Störungen, Änderungen oder die Einstellung externer Dienste ist der Betreiber nicht verantwortlich, soweit er diese nicht selbst zu vertreten hat und keine eigenen gesetzlichen oder vertraglichen Pflichten verletzt.</p>
 <p>(4) Die Nutzung externer Dienste kann zusätzlichen Nutzungsbedingungen der jeweiligen Anbieter unterliegen.</p>
@@ -110,7 +110,7 @@ Nachfolgend „Betreiber“ genannt.</p>
 <p>(6) Die Haftungsbeschränkungen gelten nicht, soweit zwingende gesetzliche Vorschriften entgegenstehen.</p>
 
 <h2 class="h5 mt-4">10. Datenschutz und technische Dienstleister</h2>
-<p>(1) Der Betreiber verarbeitet personenbezogene Daten im Zusammenhang mit der Bereitstellung und Nutzung von FuelStat gemäß den geltenden Datenschutzbestimmungen.</p>
+<p>(1) Der Betreiber verarbeitet personenbezogene Daten im Zusammenhang mit der Bereitstellung und Nutzung von <?= appNameHtml() ?> gemäß den geltenden Datenschutzbestimmungen.</p>
 <p>(2) Die Einzelheiten der Datenverarbeitung, insbesondere die verarbeiteten Daten, Zwecke, Rechtsgrundlagen, Speicherdauer und Rechte der betroffenen Personen, ergeben sich aus der gesonderten <a href="<?= htmlspecialchars($baseUrl) ?>pages/datenschutz.php">Datenschutzerklärung</a>.</p>
 <p>(3) Für den technischen Betrieb setzt der Betreiber externe Dienstleister ein. Hierzu gehört insbesondere ein Hosting-Dienstleister, bei dem die Serverinfrastruktur angemietet wird.</p>
 <p>(4) Soweit externe Dienstleister personenbezogene Daten im Auftrag des Betreibers verarbeiten, erfolgt dies auf Grundlage der jeweils erforderlichen datenschutzrechtlichen Vereinbarungen.</p>
@@ -125,7 +125,7 @@ Nachfolgend „Betreiber“ genannt.</p>
 
 <h2 class="h5 mt-4">12. Änderungen dieser Nutzungsbedingungen</h2>
 <p>(1) Der Betreiber kann diese Nutzungsbedingungen anpassen, wenn hierfür ein sachlicher Grund besteht, beispielsweise aufgrund gesetzlicher Änderungen, technischer Weiterentwicklungen oder Änderungen des Leistungsumfangs.</p>
-<p>(2) Änderungen werden den Nutzern in geeigneter Weise mitgeteilt, insbesondere beim nächsten Aufruf von FuelStat. Soweit eine ausdrückliche Zustimmung gesetzlich erforderlich ist, werden die Änderungen erst nach dieser Zustimmung Vertragsbestandteil.</p>
+<p>(2) Änderungen werden den Nutzern in geeigneter Weise mitgeteilt, insbesondere beim nächsten Aufruf von <?= appNameHtml() ?>. Soweit eine ausdrückliche Zustimmung gesetzlich erforderlich ist, werden die Änderungen erst nach dieser Zustimmung Vertragsbestandteil.</p>
 <p>(3) Gesetzliche Rechte der Nutzer bleiben unberührt.</p>
 
 <h2 class="h5 mt-4">13. Schlussbestimmungen</h2>

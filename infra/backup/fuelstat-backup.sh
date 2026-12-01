@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Datensicherung für Fuelstat: Datenbank (pg_dump) und hochgeladene Bilder.
+# Datensicherung für Biazu: Datenbank (pg_dump) und hochgeladene Bilder.
 #
 #   sudo infra/backup/fuelstat-backup.sh [/pfad/zur/backup.env]
 #

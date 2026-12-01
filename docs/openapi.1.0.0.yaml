@@ -1,9 +1,9 @@
 openapi: 3.0.3
 info:
-  title: Fuelstat API
+  title: Biazu API
   version: "1.0.0"
   description: >
-    Fuelstat Backend API (v1): selbst gehostete Fahrzeugverwaltung für Tanken, Laden, Wartung und laufende Kosten.
+    Biazu Backend API (v1), früher Fuelstat: selbst gehostete Fahrzeugverwaltung für Tanken, Laden, Wartung und laufende Kosten.
     Verbrauch, Kosten, CO₂ und Termine rechnet die API; Web-App und Apps stellen nur dar.
     Änderungen unter /api/v1 sind abwärtskompatibel (neue Felder können dazukommen, Clients ignorieren unbekannte Felder).
     Ausführliche Regeln: docs/api.md im Repository.
@@ -55,7 +55,8 @@ paths:
               example:
                 status: healthy
                 timestamp: "2025-12-23T13:47:17.641Z"
-                service: fuelstat-api-v2
+                service: biazu-api
+                name: Biazu
                 version: "0.10.0"
                 registration_enabled: true
                 beta_phase: true
@@ -118,7 +119,7 @@ paths:
         Mit Mailserver (#141) antwortet die API für jede Adresse gleich mit 202 ohne Token; das Konto entsteht erst mit
         POST /api/v1/auth/verify-email und dem Token aus der Mail (7 Tage gültig). Gibt es die Adresse schon, bekommt ihr
         Inhaber stattdessen einen Hinweis per Mail. Ohne Mailserver bzw. mit EMAIL_VERIFICATION=false und für iOS-Apps vor
-        0.2.3 (X-Fuelstat-Client) wie bisher 201 mit Token bzw. 409 email_already_exists. Höchstens 10 Registrierungen je
+        0.2.3 (X-Biazu-Client bzw. X-Fuelstat-Client) wie bisher 201 mit Token bzw. 409 email_already_exists. Höchstens 10 Registrierungen je
         Stunde und 30 je Tag und IP (#198), darüber 429 mit Retry-After.
       requestBody:
         required: true
@@ -3811,7 +3812,8 @@ components:
             error: forbidden
     AppUpdateRequired:
       description: >
-        Gilt für jeden Endpunkt außer /health (#118): Apps mit Header X-Fuelstat-Client, deren Version unter
+        Gilt für jeden Endpunkt außer /health (#118): Apps mit Header X-Biazu-Client (oder dem veralteten
+        X-Fuelstat-Client, #207), deren Version unter
         apps.<plattform>.minimum_version aus /health liegt, bekommen 426 app_update_required mit minimum_version und
         recommended_version.
       content:
@@ -4031,6 +4033,12 @@ components:
           format: date-time
         service:
           type: string
+          example: biazu-api
+          description: Kennung der API (bisher fuelstat-api-v2); kein Client wertet sie aus
+        name:
+          type: string
+          example: Biazu
+          description: Produktname für Anzeigen (#207); Standard Biazu, auf eigenen Servern über APP_NAME änderbar
         version:
           type: string
           example: "0.10.0"
@@ -4051,7 +4059,7 @@ components:
           description: >
             Mindest- und empfohlene App-Version je Plattform (#118). minimum_version: ältere Apps verstehen die API
             nicht mehr und bekommen auf jede Anfrage (außer /health) 426 app_update_required, wenn sie den Header
-            X-Fuelstat-Client schicken. recommended_version: nutzt alle Funktionen dieser API-Version (Hinweis „Update
+            X-Biazu-Client (oder den veralteten X-Fuelstat-Client) schicken. recommended_version: nutzt alle Funktionen dieser API-Version (Hinweis „Update
             verfügbar“). null = keine Vorgabe.
           properties:
             ios: { $ref: "#/components/schemas/AppVersionInfo" }
@@ -4059,7 +4067,7 @@ components:
         passkeys_enabled:
           type: boolean
           description: Anmelden mit Passkey möglich (#2); braucht eine HTTPS-Adresse (APP_URL bzw. WEBAUTHN_RP_ID/WEBAUTHN_ORIGINS)
-      required: [status, timestamp, service, version, apps]
+      required: [status, timestamp, service, name, version, apps]
 
     AppVersionInfo:
       type: object

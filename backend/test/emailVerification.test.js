@@ -11,6 +11,7 @@ process.env.NOTIFICATIONS_ENABLED = 'false';
 process.env.ALLOW_PRIVATE_SMTP = 'true';
 delete process.env.PLAN_LIMITS_ENABLED;
 delete process.env.EMAIL_VERIFICATION;
+delete process.env.APP_NAME;
 
 if (!process.env.DATABASE_URL) {
   test('E-Mail-Bestätigung übersprungen: DATABASE_URL fehlt', { skip: true }, () => {});
@@ -67,13 +68,13 @@ function tokenAus(adresse) {
   return m[1];
 }
 
-async function api(method, path, { token, body, client } = {}) {
+async function api(method, path, { token, body, client, clientHeader = 'x-fuelstat-client' } = {}) {
   const res = await fetch(base + path, {
     method,
     headers: {
       ...(body !== undefined ? { 'content-type': 'application/json' } : {}),
       ...(token ? { authorization: `Bearer ${token}` } : {}),
-      ...(client ? { 'x-fuelstat-client': client } : {})
+      ...(client ? { [clientHeader]: client } : {})
     },
     body: body !== undefined ? JSON.stringify(body) : undefined
   });
@@ -323,6 +324,10 @@ test('Mail-Links (#175): mit quelle=app nur, wenn die Anfrage aus der App kommt'
   assert.match(resetMail('abc123', url).text, /passwort_zuruecksetzen\.php\?token=abc123\n/);
   assert.match(resetMail('abc123', url, { app: true }).text, /passwort_zuruecksetzen\.php\?token=abc123&quelle=app/);
   assert.match(resetMail('abc123', url, { app: true }).html, /token=abc123&amp;quelle=app/);
+  // Produktname (#207): Standard ohne APP_NAME
+  assert.equal(resetMail('abc123', url).subject, 'Biazu: Passwort zurücksetzen');
+  assert.match(resetMail('abc123', url).text, /Deine Biazu-App$/);
+  assert.match(resetMail('abc123', url).html, /<p>Deine Biazu-App<\/p>$/);
   assert.match(emailVerification.verificationMail('a@b.de', 'xyz', { appUrl: url }).text, /email_bestaetigen\.php\?token=xyz\n/);
   assert.match(emailVerification.verificationMail('a@b.de', 'xyz', { appUrl: url, app: true }).text, /email_bestaetigen\.php\?token=xyz&quelle=app/);
 
@@ -330,13 +335,19 @@ test('Mail-Links (#175): mit quelle=app nur, wenn die Anfrage aus der App kommt'
   process.env.APP_URL = 'https://fuelstat.example.test';
   try {
     const u = await registrieren();
-    const neueMail = async (client) => {
+    const neueMail = async (client, clientHeader) => {
       const vorher = postfach.length;
-      await api('POST', '/auth/forgot-password', { body: { email: u.email }, client });
+      await api('POST', '/auth/forgot-password', { body: { email: u.email }, client, clientHeader });
       for (let i = 0; i < 50 && !postfach.slice(vorher).some((m) => m.includes(u.email) && m.includes('Passwort')); i++) await warte(50);
       return postfach.slice(vorher).find((m) => m.includes(u.email)).replace(/=\r\n/g, '').replace(/=3D/g, '=');
     };
     assert.match(await neueMail('ios/0.2.2 (7)'), /quelle=app/);
+    // Neuer Header-Name (#207) wirkt genauso; Absender und Betreff tragen den Produktnamen
+    const ausApp = await neueMail('ios/0.2.3 (8)', 'x-biazu-client');
+    assert.match(ausApp, /quelle=app/);
+    assert.match(ausApp, /^From: Biazu </m);
+    assert.match(ausApp, /^Subject: .*Biazu/m);
+    assert.match(ausApp, /Deine Biazu-App/);
     assert.doesNotMatch(await neueMail(undefined), /quelle=app/);
   } finally {
     delete process.env.APP_URL;

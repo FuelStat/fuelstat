@@ -88,7 +88,7 @@
 
 /* --- Thema: Bootstrap auf die Design-Tokens gelegt (docs/design.md, Abschnitt 6 und 11) ---------
    Bootstrap bleibt die Grundlage; hier bekommen seine Variablen die Werte der Tokens, damit jede
-   Seite ohne eigene Regeln im Fuelstat-Design erscheint. Die RGB-Tripel sind dieselben Werte wie
+   Seite ohne eigene Regeln im Design der App erscheint. Die RGB-Tripel sind dieselben Werte wie
    die Tokens oben (Bootstrap braucht sie für rgba()). */
 :root {
     --fs-brand-rgb: 10, 113, 122;
@@ -1902,6 +1902,23 @@ details > summary {
 
 .anmelde-logo {
     border-radius: 16px;
+}
+
+/* Hinweis zur Umbenennung (#207, includes/umbenennung_hinweis.php) */
+.umbenennung-logo {
+    width: 40px;
+    height: 40px;
+    flex-shrink: 0;
+    border-radius: 10px;
+}
+
+.umbenennung-schritt p:last-child {
+    margin-bottom: var(--fs-space-s);
+}
+
+.umbenennung-andere summary {
+    color: var(--fs-brand);
+    font-weight: 600;
 }
 
 .anmelde-karte .card-body {

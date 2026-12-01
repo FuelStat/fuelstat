@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Wiederherstellung einer Fuelstat-Sicherung.
+# Wiederherstellung einer Biazu-Sicherung.
 #
 #   Test (empfohlen, regelmäßig): in eine eigene Testdatenbank einspielen, Zeilen zählen, Testdatenbank löschen.
 #     sudo infra/backup/fuelstat-restore.sh --test /var/backups/fuelstat/daily/fuelstat-db-2026-11-03_031700.dump[.age]

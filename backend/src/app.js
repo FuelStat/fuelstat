@@ -1,4 +1,4 @@
-// Express-App der Fuelstat-API (#110): Middleware-Kette und Routen. Gestartet wird sie in server.js.
+// Express-App der Biazu-API (#110): Middleware-Kette und Routen. Gestartet wird sie in server.js.
 // Die Reihenfolge ist Absicht und entspricht dem früheren server.js:
 //   helmet → signierte Bilder (eigenes Limit) → allgemeines Rate-Limit → CORS → JSON → Bildadressen signieren
 //   → Routen → Fehlerbehandlung für Uploads
@@ -29,7 +29,7 @@ app.use((req, res, next) => {
   if (!origin || !CORS_ORIGINS.includes(origin)) return next();
   res.set({
     'Access-Control-Allow-Origin': origin,
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Fuelstat-Client',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-Biazu-Client, X-Fuelstat-Client',
     'Access-Control-Allow-Methods': 'GET, POST, PUT, PATCH, DELETE',
     Vary: 'Origin'
   });
@@ -37,7 +37,7 @@ app.use((req, res, next) => {
 });
 // 2 MB erlaubt größere CSV-Importe (Frontend sendet max. 500 Zeilen pro Anfrage)
 app.use(express.json({ limit: '2mb' }));
-// Zu alte App-Versionen (Header X-Fuelstat-Client) bekommen 426 app_update_required (#118)
+// Zu alte App-Versionen (Header X-Biazu-Client, früher X-Fuelstat-Client) bekommen 426 app_update_required (#118)
 app.use(requireSupportedApp());
 
 // Archivierte Fahrzeuge (#79) sind nur lesbar: eine Sperre für alle schreibenden Anfragen, die ein Fahrzeug betreffen

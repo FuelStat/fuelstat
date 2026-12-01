@@ -37,5 +37,5 @@ $ladeSichtbar = $ladeSichtbar ?? false;
             </div>
         </div>
     </div>
-    <div class="form-text">Optional. Mit dem Ladestand nachher rechnet Fuelstat den Verbrauch auch ohne „voll geladen“ aus.</div>
+    <div class="form-text">Optional. Mit dem Ladestand nachher rechnet <?= appNameHtml() ?> den Verbrauch auch ohne „voll geladen“ aus.</div>
 </div>

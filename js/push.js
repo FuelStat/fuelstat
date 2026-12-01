@@ -49,7 +49,7 @@
     zeige(an, !abo && !verweigert);
     zeige(aus, Boolean(abo));
     zeige(testKnopf, Boolean(abo));
-    if (verweigert) meldung('Benachrichtigungen sind für Fuelstat im Browser blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und lade die Seite neu.');
+    if (verweigert) meldung('Benachrichtigungen sind für Biazu im Browser blockiert. Erlaube sie in den Website- bzw. App-Einstellungen und lade die Seite neu.');
     else if (abo) meldung('Push ist auf diesem Gerät aktiv.');
     else meldung('Push ist auf diesem Gerät aus.');
   }

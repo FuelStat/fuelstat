@@ -48,7 +48,7 @@ git_() { sudo -u "$besitzer" -H git -C "$projekt" "$@"; }
 compose() { (cd "$infra" && FUELSTAT_VERSION="$version" docker compose "$@"); }
 frage() { local a; read -r -p "$1 [j/N] " a; [[ "$a" =~ ^[jJyY] ]]; }
 
-echo "== Fuelstat $version ausrollen (Projekt $projekt, Git als $besitzer)"
+echo "== Biazu $version ausrollen (Projekt $projekt, Git als $besitzer)"
 
 if [ -n "$(git_ status --porcelain --untracked-files=no)" ]; then
   echo "Abbruch: Im Projektordner gibt es geänderte Dateien (git status). Erst klären, dann erneut starten." >&2
@@ -221,7 +221,7 @@ for _ in $(seq 1 30); do
     if [ "$zwischenstand" = 1 ]; then
       echo "== Fertig: Zwischenstand main ($(git_ log -1 --format='%h' HEAD)) läuft. Zurück auf das Release: sudo $selbst $alt"
     else
-      echo "== Fertig: Fuelstat $version läuft. Zurückrollen: sudo $selbst $alt"
+      echo "== Fertig: Biazu $version läuft. Zurückrollen: sudo $selbst $alt"
     fi
     exit 0
   fi

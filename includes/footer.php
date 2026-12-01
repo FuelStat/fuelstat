@@ -13,13 +13,13 @@
   </span>
 </footer>
 
-<!-- Cookie-Hinweis (#33): Fuelstat nutzt nur technisch notwendige Speicherungen, daher ein Hinweis statt einer
+<!-- Cookie-Hinweis (#33): Die App nutzt nur technisch notwendige Speicherungen, daher ein Hinweis statt einer
      Einwilligungsabfrage. Kommen optionale Dienste dazu (Statistik, Karten …), braucht es hier eine echte Auswahl
      mit gleichwertigem "Ablehnen"; solche Skripte dürfen erst laden, wenn fuelstatEinwilligung.erlaubt(...) true ist. -->
 <div class="cookie-hinweis" id="cookieHinweis" role="region" aria-label="Hinweis zu Cookies" hidden>
   <p class="mb-2 mb-sm-0 small">
     <i class="fas fa-cookie-bite me-1" aria-hidden="true"></i>
-    Fuelstat verwendet nur technisch notwendige Cookies und Browser-Speicher, z. B. für die Anmeldung und die gewählte Darstellung. Kein Tracking, keine Werbung.
+    <?= appNameHtml() ?> verwendet nur technisch notwendige Cookies und Browser-Speicher, z. B. für die Anmeldung und die gewählte Darstellung. Kein Tracking, keine Werbung.
     <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/datenschutz.php#cookies">Mehr erfahren</a>
   </p>
   <button type="button" class="btn btn-primary btn-sm flex-shrink-0" id="cookieHinweisOk">Verstanden</button>
@@ -29,8 +29,8 @@
   // Nur angemeldet und nur, wenn schon einmal eine frühere Version gesehen wurde (nicht bei der ersten Nutzung).
   (function () {
     var version = <?= json_encode(fuelstatVersion()) ?>, gesehen = null;
-    try { gesehen = localStorage.getItem('fuelstat-version-gesehen'); } catch (e) { return; }
-    if (gesehen === null) { try { localStorage.setItem('fuelstat-version-gesehen', version); } catch (e) {} return; }
+    try { gesehen = localStorage.getItem('biazu-version-gesehen'); } catch (e) { return; }
+    if (gesehen === null) { try { localStorage.setItem('biazu-version-gesehen', version); } catch (e) {} return; }
     if (gesehen === version) return;
     document.querySelectorAll('[data-neu-version]').forEach(function (el) { el.classList.remove('d-none'); });
   })();
@@ -39,7 +39,7 @@
     erlaubt: function (kategorie) { return kategorie === 'notwendig'; }
   };
   (function () {
-    var KEY = 'fuelstat-cookie-hinweis';
+    var KEY = 'biazu-cookie-hinweis';
     var leiste = document.getElementById('cookieHinweis');
     var ok = document.getElementById('cookieHinweisOk');
     var gesehen = false;
@@ -54,6 +54,8 @@
     leiste.addEventListener('keydown', function (e) { if (e.key === 'Escape') ok.click(); });
   })();
 </script>
+
+<?php include __DIR__ . '/umbenennung_hinweis.php'; ?>
 
 <!-- Bootstrap JS -->
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
@@ -137,7 +139,7 @@
       toggle.addEventListener('click', function () {
         var next = root.getAttribute('data-bs-theme') === 'dark' ? 'light' : 'dark';
         root.setAttribute('data-bs-theme', next);
-        try { localStorage.setItem('fuelstat-theme', next); } catch (e) {}
+        try { localStorage.setItem('biazu-theme', next); } catch (e) {}
         // Diagramme haben ihre Reihenfarben beim Zeichnen aus den Tokens gelesen: mit neuen Farben neu aufbauen
         if (window.Chart && Object.keys(Chart.instances || {}).length) { location.reload(); return; }
         updateIcon();

@@ -1,4 +1,4 @@
-# Sicherheitsregeln für den Fuelstat-Webroot (nginx). Als /etc/nginx/snippets/fuelstat-sicherheit.conf ablegen
+# Sicherheitsregeln für den Biazu-Webroot (nginx). Als /etc/nginx/snippets/fuelstat-sicherheit.conf ablegen
 # und im server { … }-Block der Seite GANZ OBEN einbinden (include snippets/fuelstat-sicherheit.conf;),
 # also vor den Regeln für *.php und statische Dateien. Vollständiges Beispiel: infra/nginx/fuelstat.conf.example
 # Hintergrund: Das Repository ist der Webroot. Ohne diese Regeln wären .env-Dateien, .git, API-Schlüssel,

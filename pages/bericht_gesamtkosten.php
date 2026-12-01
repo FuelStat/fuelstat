@@ -34,7 +34,7 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
 <html lang="de">
 <head>
     <meta charset="utf-8">
-    <title>Fuelstat-Gesamtkosten <?= htmlspecialchars($fahrzeug['name'] ?? '') ?></title>
+    <title><?= appNameHtml() ?>-Gesamtkosten <?= htmlspecialchars($fahrzeug['name'] ?? '') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="<?= htmlspecialchars(assetUrl('../', 'vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
     <style>
@@ -100,6 +100,6 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
         </tbody>
         <tfoot><tr><th colspan="3">Gesamtkosten</th><th class="text-end"><?= $f2($tco['total']) ?> €</th></tr></tfoot>
     </table>
-    <p class="text-muted small">Berechnet von Fuelstat aus den gebuchten Ausgaben (auch Leasing- und Finanzierungsraten) plus Wertverlust. Fehlen Kaufpreis oder Restwert bzw. Verkaufserlös, bleibt der Wertverlust unberücksichtigt.</p>
+    <p class="text-muted small">Berechnet von <?= appNameHtml() ?> aus den gebuchten Ausgaben (auch Leasing- und Finanzierungsraten) plus Wertverlust. Fehlen Kaufpreis oder Restwert bzw. Verkaufserlös, bleibt der Wertverlust unberücksichtigt.</p>
 </body>
 </html>

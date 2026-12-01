@@ -1,5 +1,5 @@
 # CodeQL: nur eigenen Code prüfen
-name: "Fuelstat CodeQL"
+name: "Biazu CodeQL"
 
 paths-ignore:
   # Fremde Bibliotheken, von Hand eingebunden (Bootstrap, Chart.js, QRCode.js, Font Awesome)

@@ -1,4 +1,4 @@
-# Vollständige nginx-Konfiguration für Fuelstat (Beispiel). Platzhalter anpassen:
+# Vollständige nginx-Konfiguration für Biazu (Beispiel). Platzhalter anpassen:
 #   fuelstat.example.de          → eigene Domain
 #   /srv/www/fuelstat/public     → Webroot (= Repository-Wurzel)
 #   /run/php/php8.4-fpm.sock     → Socket des PHP-FPM-Pools
@@ -86,6 +86,8 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param HTTPS on;
         fastcgi_param FUELSTAT_API_BASE_URL http://127.0.0.1:3000/api/v1;
+        # Optional: anderer Name als „Biazu“ (wie APP_NAME in infra/.env)
+        # fastcgi_param APP_NAME Biazu;
         fastcgi_pass unix:/run/php/php8.4-fpm.sock;
     }
 
@@ -111,3 +113,22 @@ server {
         try_files $uri =404;
     }
 }
+
+# Optional: alte Domain dauerhaft auf die neue Adresse umleiten (z. B. nach einem Domainwechsel wie
+# tanken.1emc.de → biazu.de, #207). Seiten mit 301; die API mit 308, damit POST/PATCH samt Inhalt erhalten bleiben
+# (Apps folgen der Weiterleitung). Das Zertifikat muss die alte Domain weiter enthalten. alt.example.de und
+# fuelstat.example.de anpassen; den Port-80-Block oben um die alte Domain ergänzen oder hier einen eigenen anlegen.
+# Beim Domainwechsel ändern sich auch APP_URL und damit die Passkeys (docs/update-hinweise.md).
+#
+# server {
+#     listen 443 ssl;
+#     listen [::]:443 ssl;
+#     server_name alt.example.de;
+#
+#     ssl_certificate     /etc/letsencrypt/live/fuelstat.example.de/fullchain.pem;
+#     ssl_certificate_key /etc/letsencrypt/live/fuelstat.example.de/privkey.pem;
+#     client_max_body_size 20m;
+#
+#     location /api/ { return 308 https://fuelstat.example.de$request_uri; }
+#     location /     { return 301 https://fuelstat.example.de$request_uri; }
+# }

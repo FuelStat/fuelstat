@@ -15,6 +15,7 @@
 //   404/410 löschen das Gerät, 429/5xx gelten als vorübergehend (der Anlass wird beim nächsten Lauf wiederholt).
 const webpush = require('web-push');
 const vapidHelper = require('web-push/src/vapid-helper');
+const { APP_NAME } = require('../lib/appName');
 
 const PUSH_HOSTS = ['fcm.googleapis.com', 'android.googleapis.com', 'push.services.mozilla.com', 'push.apple.com', 'notify.windows.com'];
 const MAX_DEVICES = 20;
@@ -110,7 +111,7 @@ async function sendToUser(db, userId, message) {
   const r = await db.query(`SELECT id, endpoint, p256dh, auth FROM push_devices WHERE user_id = $1 AND kind = 'webpush'`, [userId]);
   const tag = /^[A-Za-z0-9_-]{1,32}$/.test(String(message.tag || '')) ? message.tag : undefined;
   const payload = JSON.stringify({
-    title: String(message.title || 'Fuelstat').slice(0, 80),
+    title: String(message.title || APP_NAME).slice(0, 80),
     body: String(message.body || '').slice(0, 240),
     url: String(message.url || '').slice(0, 300),
     tag,

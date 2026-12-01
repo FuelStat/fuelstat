@@ -1,6 +1,6 @@
 # /etc/systemd/system/fuelstat-backup.service
 [Unit]
-Description=Fuelstat Datensicherung (Datenbank und Uploads)
+Description=Biazu Datensicherung (Datenbank und Uploads)
 Wants=docker.service
 After=docker.service
 

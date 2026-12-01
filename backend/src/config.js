@@ -1,6 +1,8 @@
-// Konfiguration aus der Umgebung: Pfade, Port, CORS, Version, Beta-Phase. Prüft Pflichtvariablen beim Start.
+// Konfiguration aus der Umgebung: Produktname, Pfade, Port, CORS, Version, Beta-Phase. Prüft Pflichtvariablen beim Start.
 // Aus backend/src/server.js ausgelagert (#110), Inhalt unverändert.
 const path = require('path');
+// Produktname (#207): APP_NAME, Standard „Biazu“. Liegt in lib/appName.js, damit Dienste ihn ohne Pflichtvariablen laden.
+const { APP_NAME } = require('./lib/appName');
 
 // Version der API (#111): aus package.json, das neue-version.js zusammen mit VERSION pflegt
 const API_VERSION = require('../package.json').version;
@@ -38,4 +40,4 @@ function termsVersion() {
   return /^[0-9A-Za-z._-]{1,40}$/.test(v) ? v : null;
 }
 
-module.exports = { API_VERSION, BACKEND_ROOT, CORS_ORIGINS, MEDIA_BASE_URL, PORT, UPLOAD_DIR, isBetaPhase, termsVersion };
+module.exports = { API_VERSION, APP_NAME,BACKEND_ROOT, CORS_ORIGINS, MEDIA_BASE_URL, PORT, UPLOAD_DIR, isBetaPhase, termsVersion };

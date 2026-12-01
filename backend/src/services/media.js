@@ -16,7 +16,8 @@ const NAME_RE = /^[0-9a-f-]{36}\.(webp|jpg|png|gif)$/;
 const MAX_EDGE = { vehicle: 1600, user: 800 };
 const WEBP_QUALITY = 80;
 
-// Schlüssel für die Signatur: eigener Wert oder aus JWT_SECRET abgeleitet (bleibt bei Neustarts gleich)
+// Schlüssel für die Signatur: eigener Wert oder aus JWT_SECRET abgeleitet (bleibt bei Neustarts gleich).
+// Das Präfix „fuelstat-media:“ bleibt nach der Umbenennung (#207), sonst wären ausgegebene Bild-Links ungültig.
 function signingKey() {
   const basis = process.env.MEDIA_SIGNING_KEY || `fuelstat-media:${process.env.JWT_SECRET || ''}`;
   return crypto.createHash('sha256').update(basis).digest();

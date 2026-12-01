@@ -24,7 +24,7 @@ $begriffe = verbrauchsBegriffe($fuelType);
 // Vorlage zum Herunterladen (gleiches Format wie der Export), passend zur Antriebsart
 if (isset($_GET['vorlage'])) {
     header('Content-Type: text/csv; charset=utf-8');
-    header('Content-Disposition: attachment; filename="fuelstat_import_vorlage.csv"');
+    header('Content-Disposition: attachment; filename="biazu_import_vorlage.csv"');
     if ($fuelType === 'phev') {
         // Plug-in-Hybrid: Tanken und Laden in einer Datei, die Spalte "Einheit" unterscheidet sie
         echo "\xEF\xBB\xBF" . "Datum;Kategorie;Tachostand (km);Menge;Einheit;Kosten (EUR);Voll;Ort/Anbieter;Beschreibung;Ladeart;Ladestand vorher (%);Ladestand nachher (%);Ladedauer (min)\r\n"
@@ -177,7 +177,7 @@ $f2 = fn($v) => $v === null ? '' : number_format((float)$v, 2, ',', '.');
     <?php endif; ?>
 
     <?php if (!$daten): ?>
-        <p>Übernimm <?= $begriffe['vorgaenge'] ?> und Ausgaben aus einer CSV-Datei, z. B. aus einer Excel-Liste, einer anderen App oder einem Fuelstat-Export.</p>
+        <p>Übernimm <?= $begriffe['vorgaenge'] ?> und Ausgaben aus einer CSV-Datei, z. B. aus einer Excel-Liste, einer anderen App oder einem <?= appNameHtml() ?>-Export.</p>
         <ul>
             <li>Erste Zeile: Spaltenüberschriften. Trennzeichen Semikolon, Komma oder Tab.</li>
             <?php if ($fuelType === 'phev'): ?>

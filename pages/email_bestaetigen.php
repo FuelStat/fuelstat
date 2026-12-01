@@ -105,8 +105,8 @@ include '../includes/header.php';
             </form>
           <?php elseif ($erfolg && in_array($_POST['aktion'] ?? '', ['', 'registrierung'], true)): ?>
             <?php // Bestätigung aus der iOS-App angestoßen (#175): zurück in die App, auf iPhone/iPad ?>
-            <?php if (($knopf = appKnopf('email-bestaetigt', 'Zurück zur Fuelstat-App', [], 'btn btn-primary mb-2')) !== ''): ?><div><?= $knopf ?></div><?php endif; ?>
-            <a class="btn <?= $knopf !== '' ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= htmlspecialchars($baseUrl) ?><?= $angemeldetHier ? 'index.php' : 'pages/login.php' ?>"><?= $angemeldetHier ? 'Weiter zu Fuelstat' : 'Zur Anmeldung' ?></a>
+            <?php if (($knopf = appKnopf('email-bestaetigt', 'Zurück zur ' . APP_NAME . '-App', [], 'btn btn-primary mb-2')) !== ''): ?><div><?= $knopf ?></div><?php endif; ?>
+            <a class="btn <?= $knopf !== '' ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= htmlspecialchars($baseUrl) ?><?= $angemeldetHier ? 'index.php' : 'pages/login.php' ?>"><?= $angemeldetHier ? 'Weiter zu ' . appNameHtml() : 'Zur Anmeldung' ?></a>
           <?php else: ?>
             <p class="text-body-secondary">Wir haben dir eine Mail mit einem Link geschickt. Öffne den Link oder gib den Code aus der Mail hier ein.</p>
             <form method="post" class="mb-4">

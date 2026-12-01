@@ -11,7 +11,7 @@ $api = getApiClient();
 $error = '';
 $meldungen = [
     'mail_not_configured' => 'Bitte zuerst einen Mailserver eintragen und speichern.',
-    'too_many_attempts' => 'Über den Fuelstat-Mailserver kannst du höchstens 5 Mails in 15 Minuten manuell auslösen. Bitte etwas warten.',
+    'too_many_attempts' => 'Über den ' . APP_NAME . '-Mailserver kannst du höchstens 5 Mails in 15 Minuten manuell auslösen. Bitte etwas warten.',
     'smtp_host_not_allowed' => 'Dieser Mailserver ist nicht erlaubt (interne Adresse).',
     'smtp_host_not_found' => 'Der Mailserver wurde nicht gefunden. Bitte die Adresse prüfen.',
     'invalid_smtpHost' => 'Die Server-Adresse ist ungültig.',
@@ -192,7 +192,7 @@ include '../includes/header.php';
                     <div class="alert alert-info d-none" id="pushIosHinweis">
                         <strong>Auf dem iPhone und iPad zuerst zum Home-Bildschirm hinzufügen:</strong> In Safari auf
                         <i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i><span class="visually-hidden">Teilen</span> tippen,
-                        „Zum Home-Bildschirm“ wählen und Fuelstat von dort öffnen. Dann lassen sich Push-Benachrichtigungen hier aktivieren (ab iOS 16.4).
+                        „Zum Home-Bildschirm“ wählen und <?= appNameHtml() ?> von dort öffnen. Dann lassen sich Push-Benachrichtigungen hier aktivieren (ab iOS 16.4).
                     </div>
                     <div class="d-flex flex-wrap gap-2">
                         <button type="button" class="btn btn-primary d-none" id="pushAn"><i class="fas fa-bell" aria-hidden="true"></i>Benachrichtigungen aktivieren</button>
@@ -233,14 +233,14 @@ include '../includes/header.php';
                         <div class="alert alert-info small"><i class="fas fa-server me-2"></i>Dein Mailserver ist der <strong>Standard für alle Benutzer</strong> ohne eigenen Server. Er verschickt deren Erinnerungen an ihre Konto-Adresse und das Feedback an deinen Empfänger.</div>
                     <?php elseif ($standardServer && !$eigenerServer): ?>
                         <div class="alert alert-success small mb-3">
-                            <i class="fas fa-circle-check me-2"></i>Du musst nichts eintragen: Fuelstat verschickt deine Mails über den eigenen Mailserver
+                            <i class="fas fa-circle-check me-2"></i>Du musst nichts eintragen: <?= appNameHtml() ?> verschickt deine Mails über den eigenen Mailserver
                             (Absender <strong><?= htmlspecialchars($s['default_from'] ?? '') ?></strong>) an deine Konto-Adresse <strong><?= htmlspecialchars($ich['email'] ?? '') ?></strong>.
                         </div>
                         <button class="btn btn-link px-0 mb-2 text-start" type="button" data-bs-toggle="collapse" data-bs-target="#eigenerServer" aria-expanded="false">
                             <i class="fas fa-sliders me-1"></i>Eigenen Mailserver verwenden (optional)
                         </button>
                     <?php elseif ($standardServer): ?>
-                        <p class="text-muted small">Du verwendest deinen eigenen Mailserver. Lässt du „Server“ leer, verschickt Fuelstat die Mails über den Fuelstat-Mailserver an deine Konto-Adresse.</p>
+                        <p class="text-muted small">Du verwendest deinen eigenen Mailserver. Lässt du „Server“ leer, verschickt <?= appNameHtml() ?> die Mails über den <?= appNameHtml() ?>-Mailserver an deine Konto-Adresse.</p>
                     <?php endif; ?>
                     <div class="<?= $standardServer && !$eigenerServer && !$istStandardGeber ? 'collapse' : '' ?>" id="eigenerServer">
                     <?php if (!$standardServer || $eigenerServer): ?>

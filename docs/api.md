@@ -1,4 +1,4 @@
-# Fuelstat V2 API
+# Biazu V2 API
 
 Base URL: https://tanken.1emc.de/api/v1  
 Content-Type: application/json (Uploads: multipart/form-data)  
@@ -152,7 +152,7 @@ bisher sofort:
 
 * 409: `email_already_exists` (nur ohne Mailserver)
 
-**Übergang für ältere Apps:** iOS-Apps vor 0.2.3 (Header `X-Fuelstat-Client`, siehe `REGISTRATION_WITHOUT_TOKEN` in
+**Übergang für ältere Apps:** iOS-Apps vor 0.2.3 (Header `X-Biazu-Client` bzw. `X-Fuelstat-Client`, siehe `REGISTRATION_WITHOUT_TOKEN` in
 `backend/src/lib/appVersions.js`) bekommen auch mit Mailserver noch die alte Antwort: Konto sofort (unbestätigt), 201 mit
 Token, 409 bei vorhandener Adresse. Sobald `ios.minimum` mindestens 0.2.3 ist, entfällt dieser Weg.
 
@@ -257,7 +257,7 @@ Ohne Standard-Mailserver (siehe E-Mail-Benachrichtigungen) oder mit `EMAIL_VERIF
 
 `POST /auth/reset-password` `{ "token", "password" }` setzt das neue Passwort (mindestens 8 Zeichen), meldet das betroffene Konto auf **allen Geräten** ab (bisherige Tokens: 401) und bestätigt die E-Mail-Adresse, weil der Link das Postfach beweist. Eine aktive 2FA bleibt aktiv. Antwort `{ "reset": true, "email": "…" }` – `email` ist das zurückgesetzte Konto, damit Web und App es mit dem angemeldeten vergleichen können (eine Sitzung eines anderen Kontos bleibt bestehen, #175). Fehler: 400 `invalid_token`, `token_expired`, `password_too_short`.
 
-**Links in Mails aus der App (#175):** Kommt die auslösende Anfrage (`/auth/register`, `/auth/resend-verification`, `/auth/forgot-password`, E-Mail-Änderung über `PATCH /auth/users/:id`) mit dem Header `X-Fuelstat-Client` aus einer App, bekommt der `https://`-Link in der Mail zusätzlich `&quelle=app`. Die Web-Seite bietet dann auf iPhone/iPad „Zurück zur Fuelstat-App“ (`fuelstat://email-bestaetigt?server=…`) bzw. „In der Fuelstat-App fortsetzen“ (`fuelstat://reset-password?token=…&server=…`) an; ohne `quelle=app` bleibt alles wie im Web.
+**Links in Mails aus der App (#175):** Kommt die auslösende Anfrage (`/auth/register`, `/auth/resend-verification`, `/auth/forgot-password`, E-Mail-Änderung über `PATCH /auth/users/:id`) mit dem Header `X-Biazu-Client` (oder dem alten `X-Fuelstat-Client`) aus einer App, bekommt der `https://`-Link in der Mail zusätzlich `&quelle=app`. Die Web-Seite bietet dann auf iPhone/iPad einen Knopf zurück zur App (`fuelstat://email-bestaetigt?server=…`) bzw. zum Fortsetzen in der App (`fuelstat://reset-password?token=…&server=…`) an; ohne `quelle=app` bleibt alles wie im Web.
 
 ## Nutzungsbedingungen (#135)
 
@@ -337,7 +337,8 @@ Healthcheck, ohne Auth.
 {
   "status": "healthy",
   "timestamp": "2025-12-23T09:00:00.000Z",
-  "service": "fuelstat-api-v2",
+  "service": "biazu-api",
+  "name": "Biazu",
   "version": "0.12.0",
   "registration_enabled": true,
   "beta_phase": true,
@@ -349,6 +350,8 @@ Healthcheck, ohne Auth.
   "passkeys_enabled": true
 }
 ```
+
+`service` ist die Kennung der API (`biazu-api`, bisher `fuelstat-api-v2`; kein Client wertet sie aus). `name` ist der Produktname für Anzeigen (#207): Standard `Biazu`, auf eigenen Servern über `APP_NAME` in `infra/.env` änderbar. Er steht auch in Absender und Betreff der Mails, in Push-Mitteilungen, beim Passkey und im 2FA-Eintrag der Authenticator-App.
 
 `apps` siehe [Mindest-App-Version](#mindest-app-version), `passkeys_enabled` siehe [Passkeys](#passkeys-2).
 
@@ -1013,7 +1016,11 @@ Jede Fehlerantwort (Status 400–599) ist JSON mit einem festen Code in `error`,
 
 ### Mindest-App-Version
 
-Apps schicken bei jeder Anfrage `X-Fuelstat-Client: ios/0.2.0` (Plattform `ios` oder `android`, Version `x.y.z`, optional dahinter die Build-Nummer). `GET /health` liefert je Plattform:
+Apps schicken bei jeder Anfrage `X-Biazu-Client: ios/0.2.0` (Plattform `ios` oder `android`, Version `x.y.z`, optional dahinter die Build-Nummer, z. B. `ios/0.2.3 (5)`).
+
+**Veraltet:** der alte Name `X-Fuelstat-Client` (gleiches Format, #207). Die API wertet ihn weiter aus, solange Apps ihn schicken; kommen beide, gilt `X-Biazu-Client`. Ersatz ist `X-Biazu-Client`. Er entfällt erst, wenn die Mindest-App-Version jede Plattform auf eine Version hebt, die den neuen Header schickt.
+
+`GET /health` liefert je Plattform:
 
 ```json
 { "apps": { "ios": { "minimum_version": "0.2.0", "recommended_version": "0.3.0" }, "android": { "minimum_version": null, "recommended_version": null } } }
@@ -1034,7 +1041,7 @@ Apps schicken bei jeder Anfrage `X-Fuelstat-Client: ios/0.2.0` (Plattform `ios` 
 ### Register
 
 ```bash
-curl -s https://tanken.1emc.de/api/v1/auth/register \
+curl -s https://biazu.de/api/v1/auth/register \
   -H 'Content-Type: application/json' \
   -d '{"email":"mario@test.local","password":"SuperSecret123!"}'
 ```
@@ -1042,7 +1049,7 @@ curl -s https://tanken.1emc.de/api/v1/auth/register \
 ### Create vehicle
 
 ```bash
-curl -s https://tanken.1emc.de/api/v1/vehicles \
+curl -s https://biazu.de/api/v1/vehicles \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"name":"Mein Auto","fuelType":"diesel"}'
@@ -1051,7 +1058,7 @@ curl -s https://tanken.1emc.de/api/v1/vehicles \
 ### Create fillup
 
 ```bash
-curl -s https://tanken.1emc.de/api/v1/fillups \
+curl -s https://biazu.de/api/v1/fillups \
   -H "Authorization: Bearer $TOKEN" \
   -H 'Content-Type: application/json' \
   -d '{"vehicleId":"<uuid>","odometerKm":12845,"amount":47.2,"totalCostEur":86.3,"station":"Aral"}'

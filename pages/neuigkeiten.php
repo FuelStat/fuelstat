@@ -33,7 +33,7 @@ $datumText = fn(?string $d) => $d ? (int)substr($d, 8, 2) . '. ' . $monate[(int)
 <div class="container mt-3 mt-lg-5 mb-5" style="max-width: 860px;">
     <h1 class="h3 d-none d-lg-block mb-3">Neuigkeiten</h1>
     <p class="text-body-secondary">
-        Du nutzt <strong>Fuelstat <?= htmlspecialchars($version) ?></strong><?= str_starts_with($version, '0.') ? ' (Beta)' : '' ?>.
+        Du nutzt <strong><?= appNameHtml() ?> <?= htmlspecialchars($version) ?></strong><?= str_starts_with($version, '0.') ? ' (Beta)' : '' ?>.
         Hier steht, was sich mit jeder Version geändert hat.
     </p>
 
@@ -75,6 +75,6 @@ $datumText = fn(?string $d) => $d ? (int)substr($d, 8, 2) . '. ' . $monate[(int)
 </div>
 <script>
   // Gesehen merken: der Hinweis "neu" bei Neuigkeiten verschwindet bis zur nächsten Version
-  try { localStorage.setItem('fuelstat-version-gesehen', <?= json_encode($version) ?>); } catch (e) {}
+  try { localStorage.setItem('biazu-version-gesehen', <?= json_encode($version) ?>); } catch (e) {}
 </script>
 <?php include '../includes/footer.php'; ?>

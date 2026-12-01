@@ -229,7 +229,7 @@ include '../includes/header.php';
                         <span class="badge text-bg-<?= $farbe ?> me-2"><i class="fas <?= $icon ?> me-1"></i><?= $artName ?></span>
                         <?php if (!empty($f['username'])): ?><strong class="me-1"><?= htmlspecialchars($f['username']) ?></strong><?php endif; ?>
                         <?php if (!empty($f['user_email'])): ?>
-                            <a href="mailto:<?= htmlspecialchars($f['user_email']) ?>?subject=<?= rawurlencode('Dein Fuelstat-Feedback') ?>" title="Antworten"><?= htmlspecialchars($f['user_email']) ?></a>
+                            <a href="mailto:<?= htmlspecialchars($f['user_email']) ?>?subject=<?= rawurlencode('Dein ' . APP_NAME . '-Feedback') ?>" title="Antworten"><?= htmlspecialchars($f['user_email']) ?></a>
                         <?php else: ?>
                             <span class="text-body-secondary">gelöschtes Konto</span>
                         <?php endif; ?>

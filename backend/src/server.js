@@ -1,4 +1,4 @@
-// Startpunkt der Fuelstat-API (#110): Anwendung laden, Port öffnen, Hintergrundaufgaben starten.
+// Startpunkt der Biazu-API (#110): Anwendung laden, Port öffnen, Hintergrundaufgaben starten.
 // Aufbau: app.js (Middleware, Routen) · routes/ (Endpunkte je Fachbereich) · middleware/ (Anmeldung, Limits,
 // Uploads) · services/ (Fachlogik) · lib/ (kleine Hilfen) · config.js · db.js – siehe docs/backend.md.
 const { app } = require('./app');

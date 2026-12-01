@@ -1,6 +1,7 @@
-# Fuelstat – Hinweise für Claude und andere Agents
+# Biazu – Hinweise für Claude und andere Agents
 
-Web-App (PHP-Frontend), API (Node.js/Express) und Datenbank (PostgreSQL) von Fuelstat.
+Web-App (PHP-Frontend), API (Node.js/Express) und Datenbank (PostgreSQL) von Biazu (früher Fuelstat, #207),
+gehostet unter https://biazu.de (die alte Adresse tanken.1emc.de leitet dorthin weiter).
 Die Planung (Milestones) von Web-App und API liegt in diesem Repository. Die iOS-App
 ([FuelStat/fuelstat-ios](https://github.com/FuelStat/fuelstat-ios)) hat eine eigene Versionsnummer
 und plant ihre Versionen mit eigenen Milestones dort. Was die App von der API braucht, steht hier in
@@ -149,7 +150,12 @@ Vor dem PR prüfen und am Ende einer Aufgabe daran erinnern, was davon fehlt:
   nicht. Ab 1.0.0 gilt die Regel ohne Ausnahme (#118). Doku in `docs/api.md` und `docs/openapi.1.0.0.yaml`
   mit anpassen.
 - Alte Migrationen und Umstellungen für ältere Installationen dürfen entfallen, sobald alle bekannten
-  Installationen sie hinter sich haben (während der Beta nur tanken.1emc.de); Stand in `docs/betrieb.md`.
+  Installationen sie hinter sich haben (während der Beta nur biazu.de); Stand in `docs/betrieb.md`.
 - Tarifregeln setzt ausschließlich die API durch (#102).
+- **Name:** In Texten, Oberfläche und Doku heißt das Produkt **Biazu** (#207, Begriff `{App}` in `docs/design.md`
+  7.5). Technische Namen bleiben bis auf Weiteres `fuelstat`: Datenbank und Benutzer, Docker-Dienste,
+  `fuelstat-backup.service/.timer`, das Image `ghcr.io/fuelstat/fuelstat-api`, die Variablen `FUELSTAT_*`,
+  `X-Fuelstat-Client` (die API nimmt auch `X-Biazu-Client`), das Schema `fuelstat://` und die Links auf
+  `github.com/FuelStat/…`.
 - Keine Secrets committen (`.env`, Keys, Tokens).
 - Oberfläche, Doku und Commit-Texte auf Deutsch; PRs folgen `.github/pull_request_template.md`.

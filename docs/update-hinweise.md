@@ -8,6 +8,88 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.15.0] - 2026-12-01
+
+- **Umbenennung in Biazu, neue Adresse biazu.de (#207), nur tanken.1emc.de:** `biazu.de` und `www.biazu.de` zeigen
+  schon auf den Server, das Zertifikat `tanken.1emc.de` enthält beide Namen (DNS-Prüfung über Cloudflare). Danach
+  leitet `tanken.1emc.de` dauerhaft weiter: Seiten mit 301, die API mit 308 (POST und PATCH behalten ihren Inhalt).
+  Im Projektordner `/srv/www/tanken.1emc.de/public`, in dieser Reihenfolge:
+
+  1. Sichern: `sudo systemctl start fuelstat-backup.service`
+  2. Ausrollen: `sudo infra/veroeffentlichen.sh X.Y.Z` (bzw. `sudo infra/ausrollen.sh X.Y.Z`). Die Frage, ob `.env`
+     und nginx nachgezogen sind, mit Ja beantworten; das folgt in den Schritten 3 bis 6.
+  3. `infra/.env` anpassen. Wo die alte Adresse vorkommt: `sudo grep -n "1emc" infra/.env`
+     - `APP_URL=https://biazu.de` (Links in Mails und Push, Passkeys).
+     - `WEBAUTHN_RP_ID` und `WEBAUTHN_ORIGINS` nur, wenn sie gesetzt sind: am besten löschen (dann gilt `APP_URL`) oder
+       `WEBAUTHN_RP_ID=biazu.de` und `WEBAUTHN_ORIGINS=https://biazu.de` setzen.
+     - `CORS_ORIGINS`, `VAPID_SUBJECT` und `FEEDBACK_EMAIL`, falls sie `tanken.1emc.de` enthalten.
+     - Mail-Absender: Er steht nicht in `.env`, sondern beim Konto mit dem Standard-Mailserver unter Profil →
+       Benachrichtigungen → „Absender“. Nur ändern, wenn er die alte Domain enthält.
+     - `APP_NAME` nicht setzen (Standard Biazu).
+  4. API neu starten und PHP-FPM neu laden:
+
+     ```bash
+     (cd infra && sudo docker compose up -d)
+     sudo systemctl reload php8.4-fpm
+     ```
+
+  5. nginx (`/etc/nginx/sites-enabled/tanken.1emc.de.conf`, vorher sichern:
+     `sudo cp -a /etc/nginx/sites-available /root/nginx-sites-backup-$(date +%F)`):
+     - Im `server`-Block für 443 der App `server_name biazu.de;` (statt `tanken.1emc.de biazu.de`). Der Block für
+       Port 80 und die Weiterleitung `www.biazu.de` → `https://biazu.de$request_uri` bleiben, wie sie sind.
+     - Neuer Block für die alte Domain (`listen`-Zeilen wie im Block der App, ohne `http2`, siehe #231):
+
+       ```nginx
+       server {
+           listen 443 ssl;
+           server_name tanken.1emc.de;
+
+           ssl_certificate     /etc/letsencrypt/live/tanken.1emc.de/fullchain.pem;
+           ssl_certificate_key /etc/letsencrypt/live/tanken.1emc.de/privkey.pem;
+           client_max_body_size 20m;
+
+           location /api/ { return 308 https://biazu.de$request_uri; }
+           location /     { return 301 https://biazu.de$request_uri; }
+       }
+       ```
+
+  6. Prüfen und laden: `sudo nginx -t && sudo systemctl reload nginx`
+  7. Prüfen:
+
+     ```bash
+     curl -sI https://tanken.1emc.de/ | head -3                     # 301, location: https://biazu.de/
+     curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' -X POST https://tanken.1emc.de/api/v1/auth/login   # 308 https://biazu.de/api/v1/auth/login
+     curl -s https://biazu.de/api/v1/health                         # {"status":"healthy",…} mit dem neuen Namen
+     ```
+
+  **Was Nutzer merken:** Alle werden einmal abgemeldet (Cookies gelten je Domain). Passkeys sind an die Domain
+  gebunden und müssen unter biazu.de neu eingerichtet werden; die Anmeldung mit Passwort geht weiter. Eine auf dem
+  Home-Bildschirm installierte Web-App muss neu angelegt werden (ein Hinweis nach der Anmeldung erklärt es), dort
+  ist auch Push neu einzuschalten. Die iOS-App 0.2.x spricht weiter mit `tanken.1emc.de` und folgt der 308-Weiterleitung.
+  **Schlägt in der App das Speichern fehl,** die API unter der alten Domain vorerst nicht umleiten, sondern weiter
+  bedienen, bis die iOS-App auf biazu.de umgestellt ist (FuelStat/fuelstat-ios#85). Dazu im Block oben
+  `location /api/ { return 308 … }` ersetzen durch:
+
+  ```nginx
+  location ^~ /api/v1/ {
+      proxy_pass http://127.0.0.1:3000;
+      proxy_http_version 1.1;
+      proxy_set_header Host $host;
+      proxy_set_header X-Real-IP $remote_addr;
+      proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+      proxy_set_header X-Forwarded-Proto $scheme;
+      proxy_hide_header X-Content-Type-Options;
+      proxy_hide_header X-Frame-Options;
+      proxy_hide_header Strict-Transport-Security;
+      proxy_hide_header Referrer-Policy;
+  }
+  ```
+
+  Danach wieder `sudo nginx -t && sudo systemctl reload nginx`; die zweite `curl`-Prüfung zeigt dann keine 308 mehr.
+- **Andere Installationen (selbst gehostet):** Nur der Name ändert sich, Adresse und Passkeys bleiben. Nichts zu tun.
+  Wer einen anderen Namen als „Biazu“ zeigen will, setzt `APP_NAME` in `infra/.env` (API) und
+  `fastcgi_param APP_NAME …;` im PHP-Block von nginx (Oberfläche), siehe `infra/.env.example` und
+  `infra/nginx/fuelstat.conf.example`. Wer selbst die Domain wechselt: `docs/betrieb.md`, „Domain wechseln“.
 - **nginx, HTTP/2 abschalten (CVE-2026-123007, #231):** Ein Fehler in nginx mit HTTP/2 kann den Server abstürzen lassen
   oder Schlimmeres. Behoben ist er ab dem Paket **nginx 1.30.6-4**. Ältere Debian-Versionen bekommen den Fix als
   Sicherheitsupdate ihrer eigenen Version (z. B. `1.22.1-9+deb12uN`); ob es das schon gibt, zeigt der

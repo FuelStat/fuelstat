@@ -9,6 +9,7 @@ const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
 const categories = require('./categories');
 const { accessibleVehicles } = require('./vehicleAccess');
 const push = require('./push');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 // Anlässe und ihre Kanäle (Spalten in user_mail_settings). E-Mail für Termine und Monatsbericht heißt aus
 // Kompatibilität weiter reminders_enabled bzw. monthly_report.
@@ -75,11 +76,11 @@ function reminderMail(due) {
   };
   const lines = due.map(line);
   const subject = due.some((r) => r.status === 'ueberfaellig')
-    ? 'Fuelstat: Termine überfällig'
-    : 'Fuelstat: Termine bald fällig';
-  const text = `Hallo,\n\nfolgende Termine stehen an:\n\n${lines.map((l) => '- ' + l.text).join('\n')}\n\nDeine Fuelstat-App`;
+    ? `${APP_NAME}: Termine überfällig`
+    : `${APP_NAME}: Termine bald fällig`;
+  const text = `Hallo,\n\nfolgende Termine stehen an:\n\n${lines.map((l) => '- ' + l.text).join('\n')}\n\nDeine ${APP_NAME}-App`;
   const html = `<p>Hallo,</p><p>folgende Termine stehen an:</p><ul>${lines
-    .map((l) => `<li${l.overdue ? ' style="color:#b02a37"' : ''}>${esc(l.text)}</li>`).join('')}</ul><p>Deine Fuelstat-App</p>`;
+    .map((l) => `<li${l.overdue ? ' style="color:#b02a37"' : ''}>${esc(l.text)}</li>`).join('')}</ul><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 
@@ -109,13 +110,13 @@ function odometerMail(rows, appUrl = process.env.APP_URL) {
     const link = base ? `${base}/pages/tachostand_nachtragen.php?id=${encodeURIComponent(f.id)}&fahrzeug_id=${encodeURIComponent(f.vehicle_id)}` : null;
     return { text, link };
   });
-  const subject = rows.length === 1 ? 'Fuelstat: Kilometerstand nachtragen' : `Fuelstat: ${rows.length} Kilometerstände nachtragen`;
+  const subject = rows.length === 1 ? `${APP_NAME}: Kilometerstand nachtragen` : `${APP_NAME}: ${rows.length} Kilometerstände nachtragen`;
   const hint = base ? '' : '\nDu findest die Einträge in der Eintragsliste des Fahrzeugs („Nachtragen“).\n';
   const text = `Hallo,\n\nbei diesen Einträgen fehlt noch der Kilometerstand. Mit ihm stimmt die Verbrauchsberechnung wieder:\n\n${items
-    .map((i) => '- ' + i.text + (i.link ? `\n  ${i.link}` : '')).join('\n')}\n${hint}\nDeine Fuelstat-App`;
+    .map((i) => '- ' + i.text + (i.link ? `\n  ${i.link}` : '')).join('\n')}\n${hint}\nDeine ${APP_NAME}-App`;
   const html = `<p>Hallo,</p><p>bei diesen Einträgen fehlt noch der Kilometerstand. Mit ihm stimmt die Verbrauchsberechnung wieder:</p><ul>${items
     .map((i) => `<li>${esc(i.text)}${i.link ? `: <a href="${esc(i.link)}">jetzt nachtragen</a>` : ''}</li>`).join('')}</ul>${base
-    ? '' : '<p>Du findest die Einträge in der Eintragsliste des Fahrzeugs („Nachtragen“).</p>'}<p>Deine Fuelstat-App</p>`;
+    ? '' : '<p>Du findest die Einträge in der Eintragsliste des Fahrzeugs („Nachtragen“).</p>'}<p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 
@@ -182,9 +183,9 @@ async function collectInactive(pool, settings, now = new Date()) {
 function inactiveMail(rows) {
   const lines = rows.map((x) => `${x.vehicle}: seit ${x.days} Tagen nichts erfasst`);
   return {
-    subject: rows.length === 1 ? `Fuelstat: lange kein Eintrag für ${rows[0].vehicle}` : 'Fuelstat: lange kein Eintrag',
-    text: `Hallo,\n\nfür diese Fahrzeuge wurde länger nichts erfasst:\n\n${lines.map((l) => '- ' + l).join('\n')}\n\nWenn du getankt hast oder gefahren bist, trag es nach. Dann stimmen Verbrauch und Kosten.\n\nDeine Fuelstat-App`,
-    html: `<p>Hallo,</p><p>für diese Fahrzeuge wurde länger nichts erfasst:</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p>Wenn du getankt hast oder gefahren bist, trag es nach. Dann stimmen Verbrauch und Kosten.</p><p>Deine Fuelstat-App</p>`
+    subject: rows.length === 1 ? `${APP_NAME}: lange kein Eintrag für ${rows[0].vehicle}` : `${APP_NAME}: lange kein Eintrag`,
+    text: `Hallo,\n\nfür diese Fahrzeuge wurde länger nichts erfasst:\n\n${lines.map((l) => '- ' + l).join('\n')}\n\nWenn du getankt hast oder gefahren bist, trag es nach. Dann stimmen Verbrauch und Kosten.\n\nDeine ${APP_NAME}-App`,
+    html: `<p>Hallo,</p><p>für diese Fahrzeuge wurde länger nichts erfasst:</p><ul>${lines.map((l) => `<li>${esc(l)}</li>`).join('')}</ul><p>Wenn du getankt hast oder gefahren bist, trag es nach. Dann stimmen Verbrauch und Kosten.</p><p>Deine ${APP_NAME_HTML}-App</p>`
   };
 }
 
@@ -271,8 +272,8 @@ async function buildMonthlyReport(pool, settings, year, month) {
 }
 
 function reportMail(report) {
-  const textParts = [`Hallo,\n\nhier ist deine Fuelstat-Übersicht für ${report.label}.\n`];
-  const htmlParts = [`<p>Hallo,</p><p>hier ist deine Fuelstat-Übersicht für <strong>${esc(report.label)}</strong>.</p>`];
+  const textParts = [`Hallo,\n\nhier ist deine ${APP_NAME}-Übersicht für ${report.label}.\n`];
+  const htmlParts = [`<p>Hallo,</p><p>hier ist deine ${APP_NAME_HTML}-Übersicht für <strong>${esc(report.label)}</strong>.</p>`];
 
   const active = report.sections.filter((s) => s.fillups > 0 || s.expenses.length > 0 || s.reminders.length > 0);
   if (active.length === 0) {
@@ -299,9 +300,9 @@ function reportMail(report) {
       .map(([k, v]) => `<tr><td style="color:#555">${esc(k)}</td><td><strong>${esc(v)}</strong></td></tr>`).join('')}</table>${due.length
       ? `<p style="color:#b02a37">Termine: ${esc(due.join(', '))}</p>` : ''}`);
   }
-  textParts.push(`\nGesamtkosten aller Fahrzeuge: ${fmt(report.total)} €\n\nDeine Fuelstat-App`);
-  htmlParts.push(`<p><strong>Gesamtkosten aller Fahrzeuge: ${fmt(report.total)} €</strong></p><p>Deine Fuelstat-App</p>`);
-  return { subject: `Fuelstat: Monatsbericht ${report.label}`, text: textParts.join(''), html: htmlParts.join('') };
+  textParts.push(`\nGesamtkosten aller Fahrzeuge: ${fmt(report.total)} €\n\nDeine ${APP_NAME}-App`);
+  htmlParts.push(`<p><strong>Gesamtkosten aller Fahrzeuge: ${fmt(report.total)} €</strong></p><p>Deine ${APP_NAME_HTML}-App</p>`);
+  return { subject: `${APP_NAME}: Monatsbericht ${report.label}`, text: textParts.join(''), html: htmlParts.join('') };
 }
 
 function previousMonth(now = new Date()) {

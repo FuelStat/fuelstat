@@ -5,6 +5,7 @@
  */
 
 require_once __DIR__ . '/api_config.php';
+require_once __DIR__ . '/marke.php';
 require_once __DIR__ . '/fuelstat_api.php';
 require_once __DIR__ . '/kategorien.php';
 

@@ -4,7 +4,7 @@ Updates, Datenbank-Migrationen, Datensicherung und Sicherheitsdetails einer lauf
 
 ## Versionen und Releases
 
-Fuelstat folgt [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`); während der Beta bleibt die Hauptversion 0. Die **einzige Quelle** der Versionsnummer ist die Datei `VERSION`. Das Frontend zeigt sie im Footer und unter „Neuigkeiten“, die API unter `GET /api/v1/health` (`version`, aus `backend/package.json`). Die CI prüft, dass alle Stellen übereinstimmen (`tests/VersionTest.php`).
+Biazu folgt [Semantic Versioning](https://semver.org/lang/de/) (`MAJOR.MINOR.PATCH`); während der Beta bleibt die Hauptversion 0. Die **einzige Quelle** der Versionsnummer ist die Datei `VERSION`. Das Frontend zeigt sie im Footer und unter „Neuigkeiten“, die API unter `GET /api/v1/health` (`version`, aus `backend/package.json`). Die CI prüft, dass alle Stellen übereinstimmen (`tests/VersionTest.php`).
 
 - **Laufend:** Jeder PR mit sichtbarer Änderung trägt sie in `CHANGELOG.md` unter `## [Unreleased]` ein. Der CHANGELOG ist die Release-Note für Nutzer (auch in der App unter „Neuigkeiten“, GitHub-Release): **ohne SQL, Migrationen und Server-Einstellungen**. Was Betreiber beim Ausrollen tun müssen (einmalige Befehle, `.env`, nginx), steht in [`update-hinweise.md`](update-hinweise.md) unter `## [Unreleased]`.
 - **Mindest-App-Version prüfen** (vor jedem Release): Versteht die zuletzt veröffentlichte App-Version alles, was sich an der API ändert (Felder, Fehlercodes wie `409 vehicle_archived`, Enums, Verhalten)? Wenn nicht, `minimum` bzw. `recommended` in `backend/src/lib/appVersions.js` anheben (die App-Version muss in `FuelStat/fuelstat-ios` schon getaggt sein) und in [`update-hinweise.md`](update-hinweise.md) vermerken: erst ausrollen, wenn die App auf den genutzten Geräten installiert ist. Das Ergebnis steht im Text des Release-PRs, auch wenn nichts zu tun ist. Ein veröffentlichtes Tag wird nicht verschoben; eine nachträgliche Anhebung ist ein Patch-Release.
@@ -116,7 +116,7 @@ Hinweis: Das PHP-Frontend liegt im Repository und nutzt den neuen Code schon ab 
 
 Neue Installationen brauchen keine Migrationen: `postgres_init.sql` enthält bereits alles bis einschließlich 031. Bestehende Installationen spielen alle noch fehlenden Migrationen der Reihe nach ein.
 
-Migrationen werden entfernt, sobald alle bekannten Installationen sie eingespielt haben (während der Beta: tanken.1emc.de). Zuletzt entfernt: 002 bis 020, enthalten in `postgres_init.sql`. Eine Installation vor Version 0.11.0 lässt sich deshalb nicht mehr direkt aktualisieren; sie spielt zuerst Version 0.11.0 ein (`sudo infra/ausrollen.sh 0.11.0`, die Migrationen stehen im Tag).
+Migrationen werden entfernt, sobald alle bekannten Installationen sie eingespielt haben (während der Beta: biazu.de). Zuletzt entfernt: 002 bis 020, enthalten in `postgres_init.sql`. Eine Installation vor Version 0.11.0 lässt sich deshalb nicht mehr direkt aktualisieren; sie spielt zuerst Version 0.11.0 ein (`sudo infra/ausrollen.sh 0.11.0`, die Migrationen stehen im Tag).
 
 | Datei | Inhalt |
 |---|---|
@@ -169,6 +169,21 @@ Statt der E-Mail geht auch die Konto-ID. Jede Änderung wird mit Quelle, Zeitpun
    ```
 
    Im Ernstfall `--echt` statt `--test` (überschreibt die Datenbank nach Rückfrage, optional mit dem Uploads-Archiv als drittem Argument).
+
+## Domain wechseln
+
+Beispiel: der Umzug von `tanken.1emc.de` nach `biazu.de` (#207). Die genauen Schritte für diese Installation stehen in
+[`update-hinweise.md`](update-hinweise.md) (Abschnitt der Version mit der Umbenennung). Allgemein:
+
+1. Zertifikat für die neue Domain holen (die alte bleibt darin, solange sie weiterleitet), DNS einrichten.
+2. Sichern, dann in `infra/.env` `APP_URL` auf die neue Adresse stellen; `WEBAUTHN_RP_ID`, `WEBAUTHN_ORIGINS` und
+   `CORS_ORIGINS` nur anpassen, wenn sie ausdrücklich gesetzt sind. API neu starten (`cd infra && sudo docker compose up -d`)
+   und `sudo systemctl reload php8.4-fpm`.
+3. nginx: `server_name` des Hauptblocks auf die neue Domain, für die alte Domain den Weiterleitungsblock aus
+   `infra/nginx/fuelstat.conf.example` (Seiten 301, `/api/` 308). `sudo nginx -t && sudo systemctl reload nginx`.
+4. Folgen für Nutzer: Anmeldung und Cookies gelten je Domain (einmal neu anmelden), Passkeys sind an die Domain
+   gebunden und müssen neu eingerichtet werden, eine installierte Web-App (PWA) wird unter der neuen Adresse neu
+   angelegt. Apps mit der alten Adresse folgen der 308-Weiterleitung der API.
 
 ## Sicherheit
 

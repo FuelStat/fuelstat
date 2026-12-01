@@ -57,7 +57,7 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
 <html lang="de">
 <head>
     <meta charset="utf-8">
-    <title>Fuelstat-Bericht <?= htmlspecialchars($fahrzeug['name'] ?? '') ?><?= $jahr ? ' ' . $jahr : '' ?></title>
+    <title><?= appNameHtml() ?>-Bericht <?= htmlspecialchars($fahrzeug['name'] ?? '') ?><?= $jahr ? ' ' . $jahr : '' ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="<?= htmlspecialchars(assetUrl('../', 'vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
     <style>

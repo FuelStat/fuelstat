@@ -11,8 +11,10 @@
 //   startet der Browser einfach neu.
 const { randomBytes } = require('crypto');
 const swa = require('@simplewebauthn/server');
+const { APP_NAME } = require('../lib/appName');
 
-const RP_NAME = 'Fuelstat';
+// Anzeigename im Passwort-Manager (#207). Gebunden ist ein Passkey an die RP-ID, nicht an den Namen: vorhandene gelten weiter.
+const RP_NAME = APP_NAME;
 const CHALLENGE_MS = 5 * 60 * 1000;
 const MAX_CHALLENGES = 10000;
 const MAX_PASSKEYS = 20;

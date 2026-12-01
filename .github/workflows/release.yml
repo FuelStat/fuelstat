@@ -54,7 +54,7 @@ jobs:
         run: |
           vorab=""
           if [ "${{ steps.version.outputs.vorab }}" = "true" ]; then vorab="--prerelease"; fi
-          gh release create "$GITHUB_REF_NAME" --title "Fuelstat ${{ steps.version.outputs.version }}" \
+          gh release create "$GITHUB_REF_NAME" --title "Biazu ${{ steps.version.outputs.version }}" \
             --notes-file release-notes.md --verify-tag $vorab
 
   image:
@@ -93,5 +93,5 @@ jobs:
             org.opencontainers.image.source=https://github.com/${{ github.repository }}
             org.opencontainers.image.version=${{ steps.meta.outputs.version }}
             org.opencontainers.image.revision=${{ github.sha }}
-            org.opencontainers.image.title=Fuelstat API
+            org.opencontainers.image.title=Biazu API
             org.opencontainers.image.licenses=AGPL-3.0

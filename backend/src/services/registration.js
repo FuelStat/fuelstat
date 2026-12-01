@@ -27,6 +27,7 @@ const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
 const emailVerification = require('./emailVerification');
 const { deleteAccount } = require('./accounts');
 const { clearFailures, isLockedOut, recordFailure } = require('../lib/attempts');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const PENDING_DAYS = 7;
 const REMINDER_AFTER_DAYS = 5;
@@ -59,19 +60,19 @@ function confirmMail(email, token, { app = false, expiresAt = null, reminder = f
   const base = basis(appUrl);
   const link = base ? `${base}/pages/email_bestaetigen.php?token=${encodeURIComponent(token)}${app ? '&quelle=app' : ''}` : null;
   const bis = expiresAt ? datumText(expiresAt) : null;
-  const subject = reminder ? 'Fuelstat: Registrierung noch nicht abgeschlossen' : 'Fuelstat: Registrierung abschließen';
+  const subject = reminder ? `${APP_NAME}: Registrierung noch nicht abgeschlossen` : `${APP_NAME}: Registrierung abschließen`;
   const anlass = reminder
-    ? `du hast dich bei Fuelstat mit ${email} registriert, die Adresse aber noch nicht bestätigt. Ohne Bestätigung verfällt die Registrierung am ${bis}.`
-    : `willkommen bei Fuelstat! Bitte bestätige noch deine E-Mail-Adresse ${email}. Öffne dazu den Link und gib dein Passwort ein, dann legen wir dein Konto an.`;
+    ? `du hast dich bei ${APP_NAME} mit ${email} registriert, die Adresse aber noch nicht bestätigt. Ohne Bestätigung verfällt die Registrierung am ${bis}.`
+    : `willkommen bei ${APP_NAME}! Bitte bestätige noch deine E-Mail-Adresse ${email}. Öffne dazu den Link und gib dein Passwort ein, dann legen wir dein Konto an.`;
   const gueltig = bis ? `gültig bis ${bis}` : `gültig ${PENDING_DAYS} Tage`;
   const weg = link
     ? `Zum Bestätigen diesen Link öffnen (${gueltig}):\n${link}`
-    : `Zum Bestätigen in Fuelstat unter „E-Mail bestätigen“ diesen Code eingeben (${gueltig}):\n${token}`;
-  const text = `Hallo,\n\n${anlass}\n\n${weg}\n\nWenn du das nicht warst, kannst du diese Mail ignorieren. Ohne Bestätigung entsteht kein Konto.\n\nDeine Fuelstat-App`;
+    : `Zum Bestätigen in ${APP_NAME} unter „E-Mail bestätigen“ diesen Code eingeben (${gueltig}):\n${token}`;
+  const text = `Hallo,\n\n${anlass}\n\n${weg}\n\nWenn du das nicht warst, kannst du diese Mail ignorieren. Ohne Bestätigung entsteht kein Konto.\n\nDeine ${APP_NAME}-App`;
   const html = `<p>Hallo,</p><p>${esc(anlass)}</p>${link
     ? `<p><a href="${esc(link)}">E-Mail-Adresse bestätigen</a> (${esc(gueltig)})</p>`
-    : `<p>Zum Bestätigen in Fuelstat unter „E-Mail bestätigen“ diesen Code eingeben (${esc(gueltig)}):</p><p><code>${esc(token)}</code></p>`
-  }<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. Ohne Bestätigung entsteht kein Konto.</p><p>Deine Fuelstat-App</p>`;
+    : `<p>Zum Bestätigen in ${APP_NAME_HTML} unter „E-Mail bestätigen“ diesen Code eingeben (${esc(gueltig)}):</p><p><code>${esc(token)}</code></p>`
+  }<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. Ohne Bestätigung entsteht kein Konto.</p><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 
@@ -81,16 +82,16 @@ function existsMail(email, { app = false, appUrl } = {}) {
   const quelle = app ? '?quelle=app' : '';
   const anmelden = base ? `${base}/pages/login.php${quelle}` : null;
   const vergessen = base ? `${base}/pages/passwort_vergessen.php${quelle}` : null;
-  const subject = 'Fuelstat: Du hast schon ein Konto';
-  const anlass = `jemand wollte mit ${email} ein neues Fuelstat-Konto anlegen. Für diese Adresse gibt es schon ein Konto, deshalb haben wir kein zweites angelegt.`;
+  const subject = `${APP_NAME}: Du hast schon ein Konto`;
+  const anlass = `jemand wollte mit ${email} ein neues ${APP_NAME}-Konto anlegen. Für diese Adresse gibt es schon ein Konto, deshalb haben wir kein zweites angelegt.`;
   const text = `Hallo,\n\n${anlass}\n\n`
-    + (anmelden ? `Anmelden: ${anmelden}\nPasswort vergessen? ${vergessen}\n\n` : 'Melde dich in Fuelstat mit dieser Adresse an. Unter „Passwort vergessen?“ kannst du ein neues Passwort festlegen.\n\n')
-    + 'Wenn du das nicht warst, kannst du diese Mail ignorieren. An deinem Konto hat sich nichts geändert.\n\nDeine Fuelstat-App';
+    + (anmelden ? `Anmelden: ${anmelden}\nPasswort vergessen? ${vergessen}\n\n` : `Melde dich in ${APP_NAME} mit dieser Adresse an. Unter „Passwort vergessen?“ kannst du ein neues Passwort festlegen.\n\n`)
+    + `Wenn du das nicht warst, kannst du diese Mail ignorieren. An deinem Konto hat sich nichts geändert.\n\nDeine ${APP_NAME}-App`;
   const html = `<p>Hallo,</p><p>${esc(anlass)}</p>`
     + (anmelden
       ? `<p><a href="${esc(anmelden)}">Anmelden</a> · <a href="${esc(vergessen)}">Passwort vergessen?</a></p>`
-      : '<p>Melde dich in Fuelstat mit dieser Adresse an. Unter „Passwort vergessen?“ kannst du ein neues Passwort festlegen.</p>')
-    + '<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. An deinem Konto hat sich nichts geändert.</p><p>Deine Fuelstat-App</p>';
+      : `<p>Melde dich in ${APP_NAME_HTML} mit dieser Adresse an. Unter „Passwort vergessen?“ kannst du ein neues Passwort festlegen.</p>`)
+    + `<p>Wenn du das nicht warst, kannst du diese Mail ignorieren. An deinem Konto hat sich nichts geändert.</p><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 

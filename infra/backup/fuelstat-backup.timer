@@ -1,7 +1,7 @@
 # /etc/systemd/system/fuelstat-backup.timer
 # Aktivieren: sudo systemctl daemon-reload && sudo systemctl enable --now fuelstat-backup.timer
 [Unit]
-Description=Fuelstat Datensicherung täglich
+Description=Biazu Datensicherung täglich
 
 [Timer]
 OnCalendar=*-*-* 03:17:00

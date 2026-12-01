@@ -7,6 +7,7 @@
 // eingeladene Mitglieder brauchen keinen eigenen Tarif.
 const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
 const { MEMBER_ROLES } = require('./vehicleAccess');
+const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const INVITATION_DAYS = 14;
 const MAX_INVITATIONS_PER_DAY = 20;
@@ -45,13 +46,13 @@ async function listMembers(db, vehicleId, { withInvitations = false } = {}) {
 function invitationMail({ vehicleName, inviterName, role }, appUrl = process.env.APP_URL) {
   const base = appUrl ? String(appUrl).replace(/\/+$/, '') : null;
   const link = base ? `${base}/pages/einladungen.php` : null;
-  const subject = `Fuelstat: ${inviterName} teilt „${vehicleName}“ mit dir`;
-  const text = `Hallo,\n\n${inviterName} möchte das Fahrzeug „${vehicleName}“ in Fuelstat mit dir teilen (${ROLLEN_NAMEN[role]}).\n\n`
-    + (link ? `Annehmen oder ablehnen: ${link}\n` : 'Melde dich in Fuelstat an, um die Einladung anzunehmen oder abzulehnen (Profil → Einladungen).\n')
-    + `Die Einladung gilt ${INVITATION_DAYS} Tage. Noch kein Konto? Registriere dich mit dieser E-Mail-Adresse.\n\nDeine Fuelstat-App`;
-  const html = `<p>Hallo,</p><p>${esc(inviterName)} möchte das Fahrzeug „${esc(vehicleName)}“ in Fuelstat mit dir teilen (${esc(ROLLEN_NAMEN[role])}).</p>`
-    + (link ? `<p><a href="${esc(link)}">Einladung ansehen</a></p>` : '<p>Melde dich in Fuelstat an, um die Einladung anzunehmen oder abzulehnen (Profil → Einladungen).</p>')
-    + `<p>Die Einladung gilt ${INVITATION_DAYS} Tage. Noch kein Konto? Registriere dich mit dieser E-Mail-Adresse.</p><p>Deine Fuelstat-App</p>`;
+  const subject = `${APP_NAME}: ${inviterName} teilt „${vehicleName}“ mit dir`;
+  const text = `Hallo,\n\n${inviterName} möchte das Fahrzeug „${vehicleName}“ in ${APP_NAME} mit dir teilen (${ROLLEN_NAMEN[role]}).\n\n`
+    + (link ? `Annehmen oder ablehnen: ${link}\n` : `Melde dich in ${APP_NAME} an, um die Einladung anzunehmen oder abzulehnen (Profil → Einladungen).\n`)
+    + `Die Einladung gilt ${INVITATION_DAYS} Tage. Noch kein Konto? Registriere dich mit dieser E-Mail-Adresse.\n\nDeine ${APP_NAME}-App`;
+  const html = `<p>Hallo,</p><p>${esc(inviterName)} möchte das Fahrzeug „${esc(vehicleName)}“ in ${APP_NAME_HTML} mit dir teilen (${esc(ROLLEN_NAMEN[role])}).</p>`
+    + (link ? `<p><a href="${esc(link)}">Einladung ansehen</a></p>` : `<p>Melde dich in ${APP_NAME_HTML} an, um die Einladung anzunehmen oder abzulehnen (Profil → Einladungen).</p>`)
+    + `<p>Die Einladung gilt ${INVITATION_DAYS} Tage. Noch kein Konto? Registriere dich mit dieser E-Mail-Adresse.</p><p>Deine ${APP_NAME_HTML}-App</p>`;
   return { subject, text, html };
 }
 

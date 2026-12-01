@@ -1,6 +1,6 @@
 ---
 name: Bug Report
-about: Report a bug to help improve Fuelstat
+about: Report a bug to help improve Biazu
 title: "[Bug]: "
 labels: bug
 assignees: ""
@@ -33,7 +33,7 @@ If applicable, add screenshots or screen recordings to help explain the problem.
 
 ## Environment
 
-**Fuelstat:**
+**Biazu:**
 - Version / Commit: [e.g. latest main branch]
 - Installation: [e.g. Self-hosted / Demo]
 - Usage mode: [e.g. Browser / Installed PWA]

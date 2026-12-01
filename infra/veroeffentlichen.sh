@@ -51,7 +51,7 @@ gh_api() {
 # Kleiner JSON-Ausschnitt mit Python: json_feld '<Ausdruck über d>' liest JSON von stdin
 json_feld() { python3 -c "import json,sys; d=json.load(sys.stdin); print($1)"; }
 
-echo "== Fuelstat $version veröffentlichen (Projekt $projekt, Git als $besitzer)"
+echo "== Biazu $version veröffentlichen (Projekt $projekt, Git als $besitzer)"
 [ "$nur_pruefen" = 1 ] && echo "   (nur prüfen: kein Tag, keine Sicherung, kein Ausrollen)"
 
 # --- 1. Prüfen --------------------------------------------------------------------------------------------------
@@ -136,7 +136,7 @@ if [ "$tag_setzen" = 1 ]; then
     echo "Lokales Tag v$version ohne Gegenstück auf GitHub wird ersetzt (war $(git_ rev-parse --short "v$version^{}"))."
     git_ tag -d "v$version" > /dev/null
   fi
-  git_ tag -a "v$version" -m "Fuelstat $version" "$commit"
+  git_ tag -a "v$version" -m "Biazu $version" "$commit"
   git_ push --quiet origin "v$version"
   # Andere lokale Tags auf den Stand von GitHub bringen, damit ausrollen.sh nicht an einem veralteten Tag hängt
   git_ fetch --quiet --tags origin

@@ -1,6 +1,6 @@
 ---
 name: Feature Request
-about: Suggest an idea or improvement for Fuelstat
+about: Suggest an idea or improvement for Biazu
 title: "[Feature]: "
 labels: enhancement
 assignees: ""

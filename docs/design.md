@@ -1,6 +1,6 @@
-# Fuelstat – Design
+# Biazu – Design
 
-**Einzige Quelle für das Aussehen von Fuelstat** auf allen Plattformen: Web-App/PWA (dieses Repository),
+**Einzige Quelle für das Aussehen von Biazu** (früher Fuelstat, #207) auf allen Plattformen: Web-App/PWA (dieses Repository),
 iOS ([FuelStat/fuelstat-ios](https://github.com/FuelStat/fuelstat-ios)) und Android
 ([FuelStat/fuelstat-android](https://github.com/FuelStat/fuelstat-android)). Entstanden mit #153.
 
@@ -33,7 +33,7 @@ Inhalt:
 
 ## 1. Richtung
 
-**Ruhig, kartenbasiert, mit Fotos, eine starke Farbe.** Fuelstat ist ein persönlicher Begleiter für das
+**Ruhig, kartenbasiert, mit Fotos, eine starke Farbe.** Biazu ist ein persönlicher Begleiter für das
 eigene Fahrzeug, kein Shop und keine Mietplattform. Es gibt kein „Jetzt kaufen“, keine Bewertungen, keine
 Werbebanner.
 
@@ -50,7 +50,7 @@ Werbebanner.
 ### 1.1 Was wir vermeiden: der „KI-Look“
 
 Bestimmte Muster gelten inzwischen als Erkennungszeichen automatisch erzeugter Oberflächen („AI Slop“). Sie
-sind Schmuck ohne Information und lassen jede App wie die nächste aussehen. Fuelstat soll wie ein Werkzeug
+sind Schmuck ohne Information und lassen jede App wie die nächste aussehen. Biazu soll wie ein Werkzeug
 wirken: ruhig, sachlich, Zahlen zuerst. Die Liste gilt auf **allen Plattformen** und für Entwürfe, Mockups
 (auch KI-generierte), Code, Texte, Mails, Release-Notes und Store-Screenshots.
 
@@ -86,14 +86,14 @@ bewusste Ausnahmen.
 
 ## 2. Marke
 
-> **Markenspezifisch.** Alles in diesem Abschnitt hängt am Namen und Logo „Fuelstat“ und ändert sich bei
-> einer Umbenennung (#151). Der Rest des Dokuments bleibt dann gültig; nur die Werte hier und die
-> Token `Brand`/`BrandDeep`/`OnBrand` werden getauscht.
+> **Markenspezifisch.** Alles in diesem Abschnitt hängt am Namen und Logo „Biazu“ (früher „Fuelstat“,
+> Umbenennung #207, Markenfrage #151). Bei einem weiteren Namenswechsel bleibt der Rest des Dokuments gültig; nur
+> die Werte hier und die Token `Brand`/`BrandDeep`/`OnBrand` werden getauscht.
 
 | Element | Festlegung |
 |---|---|
-| Produktname | „Fuelstat“ (so geschrieben, auch am Satzanfang) |
-| Logo / App-Icon | Tacho-Motiv mit Petrol-Auto auf Navy; Skala grün → gelb → orange |
+| Produktname | „Biazu“ (so geschrieben, auch am Satzanfang; kein Zusatz wie „App“). In Texten als `{App}` (7.5) |
+| Logo / App-Icon | „B“ mit Tachonadel auf Navy, siehe 2.1 und [`images/marke/`](../images/marke/README.md) |
 | Markenfarbe | Petrol `#0A717A` (hell) / Teal `#5ED3CF` (dunkel) → Token `Brand` |
 | Dunkler Anker | Navy `#0A1C33` → Token `BrandDeep` (hell), Willkommensseite in beiden Modi |
 | Willkommensseite | Navy-Fläche wie das Icon, weiße Schrift, Teal-Akzente, Tacho als Illustration |
@@ -104,15 +104,14 @@ Verbrennern **und** E-Autos. Reines Grün bleibt frei für Status und Strom.
 
 ### 2.1 Logo „Biazu“ (Umbenennung, #207)
 
-Das neue Logo steht fest, die Tabelle oben wird mit dem Namenswechsel umgestellt (#207, Phase 1). Dateien in
-allen Größen: [`images/marke/`](../images/marke/README.md).
+Logo und App-Icon von Biazu (#207, #208). Dateien in allen Größen: [`images/marke/`](../images/marke/README.md).
 
 - **Zeichen:** ein „B“ aus einem einzigen, runden Strich (runde Enden und Ecken), darunter eine
   Tachonadel mit Kugel, die auf den unteren Bogen zeigt. Das Zeichen sitzt zentriert im Quadrat und füllt rund
   63 % der Höhe.
 - **Farben:** Navy `#101C32` (Fläche), Türkis `#7ED0CC` (B), Orange `#F09166` (Nadel). Kontrast auf Navy 9,5 : 1
-  bzw. 7,2 : 1. Die Farbtokens aus Abschnitt 3 (`Brand`, `BrandDeep`) werden erst mit dem Namenswechsel
-  angepasst, nicht vorher.
+  bzw. 7,2 : 1. Die Farbtokens aus Abschnitt 3 (`Brand`, `BrandDeep`) bleiben vorerst unverändert; eine
+  Anpassung an die Logofarben ändert zuerst die Werte in Abschnitt 3.
 - **Schutzraum:** mindestens die Strichstärke des „B“ (rund 10 % der Icon-Kante) um das Zeichen, wenn es
   ohne Fläche steht (`biazu-glyph.svg`).
 - **Nicht tun:** Zeichen verzerren, Farben tauschen, Schatten oder Leuchten hinzufügen (siehe 1.1),
@@ -147,7 +146,7 @@ aber nie eine Fläche, auf der Text steht – also keine gelbe Kachel „Tanken�
 | `TextSecondary` | `#4A5868` | `#A3B1C2` | Beschriftungen, Untertitel, Datum |
 | `Separator` | `#D5DEE6` | `#2E3B48` | Trennlinien, Rahmen von Eingabefeldern (nur dekorativ) |
 
-Im Dunkelmodus soll Fuelstat wirken wie das Icon: Navy-Flächen mit Teal-Akzenten. Darum ist der dunkle
+Im Dunkelmodus soll Biazu wirken wie das Icon: Navy-Flächen mit Teal-Akzenten. Darum ist der dunkle
 Hintergrund ein dunkles Navy und kein reines Schwarz.
 
 Geprüfte Kontraste (WCAG 2.x):
@@ -467,10 +466,12 @@ zugeklappt, solange der Betreiber einen Standard-Mailserver anbietet; der Server
 ### 7.5 Begriffe (Glossar)
 
 Nur diese Wörter in der Oberfläche. Das Glossar ist die Quelle für `Localizable.xcstrings`, `strings.xml` und die
-Texte der Web-App. Der Produktname steht als `{App}`, er wird mit der Umbenennung (#207) an **einer** Stelle gesetzt.
+Texte der Web-App. Der Produktname steht als `{App}` und lautet **Biazu** (#207). Er wird an **einer** Stelle gesetzt
+(Web und API: `APP_NAME`, Standard „Biazu“) und nirgends fest in Texte geschrieben.
 
 | Begriff | Verwendung | Nicht verwenden |
 |---|---|---|
+| {App} = Biazu | Produktname, so geschrieben, auch am Satzanfang | „Fuelstat“, „BIAZU“, „Biazu-App“ |
 | Start, Einträge, Statistik, Profil | Bereiche (7.1) | „Statistiken“, „Allgemein“, „Mein Konto“ |
 | Eintrag erfassen | „＋“ und Knopf in der Kopfleiste | „Neuer Eintrag“ |
 | Tanken / Laden | Eintragsart je Fahrzeug (E-Auto: „Laden“) | „Tankfüllung“, „Ladevorgang“ |
@@ -691,7 +692,7 @@ Plattform-Besonderheiten der Web-App (PHP mit Bootstrap 5.3):
 - **Tokens:** `--fs-*` in `css/style.css`. Bootstrap bleibt die Grundlage; seine Variablen sind dort im
   Abschnitt „Thema“ auf die Tokens gelegt, statt eigene Komponenten nachzubauen. Dunkelmodus über
   `data-bs-theme="dark"`. Templates verwenden die Bootstrap-Klassen weiter (`btn-primary`, `card`, `badge`,
-  `alert` …) und bekommen das Fuelstat-Aussehen von selbst.
+  `alert` …) und bekommen das Aussehen von Biazu von selbst.
 - **Status-Klassen:** `btn-danger`, `text-bg-warning`, `alert-success` usw. sind getönte Flächen mit Text bzw.
   Symbol in der Statusfarbe – nie eine volle Statusfläche hinter Text.
 - **Bausteine in PHP** (`includes/functions.php`): `symbolKreis()` (Symbol im getönten Kreis), `statusBadge()`

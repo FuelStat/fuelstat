@@ -1,18 +1,22 @@
 # Changelog
 
-Alle nennenswerten Änderungen an Fuelstat. Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionsnummern nach [Semantic Versioning](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`. Bis zum Ende der Beta bleibt die Hauptversion 0.
+Alle nennenswerten Änderungen an Biazu (bis Version 0.14 „Fuelstat“). Format nach [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), Versionsnummern nach [Semantic Versioning](https://semver.org/lang/de/): `MAJOR.MINOR.PATCH`. Bis zum Ende der Beta bleibt die Hauptversion 0.
 
 Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **Technik**. Die App zeigt diese Datei unter „Neuigkeiten“ an. Was Betreiber beim Ausrollen tun müssen (einmalige Befehle, Einstellungen, Migrationen), steht **nicht** hier, sondern in [`docs/update-hinweise.md`](docs/update-hinweise.md).
 
 ## [Unreleased]
 
+### Neu
+- Fuelstat heißt jetzt Biazu: neuer Name, neues Symbol und die neue Adresse biazu.de. Deine Daten und deine Anmeldung bleiben. Hast du die App auf dem Home-Bildschirm, lege sie dort neu an; ein Hinweis nach der Anmeldung erklärt, wie. Passkeys richtest du unter der neuen Adresse neu ein (#207).
+
 ### Sicherheit
-- Registrieren verrät nicht mehr, ob es für eine Adresse schon ein Konto gibt: Fuelstat schickt einen Link per Mail. Erst wenn du ihn öffnest und dein Passwort eingibst, entsteht dein Konto. Der Link gilt 7 Tage, nach 5 Tagen kommt eine Erinnerung. Gibt es die Adresse schon, bekommt ihr Inhaber stattdessen einen Hinweis mit dem Weg zur Anmeldung und zu „Passwort vergessen?“ (#141).
+- Registrieren verrät nicht mehr, ob es für eine Adresse schon ein Konto gibt: Biazu schickt einen Link per Mail. Erst wenn du ihn öffnest und dein Passwort eingibst, entsteht dein Konto. Der Link gilt 7 Tage, nach 5 Tagen kommt eine Erinnerung. Gibt es die Adresse schon, bekommt ihr Inhaber stattdessen einen Hinweis mit dem Weg zur Anmeldung und zu „Passwort vergessen?“ (#141).
 - Konten, deren Adresse nie bestätigt wurde, werden nach einer Erinnerung gelöscht, frühestens 2 Tage danach (#141).
 - Schutz vor Massen-Registrierungen und Mail-Fluten: Von einem Anschluss gehen nur noch wenige Registrierungen je Stunde und Tag, an eine Adresse höchstens 3 Registrierungsmails am Tag (#198).
 
 ### Technik
 - `POST /auth/register` antwortet mit Mailserver mit 202 ohne Token; das Konto legt erst `POST /auth/verify-email` an (`accountCreated`). iOS-Apps vor 0.2.3 bekommen übergangsweise die alte Antwort. Neue Grenze je IP mit 429 und `Retry-After`, neuer Admin-Endpunkt `GET /auth/registrations`. Das nginx-Beispiel schaltet HTTP/2 nicht mehr ein (#141, #198, #231).
+- Umbenennung in Biazu (#207): Die API nimmt die Kopfzeile `X-Biazu-Client` zusätzlich zu `X-Fuelstat-Client` an, `GET /health` meldet den neuen Namen. Die alte Adresse tanken.1emc.de leitet dauerhaft auf biazu.de weiter, auch die API.
 
 ## [0.14.0] - 2026-11-18
 

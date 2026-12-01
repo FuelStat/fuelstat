@@ -17,7 +17,7 @@ Den Eingang bestätige ich innerhalb von **3 Werktagen**. Ich halte dich über d
 
 ## Geltungsbereich
 
-- die Live-Instanz **tanken.1emc.de** (Frontend und API unter `/api/v1`)
+- die Live-Instanz **biazu.de** mit Frontend und API unter `/api/v1` (die frühere Adresse tanken.1emc.de leitet dorthin weiter)
 - der Code in diesem Repository, jeweils der aktuelle Stand von `main`
 
 Nicht im Geltungsbereich: Dienste Dritter wie Tankerkönig, Open Charge Map oder OpenStreetMap/Nominatim, sowie Meldungen ohne nachvollziehbare Auswirkung (z. B. fehlende Header ohne Angriffsszenario, Ergebnisse automatischer Scanner ohne Prüfung).
@@ -32,8 +32,8 @@ Wer sich an diese Regeln hält und in gutem Glauben handelt, muss keine rechtlic
 
 ## Unterstützte Versionen
 
-Fuelstat wird nur in der aktuellen Version betrieben. Sicherheitskorrekturen gibt es nur für den aktuellen Stand von `main`.
+Biazu wird nur in der aktuellen Version betrieben. Sicherheitskorrekturen gibt es nur für den aktuellen Stand von `main`.
 
 ---
 
-**English summary:** Please report vulnerabilities privately via [GitHub security advisories](https://github.com/FuelStat/fuelstat/security/advisories/new) or mario@caraggiu.eu, never in public issues. Acknowledgement within 3 business days. Scope: tanken.1emc.de and this repository's `main` branch. Only test with your own accounts, no DoS, no social engineering; good-faith research following these rules will not face legal action.
+**English summary:** Please report vulnerabilities privately via [GitHub security advisories](https://github.com/FuelStat/fuelstat/security/advisories/new) or mario@caraggiu.eu, never in public issues. Acknowledgement within 3 business days. Scope: biazu.de (formerly tanken.1emc.de) and this repository's `main` branch. Only test with your own accounts, no DoS, no social engineering; good-faith research following these rules will not face legal action.

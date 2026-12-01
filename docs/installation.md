@@ -1,6 +1,6 @@
 # Installation
 
-Vollständige Anleitung für eine eigene Fuelstat-Installation auf einem Linux-Server. Kurzfassung und Überblick: [README](../README.md). Updates, Migrationen und Datensicherung: [Betrieb](betrieb.md).
+Vollständige Anleitung für eine eigene Biazu-Installation auf einem Linux-Server. Kurzfassung und Überblick: [README](../README.md). Updates, Migrationen und Datensicherung: [Betrieb](betrieb.md).
 
 Getestet ab frischem Clone: Docker (API, PostgreSQL, Adminer), nginx mit der Beispielkonfiguration, PHP-FPM.
 
@@ -38,6 +38,7 @@ Wird `JWT_SECRET` später ohne eigenen `MAIL_ENCRYPTION_KEY` geändert, lassen s
 - Ladestationssuche für E-Autos und Plug-in-Hybride: Open-Charge-Map-API-Key (kostenlos, openchargemap.org → Mein Profil → API-Schlüssel) als `OCM_API_KEY` in `infra/.env` eintragen.
 - Beide Suchen laufen für Web-App und Apps über die API (`/api/v1/stations`, `/api/v1/charging-stations`); die Keys liegen nur in `infra/.env`. Nach Änderungen die API neu starten (`docker compose up -d`).
 - Betreiberangaben für Impressum und Datenschutzerklärung in `includes/betreiber.php` eintragen.
+- Name der Anwendung: Standard „Biazu“. Wer seine Installation anders nennen will, setzt `APP_NAME` in `infra/.env` (API: Mails, Push) und `fastcgi_param APP_NAME …;` im PHP-Block von nginx (Oberfläche, Seitentitel).
 - Bootstrap, Chart.js, QRCode.js und Font Awesome liegen in `vendor/` bzw. `css/` und `webfonts/`. Es werden keine CDNs geladen (siehe `vendor/README.md`).
 
 ## 3. Webserver (nginx)
@@ -64,6 +65,7 @@ Was die Beispielkonfiguration erledigt:
 
 - Wer eine eigene Konfiguration hat, übernimmt mindestens: das Snippet **ganz oben** im `server`-Block (`include snippets/fuelstat-sicherheit.conf;`), den `/api/v1/`-Proxy, `FUELSTAT_API_BASE_URL` im PHP-Block, `client_max_body_size 20m;` und die `map` für die Cache-Dauer samt `add_header Cache-Control $asset_cache;` im CSS/JS-Block. **Wichtig:** `$asset_cache` gehört nur in den CSS/JS-Block, Bilder und Schriften behalten `expires 30d;`.
 - Das Snippet sperrt interne Verzeichnisse (`backend/`, `infra/`, `tests/`, `docs/` …), versteckte Dateien wie `.env` und `.git`, alle `*.key`-Dateien, Doku-/Konfigurationsdateien (`*.md`, `*.yml`, `*.sql`, `*.sh` …) und `/uploads/`, und liefert `/.well-known/security.txt` als Text aus. **Ohne diese Regeln sind `.env`-Dateien und API-Schlüssel abrufbar.**
+- Domain gewechselt? Der auskommentierte Block am Ende von `infra/nginx/fuelstat.conf.example` leitet die alte Domain dauerhaft um: Seiten mit 301, die API mit 308 (POST/PATCH bleiben erhalten). Danach `APP_URL` auf die neue Adresse stellen; Passkeys müssen unter der neuen Domain neu eingerichtet werden (siehe [Betrieb](betrieb.md#domain-wechseln)).
 - Nach Updates prüfen, ob sich die Beispiele geändert haben (`git diff ORIG_HEAD -- infra/nginx-sicherheit.conf.example infra/nginx/fuelstat.conf.example`), und die Änderungen übernehmen.
 - Bei OPcache mit `opcache.validate_timestamps=0` nach jedem Deploy PHP-FPM neu laden (z. B. `systemctl reload php8.4-fpm`).
 

@@ -1,6 +1,6 @@
-# Accessibility at Fuelstat
+# Accessibility at Biazu
 
-Fuelstat aims to be accessible and usable by as many people as possible, regardless of their abilities, devices, or preferred way of interacting with the application.
+Biazu aims to be accessible and usable by as many people as possible, regardless of their abilities, devices, or preferred way of interacting with the application.
 
 Accessibility is an ongoing process. We want to identify and remove barriers as the project evolves.
 
@@ -8,7 +8,7 @@ This document describes our accessibility goals, development guidelines, and how
 
 ## Our Commitment
 
-We aim to make Fuelstat usable for people with different needs, including people who:
+We aim to make Biazu usable for people with different needs, including people who:
 
 - Use screen readers or other assistive technologies.
 - Navigate applications primarily using a keyboard.
@@ -21,7 +21,7 @@ We consider accessibility an important part of usability, not an optional additi
 
 ## Accessibility Goals
 
-Fuelstat aims to follow the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA, where reasonably applicable.
+Biazu aims to follow the Web Content Accessibility Guidelines (WCAG) 2.2, Level AA, where reasonably applicable.
 
 Our development priorities include:
 
@@ -87,7 +87,7 @@ Contributors are encouraged to consider the following principles when implementi
 - Support device orientation and different viewport sizes.
 - Avoid interactions that depend exclusively on gestures.
 - Provide an alternative to swipe-based navigation.
-- Ensure accessibility features continue to work when Fuelstat is installed as a PWA.
+- Ensure accessibility features continue to work when Biazu is installed as a PWA.
 
 ## Testing Accessibility
 
@@ -105,7 +105,7 @@ Automated accessibility tools can help identify common issues, but manual testin
 
 ## Reporting Accessibility Issues
 
-If you encounter an accessibility barrier in Fuelstat, we appreciate your feedback.
+If you encounter an accessibility barrier in Biazu, we appreciate your feedback.
 
 Please report accessibility issues through the [GitHub issue tracker](https://github.com/FuelStat/fuelstat/issues).
 
@@ -132,7 +132,7 @@ You can help by:
 - Suggesting improvements to existing interfaces.
 - Testing features with assistive technologies.
 - Improving labels, contrast, focus handling, and semantic markup.
-- Contributing code that makes Fuelstat more accessible.
+- Contributing code that makes Biazu more accessible.
 
 Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for general contribution guidelines.
 
@@ -145,7 +145,7 @@ Please refer to [CONTRIBUTING.md](CONTRIBUTING.md) for general contribution guid
 
 ---
 
-Accessibility is an ongoing commitment. Every improvement helps make Fuelstat more inclusive and easier to use.
+Accessibility is an ongoing commitment. Every improvement helps make Biazu more inclusive and easier to use.
 
-**Fuelstat**  
+**Biazu**  
 [GitHub Repository](https://github.com/FuelStat/fuelstat)

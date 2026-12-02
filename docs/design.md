@@ -721,6 +721,11 @@ Plattform-Besonderheiten der Web-App (PHP mit Bootstrap 5.3):
 - **Seitentitel und Symbol:** Jede Seite hat einen eigenen `<title>` der Form „Seite – {App}“ (Start nur „{App}“),
   gleich dem sichtbaren Seitentitel; Favicon und Touch-Icons stammen aus [`images/marke/`](../images/marke/README.md).
   Der Wert von `<meta name="theme-color">` bleibt wie oben.
+- **Suche und Link-Vorschau** (`includes/seo.php`): Öffentliche Seiten (Start ohne Anmeldung, Anmelden, Registrieren,
+  Rechtstexte) haben Beschreibung, Canonical, Open Graph und X-Card mit dem Vorschaubild
+  [`images/marke/biazu-social.png`](../images/marke/biazu-social.png) (1200 × 630, Navy, Logo, Name, Claim). Start ohne
+  Anmeldung trägt als Ausnahme einen beschreibenden Titel („{App}: Tankbuch, Ladebuch und Fahrzeugkosten“). Alles hinter
+  der Anmeldung hat `noindex`. Neue öffentliche Seiten kommen in `seoOeffentlicheSeiten()` und `sitemap.xml`.
 - **Stand der Zustände:** Ladezustände mit Platzhaltern, die eigene Seite „nicht gefunden“ und die Fehlertexte aus 8.1
   fehlen noch (nginx liefert die Standard-404); Umsetzung in #211.
 - **Seitenbreite:** Inhalt in `container-xl` (max. 1200 px); Formulare in einer Spalte bis 640 px.

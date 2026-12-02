@@ -1,0 +1,9 @@
+# Biazu: öffentlich sind nur Start, Anmelden, Registrieren und die Rechtstexte (includes/seo.php).
+# Seiten hinter der Anmeldung tragen zusätzlich noindex.
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /includes/
+Disallow: /uploads/
+
+Sitemap: https://biazu.de/sitemap.xml

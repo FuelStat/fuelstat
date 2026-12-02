@@ -233,9 +233,16 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
 <html lang="de" class="light-style layout-menu-fixed layout-compact" dir="ltr">
 <head>
     <meta charset="utf-8" />
-    <title><?= $dokumentTitel !== null ? htmlspecialchars($dokumentTitel) . ' – ' : '' ?><?= htmlspecialchars(APP_NAME) ?></title>
-
-    <meta name="description" content="" />
+    <?php
+    // Suche und Link-Vorschau (includes/seo.php): öffentliche Seiten mit Beschreibung, Canonical, Open Graph und X-Card,
+    // alles hinter der Anmeldung mit noindex. Start ohne Anmeldung bekommt einen beschreibenden Titel statt nur „App“.
+    require_once __DIR__ . '/seo.php';
+    $seoPfad = ($skript === 'index.php' && basename(dirname($_SERVER['SCRIPT_FILENAME'] ?? '')) !== 'pages') ? '' : 'pages/' . $skript;
+    $seoOeffentlich = !$angemeldet;
+    $seoTitelStart = seoOeffentlicheSeiten()[''][0];
+    ?>
+    <title><?= htmlspecialchars($titelText = ($seoPfad === '' && $seoOeffentlich) ? $seoTitelStart : ($dokumentTitel !== null ? $dokumentTitel . ' – ' : '') . APP_NAME) ?></title>
+    <?= seoKopf($seoPfad, $seoOeffentlich, $baseUrl, $titelText) ?>
 
     <!-- Apple Information and PWA-Function -->
     <link rel="manifest" href="<?= htmlspecialchars($baseUrl) ?>manifest.json?v=<?= @filemtime(__DIR__ . '/../manifest.json') ?: 1 ?>">

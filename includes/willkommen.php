@@ -23,13 +23,13 @@ $funktionen = [
 
 <!-- Willkommensfläche: Navy wie das App-Icon in beiden Modi, weiße Schrift, Teal-Akzente (docs/design.md 2) -->
 <section class="willkommen-hero mb-5 text-center">
-    <img src="<?= htmlspecialchars($baseUrl) ?>images/marke/biazu-icon.svg?v=<?= @filemtime(__DIR__ . '/../images/marke/biazu-icon.svg') ?: 1 ?>" alt="" class="willkommen-logo mb-4" width="96" height="96">
+    <img src="<?= htmlspecialchars($baseUrl) ?>images/marke/biazu-icon.svg?v=<?= @filemtime(__DIR__ . '/../images/marke/biazu-icon.svg') ?: 1 ?>" alt="<?= htmlspecialchars(APP_NAME) ?>" class="willkommen-logo mb-4" width="96" height="96">
     <?php if ($beta): ?>
         <div class="mb-3"><span class="willkommen-beta"><i class="fas fa-flask" aria-hidden="true"></i>Offene Beta · kostenlos</span></div>
     <?php endif; ?>
-    <h1 class="mb-3">Willkommen bei <?= appNameHtml() ?></h1>
+    <h1 class="mb-3">Tankbuch und Ladebuch für dein Auto</h1>
     <p class="willkommen-text mx-auto mb-4">
-        Behalte Verbrauch, Kosten und Termine deiner Fahrzeuge im Blick. Für Benzin, Diesel, Gas und Elektro.
+        Mit <?= appNameHtml() ?> behältst du Verbrauch, Kosten und Termine deiner Fahrzeuge im Blick. Für Benzin, Diesel, Gas und Elektro.
     </p>
     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
         <?php if ($registrierungOffen): ?>
@@ -107,6 +107,21 @@ $funktionen = [
     </div>
 </section>
 <?php endif; ?>
+
+<!-- Häufige Fragen: derselbe Text steht als FAQPage in den strukturierten Daten (includes/seo.php) -->
+<section class="mb-5" aria-labelledby="fragenTitel">
+    <h2 class="text-center mb-3" id="fragenTitel">Häufige Fragen</h2>
+    <div class="willkommen-fragen mx-auto">
+        <?php foreach (willkommenFragen() as [$frage, $antwort]): ?>
+        <details class="card mb-2">
+            <summary class="card-body fw-semibold"><?= htmlspecialchars($frage) ?></summary>
+            <p class="px-3 pb-3 mb-0 text-body-secondary"><?= htmlspecialchars($antwort) ?></p>
+        </details>
+        <?php endforeach; ?>
+    </div>
+</section>
+
+<?= seoStrukturDaten($baseUrl, seoOeffentlicheSeiten()[''][1], willkommenFragen()) ?>
 
 <section class="text-center bg-body-tertiary rounded-4 px-4 py-5 mb-4">
     <h2 class="h4 mb-3">Bereit für den ersten Tank- oder Ladestopp?</h2>

@@ -21,6 +21,7 @@ gemessen, Abweichung unter 1 % der Pixel). Liegt das Original als Vektor oder PD
 | `icon-rounded-512.png` | Vorschau mit Rundung |
 | `apple-touch-icon.png` | 180 × 180, Vollfläche (Safari/iOS-Startbildschirm) |
 | `favicon.ico`, `favicon-16.png`, `favicon-32.png`, `favicon-48.png` | Browser-Tab |
+| `biazu-social.png` | Link-Vorschau (Open Graph, X, WhatsApp, Signal …): 1200 × 630, unter 300 KB, Text mittig, damit quadratische Zuschnitte das Logo behalten (`includes/seo.php`) |
 
 ## Farben
 

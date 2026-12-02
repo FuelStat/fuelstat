@@ -2034,3 +2034,11 @@ details > summary {
 #berichte .dropdown-item {
     white-space: normal;
 }
+
+/* Häufige Fragen auf der Startseite ohne Anmeldung (includes/willkommen.php) */
+.willkommen-fragen { max-width: 46rem; }
+.willkommen-fragen summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; align-items: center; gap: var(--fs-space-s); }
+.willkommen-fragen summary::-webkit-details-marker { display: none; }
+.willkommen-fragen summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .8em; color: var(--fs-text-secondary, currentColor); transition: transform .2s; }
+.willkommen-fragen details[open] summary::after { transform: rotate(180deg); }
+@media (prefers-reduced-motion: reduce) { .willkommen-fragen summary::after { transition: none; } }

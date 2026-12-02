@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Öffentliche Seiten von biazu.de (gleiche Liste wie seoOeffentlicheSeiten() in includes/seo.php) -->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://biazu.de/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>
+  <url><loc>https://biazu.de/pages/register.php</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>
+  <url><loc>https://biazu.de/pages/login.php</loc><changefreq>monthly</changefreq><priority>0.6</priority></url>
+  <url><loc>https://biazu.de/pages/datenschutz.php</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://biazu.de/pages/impressum.php</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+  <url><loc>https://biazu.de/pages/nutzungsbedingungen.php</loc><changefreq>yearly</changefreq><priority>0.3</priority></url>
+</urlset>

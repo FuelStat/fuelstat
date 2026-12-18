@@ -25,6 +25,9 @@ services:
       db:
         condition: service_healthy
     restart: unless-stopped
+    # Speichergrenzen: Der Server teilt sich 4 GB mit anderen Diensten. Ohne Grenze kann ein Leck den ganzen Host
+    # einfrieren (Vorfall 18.12.2026). Werte großzügig über dem Normalbetrieb (API ~130 MB, DB ~40 MB, Adminer ~30 MB).
+    mem_limit: 512m
     healthcheck:
       test: ["CMD", "node", "-e", "require('http').get('http://localhost:3000/api/v1/health', r=>process.exit(r.statusCode===200?0:1)).on('error', ()=>process.exit(1))"]
       interval: 10s
@@ -34,6 +37,7 @@ services:
   db:
     image: postgres:15-alpine
     restart: unless-stopped
+    mem_limit: 512m
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
@@ -55,6 +59,7 @@ services:
   adminer:
     image: adminer:latest
     restart: unless-stopped
+    mem_limit: 128m
     # Standard des Images ist [::]:8080 (nur IPv6); ohne IPv6 im Docker-Netz startet es dann nicht
     command: ["php", "-S", "0.0.0.0:8080", "-t", "/var/www/html"]
     # Adminer ebenfalls nur lokal binden oder über Nginx-Subdomain absichern

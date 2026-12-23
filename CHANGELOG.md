@@ -7,6 +7,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Verbessert
+- Du kannst Seiten jetzt mit zwei Fingern vergrößern, auch in der installierten App.
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
 - Die Startseite erklärt Biazu besser und beantwortet häufige Fragen. Suchmaschinen finden Biazu leichter; Seiten hinter der Anmeldung tauchen in keiner Suche auf.
 

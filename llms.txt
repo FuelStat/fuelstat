@@ -1,0 +1,16 @@
+# Biazu
+
+> Biazu (früher Fuelstat) ist eine kostenlose Web-App für Tankbuch, Ladebuch und Fahrzeugkosten: Tankfüllungen und Ladevorgänge erfassen, Verbrauch je Energieart, Kosten pro Kilometer, Gesamtkosten und CO₂ ausrechnen, an TÜV, Wartung, Versicherung und Steuer erinnern. Für Benziner, Diesel, Gas, Elektroautos und Plug-in-Hybride. Ohne Werbung und ohne Tracking, Quellcode offen (AGPL).
+
+## Seiten
+
+- [Start](https://biazu.de/): Funktionen und häufige Fragen
+- [Registrieren](https://biazu.de/pages/register.php): kostenloses Konto
+- [Neuigkeiten](https://biazu.de/pages/neuigkeiten.php): Änderungen je Version
+- [Datenschutz](https://biazu.de/pages/datenschutz.php)
+- [Impressum](https://biazu.de/pages/impressum.php)
+
+## Quellcode und API
+
+- [Quellcode auf GitHub](https://github.com/FuelStat/fuelstat)
+- [API-Dokumentation](https://github.com/FuelStat/fuelstat/blob/main/docs/api.md)

@@ -27,6 +27,10 @@ if (!function_exists('seoOeffentlicheSeiten')) {
                 null,
                 "Bei $app anmelden: Tankbuch, Ladebuch, Kosten und Termine deiner Fahrzeuge.",
             ],
+            'pages/neuigkeiten.php' => [
+                null,
+                "Neuigkeiten in $app: was sich mit jeder Version ändert, neue Funktionen und Verbesserungen.",
+            ],
             'pages/datenschutz.php' => [null, "Wie $app mit deinen Daten umgeht: kein Tracking, keine Werbung, Daten nur für dein Konto."],
             'pages/impressum.php' => [null, "Impressum von $app: Anbieter, Kontakt und Verantwortlicher für die Inhalte."],
             'pages/nutzungsbedingungen.php' => [null, "Nutzungsbedingungen von $app: was gilt, wenn du die App nutzt."],
@@ -96,17 +100,29 @@ if (!function_exists('seoStrukturDaten')) {
                 'inLanguage' => 'de',
             ],
             [
+                // Anbieter als Organisation: verknüpft Marke, Logo und Quellcode für Suche und KI-Antworten
+                '@context' => 'https://schema.org',
+                '@type' => 'Organization',
+                'name' => APP_NAME,
+                'alternateName' => UMBENENNUNG_ALTER_NAME,
+                'url' => $baseUrl,
+                'logo' => $baseUrl . 'images/marke/icon-512.png',
+                'sameAs' => ['https://github.com/FuelStat/fuelstat'],
+            ],
+            [
                 '@context' => 'https://schema.org',
                 '@type' => 'WebApplication',
                 'name' => APP_NAME,
                 'url' => $baseUrl,
                 'description' => $beschreibung,
                 'applicationCategory' => 'UtilitiesApplication',
-                'operatingSystem' => 'Web, iOS, Android',
+                'operatingSystem' => 'Web',
                 'browserRequirements' => 'Aktueller Browser mit JavaScript',
                 'inLanguage' => 'de',
                 'image' => $baseUrl . 'images/marke/biazu-social.png',
                 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
+                'isAccessibleForFree' => true,
+                'publisher' => ['@type' => 'Organization', 'name' => APP_NAME, 'url' => $baseUrl],
             ],
         ];
         if ($fragen) {

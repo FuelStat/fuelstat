@@ -2042,3 +2042,9 @@ details > summary {
 .willkommen-fragen summary::after { content: "\f078"; font-family: "Font Awesome 6 Free"; font-weight: 900; font-size: .8em; color: var(--fs-text-secondary, currentColor); transition: transform .2s; }
 .willkommen-fragen details[open] summary::after { transform: rotate(180deg); }
 @media (prefers-reduced-motion: reduce) { .willkommen-fragen summary::after { transition: none; } }
+
+/* Zoomen ist erlaubt (Barrierefreiheit). iOS vergrößert beim Antippen von Feldern unter 16 px die Seite; das verhindert
+   eine Mindestgröße für Eingabefelder auf iPhone und iPad. */
+@supports (-webkit-touch-callout: none) {
+    .form-control, .form-select, .form-control-sm, .form-select-sm { font-size: max(1rem, 16px); }
+}

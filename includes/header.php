@@ -262,7 +262,7 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
     <link rel="icon" type="image/x-icon" href="<?= htmlspecialchars($baseUrl) ?>images/marke/favicon.ico?v=<?= @filemtime(__DIR__ . '/../images/marke/favicon.ico') ?: 1 ?>">
     <meta name="apple-mobile-web-app-title" content="<?= htmlspecialchars(APP_NAME) ?>">
     <meta name="application-name" content="<?= htmlspecialchars(APP_NAME) ?>">
-	<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+	<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 
 
     <!-- Darkmode: gespeicherte Wahl, sonst Systemeinstellung (vor dem CSS, damit nichts aufblitzt) -->

@@ -8,16 +8,16 @@
     "test": "REGISTER_LIMIT_PER_HOUR=${REGISTER_LIMIT_PER_HOUR:-100000} REGISTER_LIMIT_PER_DAY=${REGISTER_LIMIT_PER_DAY:-100000} node --test test/*.test.js"
   },
   "dependencies": {
-    "@simplewebauthn/server": "14.1.0",
+    "@simplewebauthn/server": "14.2.0",
     "bcrypt": "^6.0.0",
     "express": "^5.3.0",
-    "express-rate-limit": "^8.7.5",
+    "express-rate-limit": "^8.7.6",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.3",
     "multer": "^2.5.0",
-    "nodemailer": "10.6.1",
+    "nodemailer": "10.6.6",
     "pg": "^8.23.1",
-    "sharp": "^0.35.5",
+    "sharp": "^0.35.6",
     "web-push": "4.0.0"
   },
   "devDependencies": {

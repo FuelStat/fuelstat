@@ -52,6 +52,32 @@ $details = array_filter([
     (getKraftstoffOptionen()[$fahrzeug['fuel_type'] ?? ''] ?? ''),
 ]);
 $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
+
+// Kopf (#49): Kennzahlen aus der API (Verbrauch je Energieart, CO₂), Gesamtsumme der Kosten im Zeitraum
+$kacheln = [['Kosten im Zeitraum', $f2($gesamt) . ' <small>€</small>', count($eintraege) . ' Einträge']];
+foreach ($tabellen as $u => $t) {
+    $ud = $daten['einheiten'][$u]['api'] ?? [];
+    if ($jahr !== null) {
+        $jd = $t['jahre'][$jahr] ?? null;
+        $wert = $jd && $jd['verbrauch_l100km'] > 0 ? $jd['verbrauch_l100km'] : null;
+    } else {
+        $wert = isset($ud['avg']) ? (float)$ud['avg'] : null;
+    }
+    $kacheln[] = ['Ø ' . (count($tabellen) > 1 ? $t['begriffe']['energie'] : 'Verbrauch'), $wert !== null ? $f2($wert) . ' <small>' . $t['kurz'] . '/100 km</small>' : leerWert(), ''];
+}
+$co2 = $jahr === null
+    ? ($daten['verbrauch']['co2']['totalKg'] ?? null)
+    : array_sum(array_map(fn($t) => (float)($t['jahre'][$jahr]['co2_kg'] ?? 0), $tabellen));
+if ($co2) {
+    $kacheln[] = ['CO₂', number_format((float)$co2, 0, ',', '.') . ' <small>kg</small>', ''];
+}
+// Diagramm: Kosten je Monat (aus der API), ab zwei Monaten
+$monate = $daten['kostenProMonat'];
+if ($jahr !== null) {
+    $monate = array_filter($monate, fn($m) => str_starts_with((string)$m, $jahr . '-'), ARRAY_FILTER_USE_KEY);
+}
+$monatsNamen = ['01' => 'Jan', '02' => 'Feb', '03' => 'Mär', '04' => 'Apr', '05' => 'Mai', '06' => 'Jun', '07' => 'Jul', '08' => 'Aug', '09' => 'Sep', '10' => 'Okt', '11' => 'Nov', '12' => 'Dez'];
+$monatsLabels = array_map(fn($m) => ($monatsNamen[substr($m, 5, 2)] ?? $m) . ' ' . substr($m, 2, 2), array_keys($monate));
 ?>
 <!doctype html>
 <html lang="de">
@@ -60,26 +86,46 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
     <title><?= appNameHtml() ?>-Bericht <?= htmlspecialchars($fahrzeug['name'] ?? '') ?><?= $jahr ? ' ' . $jahr : '' ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="<?= htmlspecialchars(assetUrl('../', 'vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
-    <style>
-        body { background: #fff; color: #212529; font-size: 0.9rem; }
-        @media print { .no-print { display: none !important; } a { text-decoration: none; color: inherit; } }
-        table { page-break-inside: auto; } tr { page-break-inside: avoid; }
-    </style>
+    <link href="<?= htmlspecialchars(assetUrl('../', 'css/style.css')) ?>" rel="stylesheet">
 </head>
-<body class="p-4">
-    <div class="no-print mb-4 d-flex gap-2">
+<body class="bericht-seite">
+    <div class="no-print mb-4 d-flex flex-wrap gap-2">
         <button class="btn btn-primary" data-print>Drucken / als PDF speichern</button>
         <a class="btn btn-outline-secondary" href="../<?= htmlspecialchars(fahrzeugSeite('eintraege', (string)($fahrzeug_id))) ?>">Zurück</a>
     </div>
 
-    <h1 class="h3 mb-1"><?= htmlspecialchars($fahrzeug['name'] ?? 'Fahrzeug') ?></h1>
-    <p class="text-muted mb-4"><?= htmlspecialchars(implode(' · ', $details)) ?> · Zeitraum: <?= $jahr ?: 'gesamt' ?> · erstellt am <?= date('d.m.Y') ?></p>
+    <header class="bericht-kopf mb-4">
+        <img class="bericht-bild" src="<?= htmlspecialchars(fahrzeugBildUrl($fahrzeug, '../')) ?>" alt="">
+        <div class="min-w-0">
+            <p class="bericht-marke mb-1"><?= appNameHtml() ?> · Fahrzeugbericht</p>
+            <h1 class="h3 mb-1"><?= htmlspecialchars($fahrzeug['name'] ?? 'Fahrzeug') ?></h1>
+            <p class="text-body-secondary mb-0"><?= htmlspecialchars(implode(' · ', $details)) ?> · Zeitraum: <?= $jahr ?: 'gesamt' ?> · erstellt am <?= date('d.m.Y') ?></p>
+        </div>
+    </header>
+
+    <div class="kennzahl-raster kennzahl-raster-4 mb-4">
+        <?php foreach ($kacheln as [$titel, $wert, $zusatz]): ?>
+        <div>
+            <div class="kennzahl">
+                <div><?= htmlspecialchars($titel) ?></div>
+                <div class="kennzahl-wert"><?= $wert ?></div>
+                <?php if ($zusatz !== ''): ?><div><?= htmlspecialchars($zusatz) ?></div><?php endif; ?>
+            </div>
+        </div>
+        <?php endforeach; ?>
+    </div>
+
+    <?php if (count($monate) >= 2): ?>
+    <h2 class="h5">Kosten je Monat</h2>
+    <div class="bericht-diagramm mb-4"><canvas id="kostenDiagramm" role="img" aria-label="Kosten je Monat, Summe <?= $f2(array_sum($monate)) ?> €"></canvas></div>
+    <?php endif; ?>
 
     <?php
     // Plug-in-Hybrid (#156): Energiekosten je 100 km über Kraftstoff und Strom zuerst, der Verbrauch folgt je Energieart
     $rateJahre = array_filter($daten['verbrauch']['costPer100kmPeriods']['years'] ?? [], fn($r) => $r['costPer100km'] !== null && ($jahr === null || (int)$r['period'] === $jahr));
     if (kostenKennzahlHtml($daten['verbrauch'] ?? []) !== null && $rateJahre): ?>
     <h2 class="h5">Energiekosten je 100 km</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <thead><tr><th>Jahr</th><th>Energiekosten</th><th>Strecke</th><th>€/100 km</th></tr></thead>
         <tbody>
@@ -88,10 +134,12 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
     <?php endif; ?>
 
     <?php foreach ($tabellen as $t): ?>
     <h2 class="h5">Jahresübersicht<?= count($tabellen) > 1 ? ' ' . $t['begriffe']['energie'] : '' ?></h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <thead><tr><th>Jahr</th><th><?= $t['begriffe']['vorgaenge'] ?></th><th><?= $t['begriffe']['menge'] ?> (<?= $t['kurz'] ?>)</th><th><?= $t['begriffe']['kosten'] ?></th><th>Ø <?= $t['kurz'] ?>/100km</th><?php if ($t['faktor'] !== null): ?><th>CO₂</th><?php endif; ?></tr></thead>
         <tbody>
@@ -107,6 +155,7 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
     <?php endforeach; ?>
 
     <?php
@@ -127,6 +176,7 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
     usort($wechsel, fn($a, $b) => strcmp($a['date'], $b['date']));
     if ($wechsel): ?>
     <h2 class="h5">Service je Bauteil</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-3">
         <thead><tr><th>Bauteil</th><th>Wechsel</th><th>Ø Lebensdauer</th><th>Nächster Wechsel</th></tr></thead>
         <tbody>
@@ -140,6 +190,8 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
+    <div class="table-responsive">
     <table class="table table-sm table-striped mb-4">
         <thead><tr><th>Datum</th><th>Bauteil</th><th>km</th><th>Kosten</th><th>Anbieter</th></tr></thead>
         <tbody>
@@ -154,9 +206,11 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
     <?php endif; ?>
 
     <h2 class="h5">Kosten nach Kategorie</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <thead><tr><th>Kategorie</th><th>Einträge</th><th>Anteil</th><th>Summe</th></tr></thead>
         <tbody>
@@ -171,8 +225,10 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         </tbody>
         <tfoot><tr><th colspan="3">Gesamt</th><th><?= $f2($gesamt) ?> €</th></tr></tfoot>
     </table>
+    </div>
 
     <h2 class="h5">Alle Einträge</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-striped">
         <thead><tr><th>Datum</th><th>Kategorie</th><th>km</th><th>Menge</th><th><?= count($tabellen) > 1 ? 'pro 100 km' : $einheit . '/100km' ?></th><th>Kosten</th><th>Ort / Beschreibung</th></tr></thead>
         <tbody>
@@ -192,6 +248,23 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+    </div>
 <script src="../js/aktionen.js?v=<?= @filemtime(__DIR__ . '/../js/aktionen.js') ?: 1 ?>"></script>
+<?php if (count($monate) >= 2): ?>
+<script src="<?= htmlspecialchars(assetUrl('../', 'vendor/chartjs/chart.umd.min.js')) ?>"></script>
+<script nonce="<?= cspNonce() ?>">
+  (function () {
+    var farbe = getComputedStyle(document.documentElement).getPropertyValue('--fs-brand').trim();
+    new Chart(document.getElementById('kostenDiagramm'), {
+      type: 'bar',
+      data: { labels: <?= json_encode($monatsLabels, JSON_UNESCAPED_UNICODE) ?>, datasets: [{ label: 'Kosten (€)', data: <?= json_encode(array_values($monate)) ?>, backgroundColor: farbe, borderRadius: 4 }] },
+      options: { animation: false, responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
+        scales: { y: { beginAtZero: true, ticks: { callback: function (v) { return v.toLocaleString('de-DE') + ' €'; } } } } }
+    });
+    // Beim Drucken die Größe an die Seite anpassen
+    window.addEventListener('beforeprint', function () { Object.values(Chart.instances).forEach(function (c) { c.resize(); }); });
+  })();
+</script>
+<?php endif; ?>
 </body>
 </html>

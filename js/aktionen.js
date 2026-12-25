@@ -5,6 +5,7 @@
 //   data-auto-submit               an <select>/<input>: Formular bei Änderung absenden
 //   data-set-aktion="wert"         setzt vor dem Absenden das Feld „aktion“ des Formulars
 //   data-print                     druckt die Seite
+//   data-passwort-umschalten="id"   zeigt bzw. verbirgt das Passwort im Feld mit dieser id
 (function () {
   function frage(el) {
     var text = el.getAttribute('data-confirm');
@@ -20,6 +21,19 @@
   document.addEventListener('click', function (e) {
     var knopf = e.target.closest('[data-print]');
     if (knopf) { e.preventDefault(); window.print(); return; }
+    var auge = e.target.closest('[data-passwort-umschalten]');
+    if (auge) {
+      var feld = document.getElementById(auge.getAttribute('data-passwort-umschalten'));
+      if (!feld) return;
+      var zeigen = feld.type === 'password';
+      feld.type = zeigen ? 'text' : 'password';
+      auge.setAttribute('aria-pressed', zeigen ? 'true' : 'false');
+      auge.setAttribute('aria-label', zeigen ? 'Passwort verbergen' : 'Passwort anzeigen');
+      auge.title = auge.getAttribute('aria-label');
+      var symbol = auge.querySelector('i');
+      if (symbol) symbol.className = zeigen ? 'fas fa-eye-slash' : 'fas fa-eye';
+      return;
+    }
     var absenden = e.target.closest('button[data-confirm], input[type="submit"][data-confirm], button[data-set-aktion]');
     if (!absenden) return;
     if (absenden.hasAttribute('data-confirm') && !frage(absenden)) { e.preventDefault(); return; }

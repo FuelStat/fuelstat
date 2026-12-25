@@ -37,22 +37,25 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
     <title><?= appNameHtml() ?>-Gesamtkosten <?= htmlspecialchars($fahrzeug['name'] ?? '') ?></title>
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link href="<?= htmlspecialchars(assetUrl('../', 'vendor/bootstrap/bootstrap.min.css')) ?>" rel="stylesheet">
-    <style>
-        body { background: #fff; color: #212529; font-size: 0.9rem; }
-        @media print { .no-print { display: none !important; } a { text-decoration: none; color: inherit; } }
-        table { page-break-inside: auto; } tr { page-break-inside: avoid; }
-    </style>
+    <link href="<?= htmlspecialchars(assetUrl('../', 'css/style.css')) ?>" rel="stylesheet">
 </head>
-<body class="p-4">
-    <div class="no-print mb-4 d-flex gap-2">
+<body class="bericht-seite">
+    <div class="no-print mb-4 d-flex flex-wrap gap-2">
         <button class="btn btn-primary" data-print>Drucken / als PDF speichern</button>
         <a class="btn btn-outline-secondary" href="../<?= htmlspecialchars(fahrzeugSeite('kosten', (string)($fahrzeug_id))) ?>">Zurück</a>
     </div>
 
-    <h1 class="h3 mb-1">Gesamtkosten: <?= htmlspecialchars($fahrzeug['name'] ?? 'Fahrzeug') ?></h1>
-    <p class="text-muted mb-4"><?= htmlspecialchars(implode(' · ', $details)) ?> · Besitzzeit: <?= $datum($tco['from']) ?> bis <?= $datum($tco['to']) ?><?= $tco['ownershipMonths'] !== null ? ' (' . number_format((float)$tco['ownershipMonths'], 1, ',', '.') . ' Monate)' : '' ?> · erstellt am <?= date('d.m.Y') ?></p>
+    <header class="bericht-kopf mb-4">
+        <img class="bericht-bild" src="<?= htmlspecialchars(fahrzeugBildUrl($fahrzeug, '../')) ?>" alt="">
+        <div class="min-w-0">
+            <p class="bericht-marke mb-1"><?= appNameHtml() ?> · Gesamtkosten</p>
+            <h1 class="h3 mb-1"><?= htmlspecialchars($fahrzeug['name'] ?? 'Fahrzeug') ?></h1>
+            <p class="text-body-secondary mb-0"><?= htmlspecialchars(implode(' · ', $details)) ?> · Besitzzeit: <?= $datum($tco['from']) ?> bis <?= $datum($tco['to']) ?><?= $tco['ownershipMonths'] !== null ? ' (' . number_format((float)$tco['ownershipMonths'], 1, ',', '.') . ' Monate)' : '' ?> · erstellt am <?= date('d.m.Y') ?></p>
+        </div>
+    </header>
 
     <h2 class="h5">Kennzahlen</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <tbody>
             <tr><th scope="row">Gesamtkosten<?= $tco['complete'] ? '' : ' (ohne Wertverlust)' ?></th><td class="text-end"><?= $f2($tco['total']) ?> €</td></tr>
@@ -62,8 +65,10 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
             <tr><th scope="row">Wertverlust pro Jahr</th><td class="text-end"><?= $tco['valueLossPerYear'] !== null ? $f2($tco['valueLossPerYear']) . ' €' : leerWert() ?></td></tr>
         </tbody>
     </table>
+    </div>
 
     <h2 class="h5">Wertverlust</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <tbody>
             <tr><th scope="row">Kaufpreis<?= $tco['purchase']['date'] ? ' (' . $datum($tco['purchase']['date']) . ')' : '' ?></th><td class="text-end"><?= $tco['purchase']['price'] !== null ? $f2($tco['purchase']['price']) . ' €' : 'nicht angegeben' ?></td></tr>
@@ -75,8 +80,10 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
             <tr><th scope="row">Wertverlust</th><td class="text-end"><?= $tco['valueLoss'] !== null ? $f2($tco['valueLoss']) . ' €' : 'nicht berechenbar' ?></td></tr>
         </tbody>
     </table>
+    </div>
 
     <h2 class="h5">Kosten nach Kostengruppe</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <thead><tr><th>Gruppe</th><th class="text-end">Einträge</th><th class="text-end">Anteil</th><th class="text-end">Summe</th></tr></thead>
         <tbody>
@@ -86,8 +93,10 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
         </tbody>
         <tfoot><tr><th colspan="3">Laufende Kosten</th><th class="text-end"><?= $f2($tco['running']['total']) ?> €</th></tr></tfoot>
     </table>
+    </div>
 
     <h2 class="h5">Kosten nach Kategorie</h2>
+    <div class="table-responsive">
     <table class="table table-sm table-bordered mb-4">
         <thead><tr><th>Kategorie</th><th class="text-end">Einträge</th><th class="text-end">Anteil an den Gesamtkosten</th><th class="text-end">Summe</th></tr></thead>
         <tbody>
@@ -100,7 +109,8 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
         </tbody>
         <tfoot><tr><th colspan="3">Gesamtkosten</th><th class="text-end"><?= $f2($tco['total']) ?> €</th></tr></tfoot>
     </table>
-    <p class="text-muted small">Berechnet von <?= appNameHtml() ?> aus den gebuchten Ausgaben (auch Leasing- und Finanzierungsraten) plus Wertverlust. Fehlen Kaufpreis oder Restwert bzw. Verkaufserlös, bleibt der Wertverlust unberücksichtigt.</p>
+    </div>
+    <p class="text-body-secondary small">Berechnet von <?= appNameHtml() ?> aus den gebuchten Ausgaben (auch Leasing- und Finanzierungsraten) plus Wertverlust. Fehlen Kaufpreis oder Restwert bzw. Verkaufserlös, bleibt der Wertverlust unberücksichtigt.</p>
 <script src="../js/aktionen.js?v=<?= @filemtime(__DIR__ . '/../js/aktionen.js') ?: 1 ?>"></script>
 </body>
 </html>

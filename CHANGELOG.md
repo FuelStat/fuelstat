@@ -11,6 +11,10 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
 - Die Startseite erklärt Biazu besser und beantwortet häufige Fragen. Suchmaschinen finden Biazu leichter; Seiten hinter der Anmeldung tauchen in keiner Suche auf.
 - Beim Festlegen eines neuen Passworts weist Biazu auf sehr verbreitete Passwörter hin (#199).
+- Der Bericht zum Drucken und als PDF hat einen neuen Kopf mit Fahrzeugbild, Kennzahlen und einem Diagramm der Kosten je Monat; Tabellen bleiben auf dem Handy lesbar. Der Bericht zu den Gesamtkosten sieht genauso aus (#49).
+- Beim Anmelden und Registrieren kannst du das Passwort anzeigen lassen (#49).
+- Der Import zeigt oben, in welchem der drei Schritte du bist (#49).
+- Unter Benachrichtigungen siehst du auf einen Blick, ob und über welchen Mailserver E-Mails verschickt werden (#49).
 - Bessere Lesbarkeit: Bernsteinfarbene Hinweise wie „Beta“ oder „Tachostand fehlt“ haben mehr Kontrast.
 
 ### Sicherheit

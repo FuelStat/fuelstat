@@ -172,6 +172,15 @@ $f2 = fn($v) => $v === null ? '' : number_format((float)$v, 2, ',', '.');
 ?>
 <div class="container mt-5">
     <h2><i class="fas fa-file-import me-2"></i>Import für <?= htmlspecialchars($fahrzeug['name'] ?? 'Fahrzeug') ?></h2>
+    <?php $aktuell = $daten ? 2 : 1; // Schritt 2 enthält Zuordnung und Vorschau, Schritt 3 ist der Knopf „Importieren“ ?>
+    <ol class="schritte my-3" aria-label="Schritte des Imports">
+        <?php foreach ([1 => 'Datei wählen', 2 => 'Spalten zuordnen', 3 => 'Prüfen und importieren'] as $nr => $name): ?>
+        <li class="<?= $nr < $aktuell ? 'erledigt' : ($nr === $aktuell ? 'aktuell' : '') ?>"<?= $nr === $aktuell ? ' aria-current="step"' : '' ?>>
+            <span class="schritt-nr" aria-hidden="true"><?= $nr < $aktuell ? '<i class="fas fa-check"></i>' : $nr ?></span>
+            <span class="schritt-name"><?= $name ?><?= $nr < $aktuell ? '<span class="visually-hidden"> (erledigt)</span>' : '' ?></span>
+        </li>
+        <?php endforeach; ?>
+    </ol>
     <?php if ($error): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>

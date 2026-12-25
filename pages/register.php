@@ -94,6 +94,7 @@ try {
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
                                 <input type="password" class="form-control" id="password" name="password" autocomplete="new-password"
                                        placeholder="Mindestens 8 Zeichen" required minlength="8">
+                                <button type="button" class="btn btn-outline-secondary" data-passwort-umschalten="password" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen"><i class="fas fa-eye" aria-hidden="true"></i></button>
                             </div>
                         </div>
                         <div class="mb-4">

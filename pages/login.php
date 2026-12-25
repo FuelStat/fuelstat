@@ -160,6 +160,7 @@ try {
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
                                 <input type="password" class="form-control" id="password" name="password" autocomplete="current-password"
                                         required>
+                                <button type="button" class="btn btn-outline-secondary" data-passwort-umschalten="password" aria-pressed="false" aria-label="Passwort anzeigen" title="Passwort anzeigen"><i class="fas fa-eye" aria-hidden="true"></i></button>
                             </div>
                             <div class="text-end mt-1"><a href="passwort_vergessen.php" class="small text-decoration-none">Passwort vergessen?</a></div>
                         </div>

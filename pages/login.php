@@ -187,7 +187,7 @@ try {
                     <div class="text-center mt-4">
                         <p class="text-muted mb-0">
                             Noch kein Konto?
-                            <a href="register.php" class="text-decoration-none">Jetzt registrieren</a>
+                            <a href="register.php">Jetzt registrieren</a>
                         </p>
                     </div>
                 </div>

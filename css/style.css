@@ -2211,3 +2211,8 @@ details > summary {
 }
 .ratgeber-antwort p:last-child { margin-bottom: 0; }
 .ratgeber table caption { caption-side: top; font: var(--fs-font-label); color: var(--fs-text-secondary); }
+
+/* Code (Routen, Einstellungen im Admin-Bereich, Hinweise): Textfarbe statt Bootstrap-Rosa, das bei kleiner Schrift zu wenig
+   Kontrast hat (#230); in grauem Text die Farbe des Textes */
+:root, [data-bs-theme="dark"] { --bs-code-color: var(--fs-text); }
+.text-body-secondary code { color: inherit; }

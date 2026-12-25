@@ -6,6 +6,7 @@
 //   data-set-aktion="wert"         setzt vor dem Absenden das Feld „aktion“ des Formulars
 //   data-print                     druckt die Seite
 //   data-passwort-umschalten="id"   zeigt bzw. verbirgt das Passwort im Feld mit dieser id
+// Außerdem: waagerecht scrollbare Tabellen (.table-responsive) per Tastatur erreichbar (WCAG 2.1.1, #230)
 (function () {
   function frage(el) {
     var text = el.getAttribute('data-confirm');
@@ -56,4 +57,30 @@
     // submit() wie vorher: löst kein submit-Ereignis aus, also auch keine Rückfrage
     feld.form.submit();
   });
+
+  // Tabellen, die breiter als der Bildschirm sind, bekommen einen Tabstopp und einen Namen, damit man sie mit den
+  // Pfeiltasten scrollen kann
+  function tabellenErreichbar() {
+    document.querySelectorAll('.table-responsive').forEach(function (box) {
+      var scrollbar = box.scrollWidth > box.clientWidth + 1;
+      if (scrollbar && !box.hasAttribute('tabindex')) {
+        var tabelle = box.querySelector('table');
+        var titel = (tabelle && tabelle.caption && tabelle.caption.textContent.trim())
+          || (box.previousElementSibling && /^H[1-6]$/.test(box.previousElementSibling.tagName) && box.previousElementSibling.textContent.trim())
+          || 'Tabelle';
+        box.setAttribute('tabindex', '0');
+        box.setAttribute('role', 'region');
+        box.setAttribute('aria-label', titel + ', waagerecht scrollbar');
+        box.dataset.tabstopp = '1';
+      } else if (!scrollbar && box.dataset.tabstopp === '1') {
+        box.removeAttribute('tabindex');
+        box.removeAttribute('role');
+        box.removeAttribute('aria-label');
+        delete box.dataset.tabstopp;
+      }
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tabellenErreichbar);
+  else tabellenErreichbar();
+  window.addEventListener('resize', tabellenErreichbar);
 })();

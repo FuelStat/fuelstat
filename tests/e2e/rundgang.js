@@ -1,0 +1,240 @@
+// Rundgang durch die Web-App im Browser (#230, Testkatalog 1.0.0). Legt über die API Testdaten an (Besitzer mit
+// Benziner, E-Auto, Plug-in-Hybrid, Autogas und einem verkauften Fahrzeug, Mitfahrer, Nur-Ansehen, Konto ohne Fahrzeug,
+// Admin) und prüft dann jede Seite in mehreren Rollen, Breiten und Farbschemata:
+//   - Status 200 (bzw. erwartete Weiterleitung), <title>, genau ein <main>, eine <h1> oder ein Seitentitel
+//   - keine Fehler in der Konsole, kein Verstoß gegen die Content-Security-Policy
+//   - kein waagerechtes Scrollen (320, 390, 430 px, Desktop)
+//   - axe: keine Verstöße gegen WCAG 2 A/AA (hell und dunkel)
+// Dazu einige Abläufe: Tanken erfassen, bearbeiten, löschen mit Rückfrage; Budget festlegen; Abmelden.
+//
+// Start: tests/e2e/rundgang.sh (startet API und PHP, legt den Admin an). Direkt: BASE=http://127.0.0.1:8100/
+// API=http://127.0.0.1:3100/api/v1 ADMIN_EMAIL=… node tests/e2e/rundgang.js
+// Braucht playwright und axe-core (in der CI per npm, lokal vorinstalliert).
+const { chromium, devices } = require('playwright');
+const fs = require('node:fs');
+const path = require('node:path');
+
+const BASE = process.env.BASE || 'http://127.0.0.1:8100/';
+const API = process.env.API || 'http://127.0.0.1:3100/api/v1';
+const PASSWORT = 'Passwort123';
+const AXE = fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8');
+const BILDER = process.env.BILDER || ''; // Ordner für Screenshots bei Fehlern (CI-Artefakt)
+
+const befunde = [];
+const geprueft = [];
+const melde = (wo, was) => befunde.push(`${wo}: ${was}`);
+
+async function api(method, pfad, { token, body } = {}) {
+  const res = await fetch(API + pfad, {
+    method,
+    headers: { ...(body !== undefined ? { 'content-type': 'application/json' } : {}), ...(token ? { authorization: `Bearer ${token}` } : {}) },
+    body: body !== undefined ? JSON.stringify(body) : undefined
+  });
+  const json = await res.json().catch(() => null);
+  if (res.status >= 400) throw new Error(`${method} ${pfad}: ${res.status} ${JSON.stringify(json)}`);
+  return json;
+}
+const zufall = () => Math.random().toString(16).slice(2, 10);
+
+async function konto(name, email = `${name}-${zufall()}@example.test`) {
+  let r;
+  try {
+    r = await api('POST', '/auth/register', { body: { email, password: PASSWORT, acceptTerms: true } });
+  } catch (e) {
+    if (!/409/.test(e.message)) throw e;
+  }
+  const login = await api('POST', '/auth/login', { body: { email, password: PASSWORT } });
+  return { email, token: login.token, id: r?.user?.id ?? login.user?.id };
+}
+
+const tageZurueck = (n) => new Date(Date.now() - n * 86400000).toISOString();
+
+async function testdaten() {
+  const admin = await konto('admin', process.env.ADMIN_EMAIL || undefined);
+  const besitzer = admin; // Admin ist zugleich Besitzer (Profil-Gruppe „Betrieb“ sichtbar)
+  const fz = async (body) => api('POST', '/vehicles', { token: besitzer.token, body });
+  const benziner = await fz({ name: 'Benziner', fuelType: 'e10', brand: 'VW', model: 'Golf', year: 2019, insurancePremium: 480, insuranceDueMonth: 6, taxAmount: 140, taxDueMonth: 3 });
+  const eauto = await fz({ name: 'E-Auto', fuelType: 'electric', brand: 'Hyundai', model: 'Kona', batteryCapacity: 64 });
+  const phev = await fz({ name: 'Hybrid', fuelType: 'phev' });
+  const gas = await fz({ name: 'Autogas', fuelType: 'lpg' });
+  const verkauft = await fz({ name: 'Verkauft', fuelType: 'diesel' });
+  const tanken = (v, i, extra = {}) => api('POST', '/fillups', { token: besitzer.token, body: { vehicleId: v.id, odometerKm: 10000 + i * 550, amount: 40, totalCostEur: 70, filledAt: tageZurueck(200 - i * 25), ...extra } });
+  for (let i = 0; i < 8; i++) {
+    await tanken(benziner, i, { station: i === 3 ? 'Aral Hauptstraße' : null, isFull: i !== 4 });
+    await tanken(eauto, i, { amount: 50, totalCostEur: 20, unit: 'kwh', chargeType: i % 2 ? 'home' : 'dc', socBeforePct: 20, socAfterPct: 80 });
+    await tanken(phev, i, i % 2 ? { amount: 10, totalCostEur: 4, unit: 'kwh' } : { amount: 25, totalCostEur: 45 });
+    if (i < 4) await tanken(gas, i, { amount: 45, totalCostEur: 45 });
+  }
+  await tanken(verkauft, 0);
+  await tanken(verkauft, 1);
+  for (const [kat, betrag, tage] of [['Versicherung', 480, 180], ['Werkstatt', 320, 90], ['TUV', 130, 60], ['Parken', 12, 20]]) {
+    await api('POST', '/entries', { token: besitzer.token, body: { vehicleId: benziner.id, category: kat, amountEur: betrag, occurredAt: tageZurueck(tage), odometerKm: kat === 'Parken' ? null : 13000 } });
+  }
+  await api('POST', '/trips', { token: besitzer.token, body: { vehicleId: benziner.id, startedAt: tageZurueck(10), odometerStart: 14000, odometerEnd: 14080, purpose: 'business', startPlace: 'Zuhause', endPlace: 'Büro' } });
+  await api('PUT', `/vehicles/${benziner.id}/budget`, { token: besitzer.token, body: { monthlyTotal: 250, byGroup: { kraftstoff: 150 } } });
+  await api('PATCH', `/vehicles/${verkauft.id}`, { token: besitzer.token, body: { status: 'sold', salePrice: 8000 } });
+
+  const mitfahrer = await konto('mitfahrer');
+  const ansehen = await konto('ansehen');
+  for (const [k, v, role] of [[mitfahrer, benziner, 'editor'], [ansehen, eauto, 'viewer']]) {
+    const inv = await api('POST', `/vehicles/${v.id}/invitations`, { token: besitzer.token, body: { email: k.email, role } });
+    await api('POST', `/invitations/${inv.id ?? inv.invitation?.id}/accept`, { token: k.token });
+  }
+  const leer = await konto('leer');
+  const fillups = await api('GET', `/vehicles/${benziner.id}/fillups?per_page=1&page=1`, { token: besitzer.token });
+  return { admin, besitzer, mitfahrer, ansehen, leer, benziner, eauto, phev, gas, verkauft, fillupId: fillups.data[0].id };
+}
+
+async function anmelden(page, k) {
+  await page.goto(BASE + 'pages/login.php');
+  await page.fill('#email', k.email);
+  await page.fill('#password', PASSWORT);
+  await Promise.all([page.waitForNavigation(), page.click('button[type=submit]')]);
+  if (page.url().includes('login.php')) throw new Error(`Anmeldung fehlgeschlagen: ${k.email}`);
+}
+
+async function pruefeSeite(page, wo, { axe = true, breite = true } = {}) {
+  const r = { titel: await page.title() };
+  if (!r.titel) melde(wo, 'kein <title>');
+  const mains = await page.locator('main').count();
+  if (mains !== 1 && !/bericht/.test(wo)) melde(wo, `${mains} <main> statt 1`);
+  if (breite) {
+    const zuBreit = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    if (zuBreit > 1) melde(wo, `waagerecht ${zuBreit} px zu breit`);
+  }
+  if (axe) {
+    await page.addScriptTag({ content: AXE });
+    const v = await page.evaluate(async () => (await window.axe.run(document, { runOnly: ['wcag2a', 'wcag2aa'] }))
+      .violations.map((x) => `${x.id} (${x.nodes.length}× ${x.nodes[0]?.target?.join(' ')})`));
+    for (const x of v) melde(wo, 'axe ' + x);
+  }
+  geprueft.push(wo);
+}
+
+function beobachte(page, wo) {
+  page.on('console', (m) => {
+    const t = m.text();
+    if (m.type() === 'error' && !/favicon|ERR_INTERNET_DISCONNECTED|net::ERR_ABORTED/.test(t) && !/status of 404/.test(t)) melde(wo(), 'Konsole: ' + t.slice(0, 200));
+  });
+  page.on('pageerror', (e) => melde(wo(), 'JS-Fehler: ' + e.message.slice(0, 200)));
+}
+
+async function rundgang(browser, d) {
+  const id = d.benziner.id;
+  const seitenBesitzer = [
+    'index.php', `pages/eintraege.php?id=${id}`, `pages/statistik.php?id=${id}`, `pages/statistik.php?id=${id}&teil=kosten`,
+    `pages/service.php?id=${id}`, `pages/fahrten.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/eintrag_hinzufuegen.php?id=${id}`,
+    `pages/statistik.php?id=${d.eauto.id}`, `pages/statistik.php?id=${d.phev.id}`, `pages/statistik.php?id=${d.gas.id}`, `pages/fahrzeugdaten.php?id=${d.verkauft.id}`,
+    `pages/eintrag_bearbeiten.php?type=fillup&id=${d.fillupId}&fahrzeug_id=${id}`, `pages/fahrzeug_bearbeiten.php?id=${id}`,
+    'pages/fahrzeuge.php', 'pages/fahrzeug_hinzufuegen.php', 'pages/einstellungen.php', 'pages/benachrichtigungen.php', 'pages/kategorien.php',
+    'pages/passkeys.php', 'pages/mfa_einrichten.php', 'pages/passwort_aendern.php', 'pages/einladungen.php', 'pages/neuigkeiten.php',
+    'pages/feedback.php', 'pages/admin.php', `pages/import.php?id=${id}`, `pages/tachostand_nachtragen.php?id=${id}`,
+    `pages/bericht.php?id=${id}`, `pages/bericht_gesamtkosten.php?id=${id}`, 'pages/ratgeber.php', 'pages/ratgeber-verbrauch.php', 'pages/ueber.php'
+  ];
+  const abgemeldet = ['index.php', 'pages/login.php', 'pages/register.php', 'pages/passwort_vergessen.php', 'pages/datenschutz.php',
+    'pages/impressum.php', 'pages/nutzungsbedingungen.php', 'pages/neuigkeiten.php', 'pages/ratgeber.php', 'pages/ratgeber-verbrauch.php',
+    'pages/ratgeber-e-auto-kosten.php', 'pages/ratgeber-plug-in-hybrid.php', 'pages/ratgeber-kosten-pro-km.php', 'pages/ueber.php', 'pages/gibt-es-nicht.php'];
+
+  const laeufe = [
+    { name: 'Besitzer 390 hell', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'light' } },
+    { name: 'Besitzer 390 dunkel', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'dark' } },
+    { name: 'Besitzer 320', konto: d.besitzer, seiten: seitenBesitzer.slice(0, 12), axe: false, ctx: { viewport: { width: 320, height: 640 } } },
+    { name: 'Besitzer Desktop', konto: d.besitzer, seiten: seitenBesitzer, axe: false, ctx: { viewport: { width: 1280, height: 900 } } },
+    { name: 'Mitfahrer 430', konto: d.mitfahrer, seiten: ['index.php', `pages/eintraege.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/statistik.php?id=${id}&teil=kosten`, 'pages/einladungen.php'], ctx: { viewport: { width: 430, height: 900 } } },
+    { name: 'Nur ansehen 360', konto: d.ansehen, seiten: ['index.php', `pages/eintraege.php?id=${d.eauto.id}`, `pages/statistik.php?id=${d.eauto.id}`, `pages/fahrzeugdaten.php?id=${d.eauto.id}`], ctx: { viewport: { width: 360, height: 800 } } },
+    { name: 'Ohne Fahrzeug 390', konto: d.leer, seiten: ['index.php', 'pages/einstellungen.php', 'pages/fahrzeuge.php'], ctx: { viewport: { width: 390, height: 844 } } },
+    { name: 'Abgemeldet 390', konto: null, seiten: abgemeldet, ctx: { viewport: { width: 390, height: 844 } } },
+    { name: 'Abgemeldet Desktop dunkel', konto: null, seiten: abgemeldet.slice(0, 4), axe: true, ctx: { viewport: { width: 1280, height: 900 }, colorScheme: 'dark' } }
+  ];
+
+  for (const lauf of laeufe) {
+    // bypassCSP nur für axe; die CSP selbst prüft der Lauf ohne axe (Desktop) über die Konsole
+    const ctx = await browser.newContext({ ...lauf.ctx, bypassCSP: lauf.axe !== false });
+    await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    const page = await ctx.newPage();
+    let aktuell = lauf.name;
+    beobachte(page, () => aktuell);
+    if (lauf.konto) await anmelden(page, lauf.konto);
+    for (const s of lauf.seiten) {
+      aktuell = `${lauf.name} ${s}`;
+      const res = await page.goto(BASE + s, { waitUntil: 'load' });
+      const erwartet = s.includes('gibt-es-nicht') ? 404 : 200;
+      if (!res || res.status() !== erwartet) melde(aktuell, `Status ${res?.status()} statt ${erwartet}`);
+      if (!lauf.konto && page.url().includes('login.php') && !s.includes('login.php')) melde(aktuell, 'leitet ohne Anmeldung auf login.php um');
+      await page.waitForTimeout(150);
+      // 404 liefert unter php -S dessen eigene Seite (auf dem Server die von nginx, siehe docs/installation.md): nur der Status zählt
+      if (erwartet === 404) { geprueft.push(aktuell); continue; }
+      await pruefeSeite(page, aktuell, { axe: lauf.axe !== false });
+      if (BILDER && befunde.some((b) => b.startsWith(aktuell))) {
+        await page.screenshot({ path: path.join(BILDER, aktuell.replace(/[^a-z0-9]+/gi, '_') + '.png'), fullPage: true }).catch(() => {});
+      }
+    }
+    await ctx.close();
+  }
+}
+
+async function ablaeufe(browser, d) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+  const page = await ctx.newPage();
+  let wo = 'Ablauf';
+  beobachte(page, () => wo);
+  await anmelden(page, d.besitzer);
+
+  // Ausgabe erfassen, Rückfrage beim Löschen abbrechen, dann löschen
+  wo = 'Ablauf Ausgabe erfassen und löschen';
+  const vorher = (await api('GET', `/vehicles/${d.benziner.id}/entries?per_page=100&page=1`, { token: d.besitzer.token })).pagination.total;
+  await api('POST', '/entries', { token: d.besitzer.token, body: { vehicleId: d.benziner.id, category: 'Sonstiges', amountEur: 9.99, description: 'Rundgang' } });
+  const neu = (await api('GET', `/vehicles/${d.benziner.id}/entries?per_page=100&page=1`, { token: d.besitzer.token })).data.find((e) => e.description === 'Rundgang');
+  await page.goto(BASE + `pages/eintrag_bearbeiten.php?type=entry&id=${neu.id}&fahrzeug_id=${d.benziner.id}`);
+  let frage = null;
+  page.once('dialog', async (dlg) => { frage = dlg.message(); await dlg.dismiss(); });
+  await page.locator('form[data-confirm] button[type=submit]').first().click();
+  await page.waitForTimeout(300);
+  if (!frage) melde(wo, 'keine Rückfrage vor dem Löschen');
+  page.once('dialog', (dlg) => dlg.accept());
+  await Promise.all([page.waitForNavigation(), page.locator('form[data-confirm] button[type=submit]').first().click()]);
+  const nachher = (await api('GET', `/vehicles/${d.benziner.id}/entries?per_page=100&page=1`, { token: d.besitzer.token })).pagination.total;
+  if (nachher !== vorher) melde(wo, `Eintrag nicht gelöscht (${vorher} → ${nachher})`);
+  geprueft.push(wo);
+
+  // Budget ändern über das Formular
+  wo = 'Ablauf Budget ändern';
+  await page.goto(BASE + `pages/statistik.php?id=${d.benziner.id}&teil=kosten`);
+  await page.click('[data-bs-target="#budgetFormular"]');
+  await page.waitForTimeout(400);
+  await page.fill('#budgetGesamt', '300');
+  await Promise.all([page.waitForNavigation(), page.click('#budgetFormular button[type=submit]:not([name])')]);
+  const b = await api('GET', `/vehicles/${d.benziner.id}/budget`, { token: d.besitzer.token });
+  if (b.budget?.monthlyTotal !== 300) melde(wo, `Budget ${b.budget?.monthlyTotal} statt 300`);
+  geprueft.push(wo);
+
+  // Abmelden: danach keine Daten, auch nicht über „Zurück“
+  wo = 'Ablauf Abmelden';
+  await page.goto(BASE + `pages/eintraege.php?id=${d.benziner.id}`);
+  await page.goto(BASE + 'pages/logout.php');
+  await page.goBack().catch(() => {});
+  await page.reload();
+  if ((await page.content()).includes('Aral Hauptstraße')) melde(wo, 'nach dem Abmelden noch Einträge sichtbar');
+  geprueft.push(wo);
+  await ctx.close();
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  try {
+    const d = await testdaten();
+    await rundgang(browser, d);
+    await ablaeufe(browser, d);
+  } catch (e) {
+    melde('Rundgang', 'abgebrochen: ' + (e.stack || e.message).slice(0, 500));
+  } finally {
+    await browser.close();
+  }
+  console.log(`Geprüft: ${geprueft.length} Seiten bzw. Abläufe`);
+  if (befunde.length) {
+    console.log(`\n${befunde.length} Befunde:\n` + befunde.map((b) => '  - ' + b).join('\n'));
+    process.exit(1);
+  }
+  console.log('Keine Befunde.');
+})();

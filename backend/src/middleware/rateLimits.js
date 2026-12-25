@@ -29,7 +29,10 @@ function limitKey(req) {
 }
 const limiter = (name, windowMs, angemeldet, anonym) => rateLimit({
   windowMs,
-  limit: (req) => (limitKey(req).startsWith('u:') ? angemeldet : anonym),
+  limit: (req) => {
+    const v = limitKey(req).startsWith('u:') ? angemeldet : anonym;
+    return typeof v === 'function' ? v() : v;
+  },
   keyGenerator: limitKey,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
@@ -38,7 +41,8 @@ const limiter = (name, windowMs, angemeldet, anonym) => rateLimit({
   handler: tooMany
 });
 // Eine Seite im Frontend braucht höchstens etwa 20 API-Aufrufe
-const apiLimiter = limiter('api', 60 * 1000, 600, 300);
+// Einstellbar (z. B. für den Rundgang im Browser, tests/e2e): RATE_LIMIT_API_PER_MINUTE, RATE_LIMIT_API_ANON_PER_MINUTE
+const apiLimiter = limiter('api', 60 * 1000, () => zahl(process.env.RATE_LIMIT_API_PER_MINUTE, 600), () => zahl(process.env.RATE_LIMIT_API_ANON_PER_MINUTE, 300));
 // Nach auth eingehängt, zählen also immer je Konto
 const uploadLimiter = limiter('upload', 10 * 60 * 1000, 30, 30);
 const importLimiter = limiter('import', 10 * 60 * 1000, 60, 60);

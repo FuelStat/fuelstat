@@ -11,6 +11,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Ratgeber: Verbrauch richtig berechnen, Stromkosten des E-Autos pro 100 km, Plug-in-Hybrid und die echten Kosten pro Kilometer, jeweils mit Rechenbeispielen. Dazu eine Seite „Über Biazu“. Beides ist in der Fußzeile verlinkt (#247).
 
 ### Verbessert
+- Barrierefreiheit: Breite Tabellen (Bericht, Gesamtkosten) lassen sich mit der Tastatur scrollen, Links im Text sind unterstrichen, Code-Angaben im Admin-Bereich haben genug Kontrast (#230).
 - Du kannst Seiten jetzt mit zwei Fingern vergrößern, auch in der installierten App.
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
 - Die Startseite erklärt Biazu besser und beantwortet häufige Fragen. Suchmaschinen finden Biazu leichter; Seiten hinter der Anmeldung tauchen in keiner Suche auf.
@@ -28,6 +29,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
+- Rundgang im Browser (`tests/e2e`): legt Testdaten an und prüft jede Seite in mehreren Rollen, Breiten und Farbschemata auf Fehler, Barrierefreiheit (axe) und Content-Security-Policy, dazu einige Abläufe; läuft in der CI. Neu einstellbar: `RATE_LIMIT_API_PER_MINUTE` und `RATE_LIMIT_API_ANON_PER_MINUTE` (#230).
 - Neu `GET` und `PUT /vehicles/:id/budget` (#80); Tariffunktion `budget` für das Festlegen.
 - Offline-Sync für die Apps (#119): `POST` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt eine `id` vom Gerät an, Wiederholungen liefern die erste Antwort (auch per Header `Idempotency-Key`); neu `GET /sync/changes?since=` mit Änderungen und Löschungen; Tank- und Ladevorgänge und Ausgaben haben `updated_at`; 404 auf gelöschte Einträge enthält `deleted: true`. Neue Fehlercodes `invalid_id`, `duplicate_id`, `idempotency_key_reused`, `idempotency_in_progress`, `invalid_since`.
 - Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).

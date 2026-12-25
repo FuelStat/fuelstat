@@ -127,7 +127,7 @@ try {
                     <div class="text-center mt-4">
                         <p class="text-muted mb-0">
                             Bereits registriert?
-                            <a href="login.php" class="text-decoration-none">Jetzt anmelden</a>
+                            <a href="login.php">Jetzt anmelden</a>
                         </p>
                     </div>
                 </div>

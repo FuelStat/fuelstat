@@ -15,6 +15,7 @@
 - [E-Auto: Kosten pro 100 km](https://biazu.de/pages/ratgeber-e-auto-kosten.php): Verbrauch, Strompreis, Ladeverluste
 - [Plug-in-Hybrid](https://biazu.de/pages/ratgeber-plug-in-hybrid.php): Energiekosten über Kraftstoff und Strom
 - [Kosten pro Kilometer](https://biazu.de/pages/ratgeber-kosten-pro-km.php): alle Kosten inklusive Wertverlust
+- [Biazu im Vergleich](https://biazu.de/pages/ratgeber-vergleich.php): Spritmonitor, Fuelio und Excel, ehrlich mit Tabelle
 - [Datenschutz](https://biazu.de/pages/datenschutz.php)
 - [Impressum](https://biazu.de/pages/impressum.php)
 

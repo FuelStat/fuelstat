@@ -135,7 +135,7 @@ async function rundgang(browser, d) {
   ];
   const abgemeldet = ['index.php', 'pages/login.php', 'pages/register.php', 'pages/passwort_vergessen.php', 'pages/datenschutz.php',
     'pages/impressum.php', 'pages/nutzungsbedingungen.php', 'pages/neuigkeiten.php', 'pages/ratgeber.php', 'pages/ratgeber-verbrauch.php',
-    'pages/ratgeber-e-auto-kosten.php', 'pages/ratgeber-plug-in-hybrid.php', 'pages/ratgeber-kosten-pro-km.php', 'pages/ueber.php', 'pages/gibt-es-nicht.php'];
+    'pages/ratgeber-e-auto-kosten.php', 'pages/ratgeber-plug-in-hybrid.php', 'pages/ratgeber-kosten-pro-km.php', 'pages/ratgeber-vergleich.php', 'pages/ueber.php', 'pages/gibt-es-nicht.php'];
 
   const laeufe = [
     { name: 'Besitzer 390 hell', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'light' } },

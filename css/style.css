@@ -427,7 +427,8 @@ a { text-underline-offset: .15em; }
 .badge > .me-1 { margin: 0 !important; }
 .text-bg-primary, .badge.bg-primary { background-color: var(--fs-brand) !important; color: var(--fs-on-brand) !important; }
 .text-bg-success { background-color: rgba(var(--fs-status-ok-rgb), .14) !important; color: var(--fs-status-ok) !important; }
-.text-bg-warning { background-color: rgba(var(--fs-status-soon-rgb), .16) !important; color: var(--fs-status-soon) !important; }
+/* Fläche .10 statt .16: StatusSoon erreicht so auch auf Background (#F2F6F8) 4,7 : 1, vorher 4,4 : 1 (PageSpeed, WCAG 1.4.3) */
+.text-bg-warning { background-color: rgba(var(--fs-status-soon-rgb), .10) !important; color: var(--fs-status-soon) !important; }
 .text-bg-danger { background-color: rgba(var(--fs-status-overdue-rgb), .14) !important; color: var(--fs-status-overdue) !important; }
 .text-bg-info { background-color: rgba(var(--fs-info-rgb), .14) !important; color: var(--fs-energy-hydrogen) !important; }
 .text-bg-secondary, .text-bg-light, .text-bg-dark { background-color: var(--fs-card-tint) !important; color: var(--fs-text) !important; border: 0 !important; }
@@ -705,6 +706,7 @@ footer {
     vertical-align: middle;
     letter-spacing: .03em;
 }
+
 
 .kopf-titel {
     font: var(--fs-font-headline);

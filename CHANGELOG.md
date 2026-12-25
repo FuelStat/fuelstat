@@ -33,6 +33,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
+- Rundgang im Browser prüft jetzt auch die Formulare (Fahrzeug anlegen und bearbeiten, Ausgabe, Fahrt, Kilometerstand), Import und Export, Filter und offline (#230).
 - Rundgang im Browser (`tests/e2e`): legt Testdaten an und prüft jede Seite in mehreren Rollen, Breiten und Farbschemata auf Fehler, Barrierefreiheit (axe) und Content-Security-Policy, dazu einige Abläufe; läuft in der CI. Neu einstellbar: `RATE_LIMIT_API_PER_MINUTE` und `RATE_LIMIT_API_ANON_PER_MINUTE` (#230).
 - Neu `GET` und `PUT /vehicles/:id/budget` (#80); Tariffunktion `budget` für das Festlegen.
 - Offline-Sync für die Apps (#119): `POST` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt eine `id` vom Gerät an, Wiederholungen liefern die erste Antwort (auch per Header `Idempotency-Key`); neu `GET /sync/changes?since=` mit Änderungen und Löschungen; Tank- und Ladevorgänge und Ausgaben haben `updated_at`; 404 auf gelöschte Einträge enthält `deleted: true`. Neue Fehlercodes `invalid_id`, `duplicate_id`, `idempotency_key_reused`, `idempotency_in_progress`, `invalid_since`.

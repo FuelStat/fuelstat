@@ -480,13 +480,69 @@ async function ablaeufe3(browser, d) {
   await ctx.close();
 }
 
+// Letzte automatisierbare Punkte des Katalogs (#230)
+async function ablaeufe4(browser, d) {
+  const pruefe = (w, ok, was) => { if (!ok) melde(w, was); geprueft.push(w); };
+  const neu = async () => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    return { ctx, page: await ctx.newPage() };
+  };
+  let wo = 'Ablauf';
+  let { ctx, page } = await neu();
+  beobachte(page, () => wo);
+  await anmelden(page, d.besitzer);
+
+  // Start: höchstens drei Termine, „Alle anzeigen“ führt zu Service
+  wo = 'Ablauf Start Termine';
+  await page.goto(BASE + `index.php?fahrzeug=${d.benziner.id}`);
+  const termine = await page.locator('section[aria-labelledby="startTermine"] .termin-zeile').count();
+  const alle = await page.locator('section[aria-labelledby="startTermine"] a:has-text("Alle anzeigen")').getAttribute('href');
+  pruefe(wo, termine >= 1 && termine <= 3 && /service\.php/.test(alle || ''), `${termine} Termine, „Alle anzeigen“ → ${alle}`);
+
+  // Profil-Menü: Gruppe „Betrieb“ nur für Admins
+  wo = 'Ablauf Profil-Menü Admin';
+  pruefe(wo, (await page.content()).includes('Benutzerverwaltung und Feedback'), 'Admin sieht „Betrieb“ nicht');
+
+  // Bearbeiten: Tank- und Ladevorgänge nur 14 Tage
+  wo = 'Ablauf Bearbeiten nach 14 Tagen';
+  const alt = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=100&page=1`, { token: d.besitzer.token })).data
+    .find((f) => new Date(f.filled_at) < new Date(Date.now() - 20 * 86400000));
+  await page.goto(BASE + `pages/eintrag_bearbeiten.php?type=fillup&id=${alt.id}&fahrzeug_id=${d.benziner.id}`);
+  const gesperrt = await page.locator('fieldset[disabled]').count();
+  pruefe(wo, gesperrt > 0 && (await page.content()).includes('älter als 14 Tage'), 'alter Eintrag lässt sich bearbeiten');
+  await ctx.close();
+
+  // Mitfahrer: kein „Betrieb“; Einladungs-Hinweis für ein eingeladenes Konto
+  ({ ctx, page } = await neu());
+  beobachte(page, () => wo);
+  wo = 'Ablauf Profil-Menü ohne Admin';
+  await anmelden(page, d.mitfahrer);
+  pruefe(wo, !(await page.content()).includes('Benutzerverwaltung und Feedback'), 'Mitfahrer sieht „Betrieb“');
+  await ctx.close();
+
+  ({ ctx, page } = await neu());
+  beobachte(page, () => wo);
+  wo = 'Ablauf Einladungs-Hinweis';
+  await api('POST', `/vehicles/${d.gas.id}/invitations`, { token: d.besitzer.token, body: { email: d.leer.email, role: 'viewer' } });
+  await anmelden(page, d.leer);
+  await page.goto(BASE + 'index.php');
+  const hinweis = page.locator('.alert:has-text("Fahrzeug mit dir teilen")');
+  pruefe(wo, await hinweis.count() === 1, 'kein Hinweis auf die offene Einladung');
+  if (await hinweis.count()) {
+    await Promise.all([page.waitForNavigation(), hinweis.locator('a').first().click()]);
+    pruefe(wo + ' Seite', /einladungen\.php/.test(page.url()), `Hinweis führt zu ${page.url()}`);
+  }
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     const d = await testdaten();
     // NUR=ablaeufe3 (kommagetrennt) führt nur einzelne Teile aus, zum schnellen Prüfen beim Entwickeln
     const nur = (process.env.NUR || '').split(',').filter(Boolean);
-    for (const [n, f] of Object.entries({ rundgang, ablaeufe, ablaeufe2, ablaeufe3 })) {
+    for (const [n, f] of Object.entries({ rundgang, ablaeufe, ablaeufe2, ablaeufe3, ablaeufe4 })) {
       if (!nur.length || nur.includes(n)) await f(browser, d);
     }
   } catch (e) {

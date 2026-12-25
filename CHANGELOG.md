@@ -33,6 +33,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
+- Rundgang im Browser prüft außerdem Termine auf Start, das Admin-Menü, den Hinweis auf offene Einladungen und die Sperre nach 14 Tagen; Test für den Ablauf eines Tarifs (#230).
 - Rundgang im Browser prüft jetzt auch die Formulare (Fahrzeug anlegen und bearbeiten, Ausgabe, Fahrt, Kilometerstand), Import und Export, Filter und offline (#230).
 - Rundgang im Browser (`tests/e2e`): legt Testdaten an und prüft jede Seite in mehreren Rollen, Breiten und Farbschemata auf Fehler, Barrierefreiheit (axe) und Content-Security-Policy, dazu einige Abläufe; läuft in der CI. Neu einstellbar: `RATE_LIMIT_API_PER_MINUTE` und `RATE_LIMIT_API_ANON_PER_MINUTE` (#230).
 - Neu `GET` und `PUT /vehicles/:id/budget` (#80); Tariffunktion `budget` für das Festlegen.

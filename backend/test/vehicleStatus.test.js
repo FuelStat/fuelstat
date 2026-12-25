@@ -295,3 +295,22 @@ test('Erinnerungen, Monatsbericht und Mails entfallen bei archivierten Fahrzeuge
   const bericht = await notifier.buildMonthlyReport(pool, settings, new Date().getFullYear(), new Date().getMonth() + 1);
   assert.ok(!bericht.sections.some((x) => x.name === 'Archiviert'));
 });
+
+test('Tarif mit Ablauf (#230): bis zum Ablauf gebucht, danach Free; Fleet-Rechte enden mit dem Tarif', () => {
+  const plans = require('../src/services/plans');
+  const jetzt = new Date('2026-12-25T12:00:00Z');
+  assert.equal(plans.bookedPlan({ plan: 'fleet', plan_until: '2026-12-31T23:59:59Z' }, jetzt), 'fleet');
+  assert.equal(plans.bookedPlan({ plan: 'fleet', plan_until: '2026-12-24T23:59:59Z' }, jetzt), 'free');
+  assert.equal(plans.bookedPlan({ plan: 'plus', plan_until: null }, jetzt), 'plus');
+  const vorher = process.env.PLAN_LIMITS_ENABLED;
+  process.env.PLAN_LIMITS_ENABLED = 'true';
+  try {
+    assert.equal(plans.hasFeature({ plan: 'fleet', plan_until: '2020-01-01' }, 'fleet'), false, 'abgelaufene Flotte');
+    assert.equal(plans.hasFeature({ plan: 'fleet', plan_until: '2099-01-01' }, 'fleet'), true);
+    assert.equal(plans.effectivePlan({ plan: 'plus', plan_until: '2020-01-01' }), 'free');
+  } finally {
+    if (vorher === undefined) delete process.env.PLAN_LIMITS_ENABLED; else process.env.PLAN_LIMITS_ENABLED = vorher;
+  }
+  // Ohne aktive Grenzen (Beta) gilt nach dem Ablauf wieder Plus
+  assert.equal(plans.effectivePlan({ plan: 'fleet', plan_until: '2020-01-01' }), 'plus');
+});

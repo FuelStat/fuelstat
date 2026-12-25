@@ -2215,6 +2215,9 @@ details > summary {
 }
 .ratgeber-antwort p:last-child { margin-bottom: 0; }
 .ratgeber table caption { caption-side: top; font: var(--fs-font-label); color: var(--fs-text-secondary); }
+/* Vergleichstabelle: auf dem Handy seitlich verschiebbar statt zu schmaler Spalten */
+.vergleich-tabelle { min-width: 42rem; }
+.vergleich-tabelle th[scope="row"] { min-width: 8.5rem; }
 
 /* Code (Routen, Einstellungen im Admin-Bereich, Hinweise): Textfarbe statt Bootstrap-Rosa, das bei kleiner Schrift zu wenig
    Kontrast hat (#230); in grauem Text die Farbe des Textes */

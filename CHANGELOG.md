@@ -6,6 +6,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Neu
+- Ratgeber „Biazu im Vergleich“: was Biazu, Spritmonitor, Fuelio und eine Excel-Tabelle jeweils gut können, was sie kosten und wo die Daten liegen (#247).
+
 ### Behoben
 - Uhrzeiten in der Web-App gelten jetzt in deutscher Zeit: Der Admin-Bereich zeigte sie eine Stunde zu früh, und eine über die Web-App erfasste Fahrt wurde eine Stunde später gespeichert, als eingegeben. In der App und im Export stimmten die Zeiten schon; ältere Fahrten aus der Web-App zeigen deshalb jetzt dieselbe Uhrzeit wie dort.
 

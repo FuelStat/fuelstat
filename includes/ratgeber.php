@@ -132,6 +132,38 @@ if (!function_exists('ratgeberArtikel')) {
                     ['Wie hilft ' . APP_NAME . ' dabei?', '<p>' . $app . ' sammelt Tankfüllungen, Ladevorgänge und Ausgaben je Fahrzeug, ordnet sie Kostengruppen zu und rechnet die Gesamtkosten über die Besitzzeit aus: laufende Kosten plus Wertverlust, pro Monat und pro Kilometer, mit druckbarem Bericht. Mit einem Budget siehst du außerdem, womit bis Jahresende zu rechnen ist.</p>'],
                 ],
             ],
+            'vergleich' => [
+                APP_NAME . ' im Vergleich: Spritmonitor, Fuelio und Excel',
+                'Tankbuch und Fahrzeugkosten: Was ' . APP_NAME . ', Spritmonitor, Fuelio und eine Excel-Tabelle jeweils gut können, was sie kosten und wo deine Daten liegen. Ehrlich, mit Tabelle.',
+                '2026-12-25',
+                '<p>Kurz gesagt: <strong>Spritmonitor</strong> passt, wenn du deinen Verbrauch mit vielen anderen Fahrern desselben Modells vergleichen willst. <strong>Fuelio</strong> passt, wenn alles auf dem Handy bleiben soll. <strong>Excel</strong> passt, wenn du jede Spalte selbst bestimmen willst. ' . $app . ' passt, wenn du die <strong>Gesamtkosten</strong> deines Autos sehen willst, ein <strong>Elektroauto oder einen Plug-in-Hybrid</strong> fährst, an Termine erinnert werden möchtest und weder Werbung noch Tracking willst.</p>',
+                [
+                    ['Was unterscheidet die vier auf einen Blick?', '<p class="fs-label">Stand Dezember 2026. Angaben zu anderen Apps laut deren App-Store-Einträgen und Websites; Preise und Funktionen können sich ändern. Auf dem Handy lässt sich die Tabelle seitlich verschieben.</p>
+<div class="table-responsive"><table class="table table-sm vergleich-tabelle">
+<caption class="visually-hidden">' . APP_NAME . ', Spritmonitor, Fuelio und Excel im Vergleich</caption>
+<thead><tr><th>Merkmal</th><th>' . $app . '</th><th>Spritmonitor</th><th>Fuelio</th><th>Excel-Tabelle</th></tr></thead>
+<tbody>
+<tr><th scope="row">Nutzen auf</th><td>Browser auf Computer und Handy, als App installierbar; iPhone-App in Arbeit</td><td>Website, Apps für iPhone und Android</td><td>App für Android und iPhone</td><td>Computer; am Handy mühsam</td></tr>
+<tr><th scope="row">Kosten</th><td>In der Beta kostenlos; danach ein kostenloser Tarif und Plus mit mehr Funktionen</td><td>Kostenlos; werbefrei in der App für einmalig 0,99 €</td><td>Kostenlos; Pro als Abo</td><td>Office-Lizenz, oder kostenlos mit LibreOffice bzw. Google Tabellen</td></tr>
+<tr><th scope="row">Werbung</th><td>Keine, auch kein Tracking</td><td>Ja, ohne Kauf</td><td>Ja, in der kostenlosen Version</td><td>Keine</td></tr>
+<tr><th scope="row">Daten liegen</th><td>In deinem Konto auf dem Server; auf Wunsch auf deinem eigenen Server (Open Source)</td><td>In deinem Konto bei Spritmonitor</td><td>Auf dem Handy, Sicherung in iCloud bzw. Google Drive</td><td>In deiner Datei</td></tr>
+<tr><th scope="row">Verbrauch vieler Fahrer vergleichen</th><td>Nein</td><td>Ja, das ist die Stärke</td><td>Nein</td><td>Nein</td></tr>
+<tr><th scope="row">Gesamtkosten mit Wertverlust</th><td>Ja, pro Monat und pro Kilometer</td><td>Kosten ja, Wertverlust nein</td><td>Kosten ja, Wertverlust nein</td><td>Wenn du es selbst baust</td></tr>
+<tr><th scope="row">Übernahme deiner Daten</th><td>CSV-Import, z. B. aus Spritmonitor oder Excel; Export als CSV</td><td>Export als CSV</td><td>Import und Export als CSV</td><td>Ist schon eine Datei</td></tr>
+</tbody></table></div>'],
+                    ['Wann ist Spritmonitor die bessere Wahl?', '<p>Spritmonitor gibt es seit vielen Jahren, und sehr viele Fahrer tragen dort ihre Tankfüllungen ein. Daraus entstehen echte Verbrauchswerte je Modell und Motor. Wenn du vor dem Autokauf wissen willst, was ein Modell im Alltag verbraucht, oder deinen Verbrauch mit anderen vergleichen möchtest, ist das unschlagbar. ' . $app . ' hat diese Gemeinschaftsdaten nicht.</p>'],
+                    ['Wann ist Fuelio die bessere Wahl?', '<p>Fuelio ist eine ausgereifte Handy-App. Die Daten bleiben auf dem Gerät und werden in deine eigene Cloud gesichert, ein Konto bei einem Anbieter brauchst du nicht. Wer nur am Handy erfasst und keinen Zugriff über den Browser braucht, ist damit gut bedient.</p>'],
+                    ['Wann reicht eine Excel-Tabelle?', '<p>Für ein Auto und ein paar Tankfüllungen im Monat reicht eine Tabelle völlig. Du bestimmst jede Spalte und jede Formel. Aufwendig wird es bei Teilbetankungen, mehreren Fahrzeugen, Ladevorgängen und Erinnerungen an TÜV oder Ölwechsel; das musst du alles selbst bauen und pflegen.</p>'],
+                    ['Wofür ist ' . APP_NAME . ' gemacht?', '<ul>
+<li><strong>Gesamtkosten:</strong> Tanken, Laden, Werkstatt, Versicherung, Steuer und Wertverlust zusammen, pro Monat und pro Kilometer, mit druckbarem Bericht und Budget mit Prognose bis Jahresende.</li>
+<li><strong>Elektroauto und Plug-in-Hybrid:</strong> kWh, Ladeart und Ladestand, Verbrauch auch ohne volle Ladung, beim Plug-in-Hybrid Energiekosten pro 100 km über Kraftstoff und Strom.</li>
+<li><strong>Termine:</strong> TÜV, Wartung, Versicherung und Steuer mit Erinnerung per Mail oder Push.</li>
+<li><strong>Mehr als Tanken:</strong> Fahrtenbuch, Fahrzeuge mit anderen teilen, Tankstellenpreise und Ladestationen in der Nähe.</li>
+<li><strong>Ohne Werbung und Tracking,</strong> Open Source; wer will, betreibt ' . $app . ' auf dem eigenen Server.</li>
+</ul>'],
+                    ['Kann ich meine Daten mitnehmen?', '<p>Ja, in beide Richtungen. Der Import von ' . $app . ' erkennt die Spalten üblicher CSV-Dateien, etwa aus Spritmonitor oder einer Excel-Liste, und zeigt vor dem Übernehmen eine Vorschau. Umgekehrt exportierst du alle Einträge jederzeit als CSV-Datei.</p>'],
+                ],
+            ],
         ];
     }
 

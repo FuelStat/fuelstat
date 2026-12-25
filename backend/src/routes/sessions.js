@@ -11,7 +11,7 @@ const deviceSessions = require('../services/deviceSessions');
 const router = express.Router();
 
 // Ohne Anmeldung, zählt je IP: eine App tauscht höchstens alle 30 Minuten
-const refreshLimiter = limiter(15 * 60 * 1000, 60, 60);
+const refreshLimiter = limiter('refresh', 15 * 60 * 1000, 60, 60);
 
 // Refresh-Token gegen neues Zugriffs- und Refresh-Token tauschen (Rotation)
 router.post('/auth/session/refresh', refreshLimiter, async (req, res) => {

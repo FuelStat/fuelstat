@@ -9,6 +9,15 @@ location = /.well-known/security.txt {
     default_type text/plain;
     charset utf-8;
 }
+# robots.txt und llms.txt (für KI-Agenten, #247) ebenfalls mit UTF-8, sonst kommen Umlaute verstümmelt an
+location = /llms.txt {
+    default_type text/plain;
+    charset utf-8;
+}
+location = /robots.txt {
+    default_type text/plain;
+    charset utf-8;
+}
 
 # Interne Verzeichnisse (Präfix mit ^~ greift vor allen Regex-Regeln, auch vor *.php)
 location ^~ /backend/  { return 404; }

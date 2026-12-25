@@ -72,6 +72,40 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthResponse"
 
+  /api/v1/admin/metrics:
+    get:
+      tags: [Health]
+      summary: Statistik der API und der externen Dienste (Admin)
+      operationId: getAdminMetrics
+      description: >
+        Nur für Admins (#126). Anfragen je Zeitraum (today, week, month, total; Tage in Europe/Berlin) mit Erfolg,
+        4xx, 429, 5xx, mittlerer Antwortzeit und p95 (Obergrenze der Antwortzeit-Klasse), letzter Erfolg und Fehler
+        (Route als Muster, Status, Fehlercode), Routen und Clients des Monats, Top 10 der Konten heute, externe
+        Dienste (tankerkoenig, openchargemap) mit Aufrufen, Cache-Treffern, Fehlerarten, Tages-Kontingent und
+        Verbrauch in Prozent. Nur Summen, keine Inhalte, IP-Adressen oder Standorte.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  timezone: { type: string, example: Europe/Berlin }
+                  day: { type: string, format: date }
+                  periods: { type: object }
+                  last_success: { type: object, nullable: true }
+                  last_error: { type: object, nullable: true }
+                  routes: { type: array, items: { type: object } }
+                  clients: { type: array, items: { type: object } }
+                  top_accounts: { type: array, items: { type: object } }
+                  external: { type: array, items: { type: object } }
+                  rate_limits: { type: object }
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+
   /api/v1/db-ping:
     get:
       tags: [Health]
@@ -1025,10 +1059,18 @@ paths:
       tags: [Users]
       summary: Get Users (list)
       operationId: getUsers
-      description: "Nur für Admins (ADMIN_USER_IDS)."
+      description: >
+        Nur für Admins (ADMIN_USER_IDS). Zusätzlich je Konto vehicle_count, last_login_at, last_seen_at, last_entry_at,
+        fillup_count, trip_count, expense_count und entries_recent (selbst erfasste Einträge der letzten
+        entries_recent_days Tage: im Filterzeitraum, sonst 30).
       parameters:
         - $ref: "#/components/parameters/Page"
         - $ref: "#/components/parameters/PerPage"
+        - name: active_days
+          in: query
+          required: false
+          description: Nur Konten, die in den letzten n Tagen angemeldet oder aktiv waren (last_login_at, last_seen_at). 400 invalid_active_days außerhalb von 1–365.
+          schema: { type: integer, minimum: 1, maximum: 365 }
       responses:
         "200":
           description: OK

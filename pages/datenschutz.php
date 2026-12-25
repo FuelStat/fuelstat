@@ -20,6 +20,7 @@ $email = ($b['email'] ?? '') !== '' ? htmlspecialchars(str_replace('@', '[at]', 
 
   <h2 class="h5 mt-4">2. Hosting und Server-Logfiles</h2>
   <p><?= appNameHtml() ?> läuft auf einem Server des Betreibers<?= ($b['hoster'] ?? '') !== '' ? ' bei ' . htmlspecialchars($b['hoster']) . ', der die Daten als Auftragsverarbeiter verarbeitet' : '' ?>. Bei jedem Aufruf speichert der Webserver automatisch: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, Statuscode, übertragene Datenmenge, Referrer und Browserkennung. Das ist nötig, um den Dienst sicher zu betreiben und Angriffe oder Fehler zu erkennen (Art. 6 Abs. 1 lit. f DSGVO). Die Logfiles werden nach <?= (int)($b['log_tage'] ?? 14) ?> Tagen gelöscht.</p>
+  <p>Zusätzlich zählt die <?= appNameHtml() ?>-API Anfragen als Summen je Tag: Funktion (z. B. „Fahrzeugliste“), Ergebnis (erfolgreich oder Fehler), Antwortzeit und App (Web, iOS mit Version). Für die Liste der Konten mit den meisten Anfragen zählt sie außerdem je Konto und Tag nur die Anzahl; diese Zahlen werden nach 30 Tagen gelöscht. Keine Inhalte, keine IP-Adressen, keine Standorte. Zweck: Überlastung, Fehler und Missbrauch erkennen (Art. 6 Abs. 1 lit. f DSGVO). Sehen kann das nur der Betreiber.</p>
 
   <h2 class="h5 mt-4">3. Benutzerkonto</h2>
   <p>Für dein Konto speichere ich deine E-Mail-Adresse, optional einen Benutzernamen und ein Profilbild sowie den Zeitpunkt der Registrierung. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 lit. b DSGVO).</p>

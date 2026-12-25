@@ -70,17 +70,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+// Filter „aktiv in den letzten n Tagen“ (Anmeldung oder Nutzung der App); die API filtert und zählt
+$aktivTage = filter_input(INPUT_GET, 'aktiv', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 365]]) ?: null;
 try {
     $benutzer = $api->getUsers();
+    $angezeigt = $aktivTage ? $api->getUsers($aktivTage) : $benutzer;
 } catch (Throwable $e) {
-    $benutzer = [];
+    $benutzer = $angezeigt = [];
     $error = fehlerText($e);
 }
+$zeitraumTage = (int)($angezeigt[0]['entries_recent_days'] ?? ($aktivTage ?? 30));
+$zeitraumText = $zeitraumTage === 1 ? 'den letzten 24 Stunden' : 'den letzten ' . $zeitraumTage . ' Tagen';
 // Registrierungen (#198): Hinweis, wenn die Grenze je Stunde Mails zurückgehalten hat
 try {
     $registrierung = $api->getRegistrationStatus();
 } catch (Throwable $e) {
     $registrierung = null;
+}
+// Betrieb (#126): Anfragen, Fehler, Antwortzeiten, Tankerkönig und Open Charge Map
+try {
+    $betrieb = $api->getMetrics();
+} catch (Throwable $e) {
+    $betrieb = null;
 }
 try {
     $feedback = $api->getFeedback();
@@ -149,6 +160,23 @@ include '../includes/header.php';
             <span class="small text-body-secondary">Grenzen sind noch nicht aktiv (<code>PLAN_LIMITS_ENABLED</code>), bis dahin haben alle den vollen Umfang.</span>
         <?php endif; ?>
     </form>
+    <form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-2" role="search" aria-label="Benutzer filtern">
+        <label class="small" for="aktivFilter">Aktiv in den letzten</label>
+        <select id="aktivFilter" name="aktiv" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+            <option value="">allen Zeiten</option>
+            <?php foreach ([1, 3, 7, 14, 30, 90] as $t): ?>
+                <option value="<?= $t ?>" <?= $aktivTage === $t ? 'selected' : '' ?>><?= $t === 1 ? '24 Stunden' : $t . ' Tagen' ?></option>
+            <?php endforeach; ?>
+            <?php if ($aktivTage && !in_array($aktivTage, [1, 3, 7, 14, 30, 90], true)): ?>
+                <option value="<?= $aktivTage ?>" selected><?= $aktivTage ?> Tagen</option>
+            <?php endif; ?>
+        </select>
+        <noscript><button class="btn btn-sm btn-outline-secondary">Filtern</button></noscript>
+        <span class="small text-body-secondary" role="status"><?= $aktivTage ? count($angezeigt) . ' von ' . count($benutzer) . ' Benutzern' : count($benutzer) . ' Benutzer' ?></span>
+    </form>
+    <?php if ($aktivTage && !$angezeigt && !$error): ?>
+        <p class="text-body-secondary">In den letzten <?= $aktivTage === 1 ? '24 Stunden' : $aktivTage . ' Tagen' ?> war niemand angemeldet. <a href="admin.php">Filter zurücksetzen</a></p>
+    <?php endif; ?>
     <div class="table-responsive">
         <table class="table align-middle">
             <thead>
@@ -156,6 +184,7 @@ include '../includes/header.php';
                     <th><input class="form-check-input" type="checkbox" id="tarifAlle" aria-label="Alle Benutzer auswählen" title="Alle auswählen"></th>
                     <th>E-Mail</th><th>Benutzername</th>
                     <th class="text-end">Fahrzeuge</th>
+                    <th class="text-end" title="Selbst erfasste Tank- und Ladevorgänge, Fahrten und Ausgaben (auch per Import); darunter die Anzahl aus <?= $zeitraumText ?>">Einträge</th>
                     <th title="Zuletzt die App benutzt (wird höchstens stündlich aktualisiert)">Zuletzt aktiv</th>
                     <th>Letzter Login</th>
                     <th title="Wann zuletzt eine Tankfüllung, Ladung oder Ausgabe erfasst wurde (auch per Import)">Letzter Eintrag</th>
@@ -165,12 +194,17 @@ include '../includes/header.php';
                 </tr>
             </thead>
             <tbody>
-            <?php foreach ($benutzer as $u): $istIch = ($u['id'] ?? '') === ($ich['id'] ?? ''); ?>
+            <?php foreach ($angezeigt as $u): $istIch = ($u['id'] ?? '') === ($ich['id'] ?? ''); ?>
                 <tr>
                     <td><input class="form-check-input tarif-auswahl" type="checkbox" name="user_ids[]" form="tarifSammel" value="<?= htmlspecialchars($u['id']) ?>" aria-label="<?= htmlspecialchars($u['email'] ?? '') ?> auswählen"></td>
                     <td><?= htmlspecialchars($u['email'] ?? '') ?><?= $istIch ? ' <span class="badge text-bg-primary">Du</span>' : '' ?></td>
                     <td><?= htmlspecialchars($u['username'] ?? '') ?></td>
                     <td class="text-end"><?= (int)($u['vehicle_count'] ?? 0) ?></td>
+                    <?php $tl = (int)($u['fillup_count'] ?? 0); $fa = (int)($u['trip_count'] ?? 0); $au = (int)($u['expense_count'] ?? 0); $neu = (int)($u['entries_recent'] ?? 0); ?>
+                    <td class="text-end text-nowrap" title="<?= $tl ?> Tank- und Ladevorgänge, <?= $fa ?> Fahrten, <?= $au ?> Ausgaben; <?= $neu ?> in <?= $zeitraumText ?>">
+                        <?= number_format($tl + $fa + $au, 0, ',', '.') ?>
+                        <div class="small <?= $neu ? 'text-success-emphasis' : 'text-body-secondary' ?>"><?= $neu ? '+' . $neu : leerWert() ?> <span class="visually-hidden">in <?= $zeitraumText ?></span></div>
+                    </td>
                     <td><?= zeitpunkt($u['last_seen_at'] ?? null) ?></td>
                     <td><?= zeitpunkt($u['last_login_at'] ?? null) ?></td>
                     <td><?= zeitpunkt($u['last_entry_at'] ?? null) ?></td>
@@ -215,6 +249,102 @@ include '../includes/header.php';
             </tbody>
         </table>
     </div>
+
+    <h3 class="h4 mt-5 mb-3" id="betrieb"><i class="fas fa-gauge-high me-2"></i>Betrieb</h3>
+    <?php if (!$betrieb): ?>
+        <p class="text-body-secondary">Die Statistik ist gerade nicht erreichbar. Lade die Seite in einer Minute neu.</p>
+    <?php else:
+        $zahl = fn($n) => number_format((int)$n, 0, ',', '.');
+        $ms = fn($v) => $v === null ? leerWert() : $zahl($v) . ' ms';
+        $zeitraeume = ['today' => 'Heute', 'week' => 'Diese Woche', 'month' => 'Dieser Monat', 'total' => 'Insgesamt'];
+        $dienste = ['tankerkoenig' => 'Tankerkönig', 'openchargemap' => 'Open Charge Map'];
+    ?>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle">
+                <caption class="small">Anfragen an die API (Tage in Europe/Berlin). p95: 95 % der Anfragen waren höchstens so langsam.</caption>
+                <thead><tr><th>Zeitraum</th><th class="text-end">Anfragen</th><th class="text-end">Erfolgreich</th><th class="text-end">4xx</th><th class="text-end">429</th><th class="text-end">5xx</th><th class="text-end">Mittel</th><th class="text-end">p95</th></tr></thead>
+                <tbody>
+                <?php foreach ($zeitraeume as $k => $name): $z = $betrieb['periods'][$k] ?? []; ?>
+                    <tr>
+                        <th scope="row" class="fw-normal"><?= $name ?></th>
+                        <td class="text-end"><?= $zahl($z['requests'] ?? 0) ?></td>
+                        <td class="text-end"><?= $zahl($z['success'] ?? 0) ?></td>
+                        <td class="text-end"><?= $zahl($z['client_errors'] ?? 0) ?></td>
+                        <td class="text-end"><?= $zahl($z['rate_limited'] ?? 0) ?></td>
+                        <td class="text-end<?= !empty($z['server_errors']) ? ' text-danger-emphasis fw-semibold' : '' ?>"><?= $zahl($z['server_errors'] ?? 0) ?></td>
+                        <td class="text-end"><?= $ms($z['avg_ms'] ?? null) ?></td>
+                        <td class="text-end"><?= $ms($z['p95_ms'] ?? null) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+        <p class="small text-body-secondary">
+            Letzte erfolgreiche Anfrage: <?= zeitpunkt($betrieb['last_success']['at'] ?? null) ?>.
+            Letzter Fehler: <?php if (!empty($betrieb['last_error'])): $f = $betrieb['last_error']; ?>
+                <?= zeitpunkt($f['at']) ?>, <code><?= htmlspecialchars($f['route'] ?? '') ?></code>, Status <?= (int)$f['status'] ?><?= !empty($f['error']) ? ', <code>' . htmlspecialchars($f['error']) . '</code>' : '' ?>.
+            <?php else: ?><?= leerWert() ?>.<?php endif; ?>
+        </p>
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <h4 class="h6">Häufigste Routen (dieser Monat)</h4>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle small">
+                        <thead><tr><th>Route</th><th class="text-end">Heute</th><th class="text-end">Monat</th><th class="text-end">Fehler</th><th class="text-end">p95</th></tr></thead>
+                        <tbody>
+                        <?php foreach (array_slice($betrieb['routes'] ?? [], 0, 15) as $r): $fehler = (int)$r['client_errors'] + (int)$r['rate_limited'] + (int)$r['server_errors']; ?>
+                            <tr>
+                                <td><code><?= htmlspecialchars($r['route']) ?></code></td>
+                                <td class="text-end"><?= $zahl($r['today']) ?></td>
+                                <td class="text-end"><?= $zahl($r['requests']) ?></td>
+                                <td class="text-end<?= !empty($r['server_errors']) ? ' text-danger-emphasis' : '' ?>"><?= $fehler ? $zahl($fehler) : leerWert() ?></td>
+                                <td class="text-end"><?= $ms($r['p95_ms']) ?></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        <?php if (empty($betrieb['routes'])): ?><tr><td colspan="5" class="text-body-secondary">Noch keine Anfragen gezählt.</td></tr><?php endif; ?>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="col-lg-5">
+                <h4 class="h6">Clients (dieser Monat)</h4>
+                <ul class="list-unstyled small">
+                    <?php foreach ($betrieb['clients'] ?? [] as $c): ?>
+                        <li><?= htmlspecialchars(['web' => 'Web-App', 'sonstige' => 'Sonstige'][$c['client']] ?? $c['client']) ?>: <?= $zahl($c['requests']) ?> (heute <?= $zahl($c['today']) ?>)</li>
+                    <?php endforeach; ?>
+                </ul>
+                <h4 class="h6">Meiste Anfragen heute</h4>
+                <ol class="small ps-3">
+                    <?php foreach ($betrieb['top_accounts'] ?? [] as $a): ?>
+                        <li><?= htmlspecialchars($a['email']) ?>: <?= $zahl($a['requests']) ?></li>
+                    <?php endforeach; ?>
+                    <?php if (empty($betrieb['top_accounts'])): ?><li class="list-unstyled text-body-secondary">Heute noch keine Anfragen angemeldeter Konten.</li><?php endif; ?>
+                </ol>
+            </div>
+        </div>
+        <h4 class="h6 mt-3">Externe Dienste</h4>
+        <div class="table-responsive">
+            <table class="table table-sm align-middle small">
+                <caption>Aufrufe zählen ohne Cache-Treffer. Das Tages-Kontingent steht in <code>TANKERKOENIG_DAILY_LIMIT</code> und <code>OCM_DAILY_LIMIT</code> in <code>infra/.env</code>.</caption>
+                <thead><tr><th>Dienst</th><th class="text-end">Heute</th><th class="text-end">Kontingent</th><th class="text-end">Cache</th><th class="text-end">Fehler heute</th><th class="text-end">Monat</th><th class="text-end">p95</th><th>Zuletzt ok</th><th>Letzter Fehler</th></tr></thead>
+                <tbody>
+                <?php foreach ($betrieb['external'] ?? [] as $d): $h = $d['today']; $fehlerHeute = (int)$h['timeout'] + (int)$h['http_error'] + (int)$h['invalid'] + (int)$h['quota_exhausted']; $prozent = $d['quota_used_percent']; ?>
+                    <tr>
+                        <th scope="row" class="fw-normal"><?= $dienste[$d['service']] ?? htmlspecialchars($d['service']) ?></th>
+                        <td class="text-end"><?= $zahl($h['calls']) ?></td>
+                        <td class="text-end<?= $prozent !== null && $prozent >= 80 ? ' text-danger-emphasis fw-semibold' : '' ?>"><?= $d['daily_limit'] ? $prozent . ' % von ' . $zahl($d['daily_limit']) : leerWert() ?></td>
+                        <td class="text-end"><?= $zahl($h['cache_hits']) ?></td>
+                        <td class="text-end<?= $fehlerHeute ? ' text-danger-emphasis' : '' ?>" title="Zeitüberschreitung <?= (int)$h['timeout'] ?>, HTTP-Fehler <?= (int)$h['http_error'] ?>, ungültige Antwort <?= (int)$h['invalid'] ?>, Kontingent des Dienstes erschöpft <?= (int)$h['quota_exhausted'] ?>, wegen eigenem Kontingent nicht gefragt <?= (int)$h['blocked_by_limit'] ?>"><?= $fehlerHeute ? $zahl($fehlerHeute) : leerWert() ?></td>
+                        <td class="text-end"><?= $zahl($d['month']['calls']) ?></td>
+                        <td class="text-end"><?= $ms($d['month']['p95_ms']) ?></td>
+                        <td><?= zeitpunkt($d['last_success']['at'] ?? null) ?></td>
+                        <td><?= !empty($d['last_error']) ? zeitpunkt($d['last_error']['at']) . ' <code>' . htmlspecialchars($d['last_error']['error'] ?? '') . '</code>' : leerWert() ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
 
     <h3 class="h4 mt-5 mb-3" id="feedback"><i class="fas fa-comment-dots me-2"></i>Feedback</h3>
     <?php if (!$feedback): ?>

@@ -1,4 +1,4 @@
-</div> <!-- Ende von .hauptinhalt -->
+</main> <!-- Ende von .hauptinhalt -->
 <?php require_once __DIR__ . '/version.php'; ?>
 
 <!-- Footer -->

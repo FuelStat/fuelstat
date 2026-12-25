@@ -13,6 +13,10 @@ const CACHE_MAX = 500;
 const TIMEOUT_MS = 10 * 1000;
 
 const cache = new Map();
+const metrics = require('./metrics');
+const SERVICE = 'tankerkoenig';
+// Rückgabe, wenn das eigene Tages-Kontingent erreicht ist (#126)
+const LIMIT_REACHED = Object.freeze({ limitReached: true });
 
 /**
  * Suchparameter aus der Query prüfen.
@@ -66,11 +70,19 @@ function normalize(station, type) {
  * @param {{ apiKey: string, fetchImpl?: Function, now?: number }} options
  * @returns {Promise<object[] | null>} null bei Fehlern von Tankerkönig
  */
-async function nearbyStations(params, { apiKey, fetchImpl = fetch, now = Date.now() } = {}) {
+async function nearbyStations(params, { apiKey, fetchImpl = fetch, now = Date.now(), client = 'sonstige' } = {}) {
   // Auf etwa 100 m runden: Nachbarn an derselben Tankstelle teilen sich den Cache
   const key = [params.type, params.radius, params.lat.toFixed(3), params.lng.toFixed(3)].join(':');
   const hit = cache.get(key);
-  if (hit && now - hit.at < CACHE_MS) return hit.stations;
+  if (hit && now - hit.at < CACHE_MS) {
+    metrics.recordExternal({ service: SERVICE, outcome: 'cache', client });
+    return hit.stations;
+  }
+  // Eigenes Tages-Kontingent (#126) erreicht: nicht mehr aufrufen
+  if (await metrics.quotaReached(SERVICE)) {
+    metrics.recordExternal({ service: SERVICE, outcome: 'limit', client });
+    return LIMIT_REACHED;
+  }
 
   const url = `${LIST_URL}?${new URLSearchParams({
     lat: String(params.lat),
@@ -81,15 +93,27 @@ async function nearbyStations(params, { apiKey, fetchImpl = fetch, now = Date.no
     apikey: apiKey
   })}`;
 
+  // Statistik (#126): Ergebnis und Dauer, nie die URL (sie enthält den Key)
+  const start = Date.now();
+  const melde = (outcome, status = null) => metrics.recordExternal({ service: SERVICE, outcome, ms: Date.now() - start, status, client });
   let data;
   try {
     const res = await fetchImpl(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      melde(res.status === 429 ? 'quota' : 'http', res.status);
+      return null;
+    }
     data = await res.json();
-  } catch {
+  } catch (err) {
+    melde(err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'invalid');
     return null;
   }
-  if (!data || data.ok === false || !Array.isArray(data.stations)) return null;
+  if (!data || data.ok === false || !Array.isArray(data.stations)) {
+    // Tankerkönig meldet ein erschöpftes Kontingent mit ok: false und einer Nachricht
+    melde(/limit|rate|kontingent|quota/i.test(String(data?.message || '')) ? 'quota' : 'invalid');
+    return null;
+  }
+  melde('ok', 200);
 
   const stations = data.stations
     .map((s) => normalize(s, params.type))
@@ -104,4 +128,4 @@ function clearCache() {
   cache.clear();
 }
 
-module.exports = { parseQuery, nearbyStations, clearCache, MAX_RADIUS_KM };
+module.exports = { parseQuery, nearbyStations, clearCache, LIMIT_REACHED, MAX_RADIUS_KM };

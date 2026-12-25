@@ -39,6 +39,17 @@ server {
     # Uploads (Fahrzeug- und Profilbilder bis 20 MB, große CSV-Importe)
     client_max_body_size 20m;
 
+    # Komprimierung: nginx komprimiert ohne gzip_types nur text/html; CSS, JS, JSON, SVG und Texte ebenfalls
+    # (PageSpeed „CSS komprimieren“, #247). Cloudflare davor übernimmt die Kompression, wenn sie hier fehlt, aber nicht
+    # immer für jede Datei.
+    gzip on;
+    gzip_vary on;
+    gzip_proxied any;
+    gzip_comp_level 5;
+    gzip_min_length 512;
+    gzip_types text/css application/javascript text/javascript application/json application/manifest+json
+               image/svg+xml text/plain text/xml application/xml text/csv;
+
     # Sicherheits-Header (gelten für alle Antworten ohne eigenes add_header)
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;

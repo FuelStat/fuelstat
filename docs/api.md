@@ -37,7 +37,7 @@ Pfade relativ zu `/api/v1`. „Auth“: ohne = öffentlich, ✓ = angemeldet, Ad
 | DELETE | `/auth/sessions/:sessionId` | ✓ | Ein Gerät abmelden; `current` = dieses Gerät |
 | POST | `/auth/password` | ✓ | Passwort ändern, widerruft alle Tokens und Gerätesitzungen |
 | POST | `/auth/mfa/setup` · `/enable` · `/disable` | ✓ | 2FA einrichten, aktivieren, abschalten |
-| GET | `/auth/users` | Admin | Alle Benutzer mit Aktivität |
+| GET | `/auth/users` | Admin | Alle Benutzer mit Aktivität und Anzahl der Einträge, Filter `active_days` |
 | GET · PATCH · DELETE | `/auth/users/:userId` | Selbst/Admin | Konto lesen, `email`/`username`/`profileImageUrl` ändern, löschen |
 | PUT | `/auth/users/:userId/beta` | Admin | Beta-Tester setzen |
 | PUT | `/auth/users/:userId/plan` | Admin | Tarif setzen (`plan`, optional `planUntil`) |
@@ -326,6 +326,14 @@ Dazu je Sorte `premium` (Mehrpreis wird gezeigt) und `tankerkoenig` (`e5`, `e10`
 - Energiearten mit weniger als 10 % der Energiekosten (z. B. Benzin beim Autogas-Auto, das nur zum Starten getankt wird) haben `minor: true`: ihr Verbrauch über die Gesamtstrecke sagt wenig aus, Clients zeigen ihn nicht als Wert.
 
 ## Health & Diagnostics
+
+### GET /admin/metrics
+
+Statistik für Admins (#126): Anfragen an die API heute, diese Woche, diesen Monat und insgesamt (Tage in Europe/Berlin), getrennt nach Erfolg, 4xx, 429 und 5xx, mit mittlerer Antwortzeit und p95; letzter Erfolg und letzter Fehler (Route als Muster wie `GET /vehicles/:vehicleId/stats`, Status, Fehlercode); Routen und Clients (`web`, `ios 0.2.2`, `sonstige`) des Monats; die zehn Konten mit den meisten Anfragen heute; Tankerkönig und Open Charge Map mit Aufrufen, Cache-Treffern, Fehlerarten (`timeout`, `http_error`, `invalid`, `quota_exhausted`, `blocked_by_limit`), Antwortzeiten, Tages-Kontingent und Verbrauch in Prozent.
+
+Gezählt wird im Speicher, jede Minute als Summe in die Datenbank geschrieben (Tabellen `api_request_stats`, `api_account_stats`, `external_api_stats`, `api_stats_last`). Keine Inhalte, IP-Adressen, Standorte, Tokens oder Keys. Kontobezogene Zahlen werden nach 30 Tagen gelöscht. Die Web-App sendet dafür `X-Biazu-Client: web`.
+
+**Rate-Limits (#126):** Die Zähler je Konto bzw. IP liegen in PostgreSQL (`rate_limit_counters`): Sie überstehen Neustarts und gelten für alle Instanzen. Antwort einheitlich 429 `too_many_requests` mit `message` und `Retry-After`. Zusätzlich eine globale Grenze für die ganze API (`RATE_LIMIT_GLOBAL_PER_MINUTE`, Standard 3000, je Instanz): darüber 503 `server_busy` mit `Retry-After`. Tages-Kontingente für Tankerkönig (`TANKERKOENIG_DAILY_LIMIT`) und Open Charge Map (`OCM_DAILY_LIMIT`), ohne Wert unbegrenzt: ist es erreicht, antworten `/stations` und `/charging-stations` mit 429 `external_quota_exceeded` und `Retry-After` bis Mitternacht; Cache-Treffer zählen nicht.
 
 ### GET /health
 
@@ -878,7 +886,7 @@ Ohne eigenen `smtpHost` wird der Standard-Mailserver verwendet (SMTP-Zugang von 
 ### Beta und Feedback
 
 * `GET /health` enthält `beta_phase` (aus `BETA_PHASE`, Standard `true`)
-* `GET /auth/users` (Admin) enthält zusätzlich `vehicle_count`, `last_login_at`, `last_seen_at` (letzte Nutzung, höchstens stündlich aktualisiert) und `last_entry_at` (letzte Erfassung einer Tankfüllung oder Ausgabe)
+* `GET /auth/users` (Admin) enthält zusätzlich `vehicle_count`, `last_login_at`, `last_seen_at` (letzte Nutzung, höchstens stündlich aktualisiert) und `last_entry_at` (letzte Erfassung einer Tankfüllung oder Ausgabe), dazu die Anzahl der selbst erfassten Einträge `fillup_count`, `trip_count`, `expense_count` und `entries_recent` (alle drei Arten in den letzten `entries_recent_days` Tagen). `?active_days=7` zeigt nur Konten, die in den letzten 7 Tagen angemeldet oder aktiv waren (1 bis 365, sonst 400 `invalid_active_days`)
 * `GET /whoami` und `GET /auth/users` enthalten `beta_tester`; neue Konten werden während der Beta-Phase als Beta-Tester angelegt
 * `PUT /auth/users/:userId/beta` `{ "betaTester": true|false }` – nur Admin
 * `POST /feedback` `{ "category": "fehler"|"idee"|"lob"|"sonstiges", "message": "…" (3–5000 Zeichen), "page": "/pfad" }` → `201 { id, saved, mailed }`. Wird gespeichert und über den Standard-Mailserver an `FEEDBACK_EMAIL` bzw. den Empfänger des Standard-Servers geschickt (Reply-To = Absender). Höchstens 10 je 15 Minuten.

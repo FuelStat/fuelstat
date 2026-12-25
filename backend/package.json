@@ -5,7 +5,7 @@
   "scripts": {
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
-    "test": "REGISTER_LIMIT_PER_HOUR=${REGISTER_LIMIT_PER_HOUR:-100000} REGISTER_LIMIT_PER_DAY=${REGISTER_LIMIT_PER_DAY:-100000} node --test test/*.test.js"
+    "test": "RATE_LIMIT_STORE=${RATE_LIMIT_STORE:-memory} REGISTER_LIMIT_PER_HOUR=${REGISTER_LIMIT_PER_HOUR:-100000} REGISTER_LIMIT_PER_DAY=${REGISTER_LIMIT_PER_DAY:-100000} node --test test/*.test.js"
   },
   "dependencies": {
     "@simplewebauthn/server": "14.2.0",

@@ -521,7 +521,7 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
 <?php endif; ?>
 
 <!-- Hauptinhalt (wird in footer.php geschlossen) -->
-<div class="hauptinhalt">
+<main class="hauptinhalt" id="inhalt">
 
 <?php if ($angemeldet && is_array($currentUser) && !empty($currentUser['pending_invitations']) && $skript !== 'einladungen.php'): ?>
 <!-- Offene Einladungen zu geteilten Fahrzeugen (#53) -->

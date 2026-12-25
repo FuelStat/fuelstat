@@ -8,6 +8,17 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **nginx: Komprimierung und Zeichensatz (#247).** Im Beispiel `infra/nginx/fuelstat.conf.example` stehen neu
+  `gzip`-Zeilen (CSS, JS, JSON, SVG, Texte), im Snippet `infra/nginx-sicherheit.conf.example` `charset utf-8` für
+  `/llms.txt` und `/robots.txt`. In die eigene Konfiguration übernehmen, dann prüfen und neu laden:
+
+  ```bash
+  sudo nginx -t
+  ```
+  ```bash
+  sudo systemctl reload nginx
+  ```
+
 - **Betrieb und Rate-Limits (#126):** Optional in `infra/.env` Tages-Kontingente für die Suchen setzen,
   `TANKERKOENIG_DAILY_LIMIT` und `OCM_DAILY_LIMIT` (ohne Wert unbegrenzt), danach API neu starten. Die Zähler der
   Rate-Limits liegen jetzt in der Datenbank (Migration 032); `RATE_LIMIT_GLOBAL_PER_MINUTE` (Standard 3000) begrenzt

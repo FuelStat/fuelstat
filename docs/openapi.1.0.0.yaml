@@ -19,6 +19,8 @@ servers:
 
 tags:
   - name: Health
+  - name: Sync
+    description: Offline-Sync (#119)
   - name: Auth
   - name: Tokens
   - name: Users
@@ -2033,6 +2035,59 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/v1/sync/changes:
+    get:
+      tags: [Sync]
+      summary: Änderungen seit einem Zeitpunkt (Offline-Sync)
+      operationId: getSyncChanges
+      description: >
+        Offline-Sync (#119). Alles, was sich seit `since` an Fahrzeugen (mit Zugriff), Tank- und Ladevorgängen,
+        Ausgaben/Kilometerständen und Fahrten geändert hat, dazu gelöschte Datensätze. Ohne `since` oder bei einem
+        `since` älter als 90 Tage kommt der vollständige Stand (`full: true`, `deleted` leer). Den nächsten Abgleich mit
+        `next_since` starten (zwei Minuten vor `server_time`, Datensätze können daher doppelt kommen: nach `id`
+        überschreiben). Neu geteilte Fahrzeuge kommen mit allen Einträgen. Entzogener Zugriff und gelöschte Fahrzeuge
+        erscheinen als `deleted` mit `type: vehicle`; deren Einträge stehen dann nicht einzeln in `deleted`.
+        Konflikte: letzte Änderung gewinnt (`updated_at`).
+      parameters:
+        - name: since
+          in: query
+          required: false
+          description: Zeitpunkt nach ISO 8601, z. B. next_since des letzten Abgleichs
+          schema: { type: string, format: date-time }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required: [server_time, next_since, since, full, vehicles, fillups, entries, trips, deleted]
+                properties:
+                  server_time: { type: string, format: date-time }
+                  next_since: { type: string, format: date-time }
+                  since: { type: string, format: date-time, nullable: true }
+                  full: { type: boolean }
+                  vehicles: { type: array, items: { $ref: "#/components/schemas/Vehicle" } }
+                  fillups: { type: array, items: { $ref: "#/components/schemas/Fillup" } }
+                  entries: { type: array, items: { $ref: "#/components/schemas/Entry" } }
+                  trips: { type: array, items: { $ref: "#/components/schemas/Trip" } }
+                  deleted:
+                    type: array
+                    items:
+                      type: object
+                      additionalProperties: false
+                      required: [type, id, vehicle_id, deleted_at]
+                      properties:
+                        type: { type: string, enum: [vehicle, fillup, entry, trip] }
+                        id: { type: string, format: uuid }
+                        vehicle_id: { type: string, format: uuid }
+                        deleted_at: { type: string, format: date-time }
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+
   /api/v1/vehicles/{vehicleId}/fillups:
     get:
       tags: [Fillups]
@@ -3984,6 +4039,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Vom Gerät erzeugte ID (Offline-Sync, #119). Eine zweite Übertragung mit derselben ID und demselben Inhalt liefert die erste Antwort (Header Idempotent-Replayed), mit anderem Inhalt 422 idempotency_key_reused; ist die ID anderweitig vergeben, 409 duplicate_id. Nur beim Anlegen.
         startedAt: { type: string, format: date-time, description: "Standard: jetzt" }
         endedAt: { type: string, format: date-time, nullable: true }
         odometerStart: { type: integer, nullable: true, minimum: 0 }
@@ -4404,6 +4463,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Vom Gerät erzeugte ID (Offline-Sync, #119). Eine zweite Übertragung mit derselben ID und demselben Inhalt liefert die erste Antwort (Header Idempotent-Replayed), mit anderem Inhalt 422 idempotency_key_reused; ist die ID anderweitig vergeben, 409 duplicate_id
         name:
           type: string
           minLength: 1
@@ -4982,6 +5045,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Vom Gerät erzeugte ID (Offline-Sync, #119). Eine zweite Übertragung mit derselben ID und demselben Inhalt liefert die erste Antwort (Header Idempotent-Replayed), mit anderem Inhalt 422 idempotency_key_reused; ist die ID anderweitig vergeben, 409 duplicate_id
         vehicleId:
           type: string
           format: uuid
@@ -5175,6 +5242,10 @@ components:
         created_at:
           type: string
           format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: Letzte Änderung (Offline-Sync, #119); bei neuen Einträgen gleich created_at
         is_full:
           type: boolean
         skip_previous:
@@ -5334,6 +5405,10 @@ components:
       type: object
       additionalProperties: false
       properties:
+        id:
+          type: string
+          format: uuid
+          description: Vom Gerät erzeugte ID (Offline-Sync, #119). Eine zweite Übertragung mit derselben ID und demselben Inhalt liefert die erste Antwort (Header Idempotent-Replayed), mit anderem Inhalt 422 idempotency_key_reused; ist die ID anderweitig vergeben, 409 duplicate_id
         vehicleId:
           type: string
           format: uuid
@@ -5410,6 +5485,10 @@ components:
         created_at:
           type: string
           format: date-time
+        updated_at:
+          type: string
+          format: date-time
+          description: Letzte Änderung (Offline-Sync, #119); bei neuen Einträgen gleich created_at
         parts:
           type: array
           description: Bauteile des Eintrags (#78); leer ohne Bauteile

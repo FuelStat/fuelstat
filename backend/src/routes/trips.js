@@ -7,7 +7,7 @@ const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const plans = require('../services/plans');
 const trips = require('../services/trips');
 const { pool } = require('../db');
-const { UUID_RE, serverError } = require('../lib/http');
+const { UUID_RE, clientId, serverError } = require('../lib/http');
 const { loadPlanUser } = require('../lib/planUser');
 const { auth } = require('../middleware/auth');
 const { checkUnverifiedLimit } = require('../middleware/verified');
@@ -43,6 +43,8 @@ const jahrAus = (q) => {
 router.post('/trips', auth, async (req, res) => {
   const vehicleId = String(req.body?.vehicleId || '').trim();
   if (!UUID_RE.test(vehicleId)) return res.status(400).json({ error: 'missing_vehicleId' });
+  const neueId = clientId(req.body); // #119
+  if (neueId.error) return res.status(400).json({ error: neueId.error });
   try {
     if (await checkUnverifiedLimit(res, req.user.sub, 'entry')) return;
     const role = await vehicleRole(pool, req.user.sub, vehicleId);
@@ -53,11 +55,11 @@ router.post('/trips', auth, async (req, res) => {
     if (await purposeError(res, req.user.sub, p.values.purpose)) return;
     const v = p.values;
     const r = await pool.query(
-      `INSERT INTO trips (vehicle_id, user_id, started_at, ended_at, odometer_start, odometer_end, distance_km,
+      `INSERT INTO trips (id, vehicle_id, user_id, started_at, ended_at, odometer_start, odometer_end, distance_km,
                           start_place, end_place, purpose, note)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
+       VALUES (COALESCE($12::uuid, gen_random_uuid()), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11) RETURNING id`,
       [vehicleId, req.user.sub, v.started_at, v.ended_at, v.odometer_start, v.odometer_end, v.distance_km,
-        v.start_place, v.end_place, v.purpose, v.note]
+        v.start_place, v.end_place, v.purpose, v.note, neueId.id]
     );
     const row = (await pool.query(ROW_SELECT, [r.rows[0].id])).rows[0];
     // Unplausibler Tachostand am Ende der Fahrt: speichern, aber warnen (#51)

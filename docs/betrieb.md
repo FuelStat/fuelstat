@@ -114,7 +114,7 @@ Hinweis: Das PHP-Frontend liegt im Repository und nutzt den neuen Code schon ab 
 
 ## Datenbank-Migrationen
 
-Neue Installationen brauchen keine Migrationen: `postgres_init.sql` enthält bereits alles bis einschließlich 032. Bestehende Installationen spielen alle noch fehlenden Migrationen der Reihe nach ein.
+Neue Installationen brauchen keine Migrationen: `postgres_init.sql` enthält bereits alles bis einschließlich 033. Bestehende Installationen spielen alle noch fehlenden Migrationen der Reihe nach ein.
 
 Migrationen werden entfernt, sobald alle bekannten Installationen sie eingespielt haben (während der Beta: biazu.de). Zuletzt entfernt: 002 bis 020, enthalten in `postgres_init.sql`. Eine Installation vor Version 0.11.0 lässt sich deshalb nicht mehr direkt aktualisieren; sie spielt zuerst Version 0.11.0 ein (`sudo infra/ausrollen.sh 0.11.0`, die Migrationen stehen im Tag).
 
@@ -132,6 +132,7 @@ Migrationen werden entfernt, sobald alle bekannten Installationen sie eingespiel
 | `postgres_030_image_urls.sql` | Bildadressen: leert Fahrzeug- und Profilbilder, die auf fremde Server oder `javascript:`/`data:` zeigen (nur Daten, kein Schema; #196) |
 | `postgres_031_registrations.sql` | Registrierung: offene Registrierungen bis zum Klick auf den Mail-Link, Protokoll der Registrierungsmails für die Grenzen, Erinnerung an unbestätigte Konten (#141, #198) |
 | `postgres_032_api_metrics.sql` | Betrieb: Statistik der Anfragen und der externen Dienste als Summen je Tag, Zähler der Rate-Limits in der Datenbank (#126) |
+| `postgres_033_sync.sql` | Offline-Sync: `updated_at` für Tank- und Ladevorgänge und Ausgaben (Trigger setzt es bei jeder Änderung), Protokoll gelöschter Datensätze (90 Tage), gespeicherte Antworten zum Idempotency-Key (30 Tage) (#119) |
 
 Alle Migrationen laufen in einer Transaktion und lassen sich gefahrlos ein zweites Mal ausführen. Mit `infra/ausrollen.sh` passiert das automatisch; von Hand wie unter [Aktualisieren](#von-hand-oder-ohne-registry), Schritt 4, z. B. `< ../backend/database/postgres_021_fuels.sql`.
 

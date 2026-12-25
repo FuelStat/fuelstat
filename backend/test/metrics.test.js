@@ -93,7 +93,10 @@ test('Statistik: Anfragen werden gezählt, geschrieben und Admins angezeigt (ohn
     assert.ok(!JSON.stringify(m.routes).includes('00000000-0000'));
     assert.ok(m.routes.some((x) => x.route === 'GET (keine Route)'));
     assert.ok(m.clients.some((c) => c.client === 'ios 9.9.9'));
-    assert.ok(m.top_accounts.some((a) => a.user_id === id && a.requests >= 3));
+    // Top-Liste: höchstens 10 (in der Testdatenbank haben andere Konten heute mehr Anfragen); das Konto zählt mit
+    assert.ok(Array.isArray(m.top_accounts) && m.top_accounts.length <= 10);
+    const zaehler = await pool.query("SELECT requests FROM api_account_stats WHERE user_id = $1 AND day = (now() AT TIME ZONE 'Europe/Berlin')::date", [id]);
+    assert.ok(zaehler.rows[0]?.requests >= 3);
     assert.deepEqual([m.last_error.status, m.last_error.route, m.last_error.error], [403, 'GET /admin/metrics', 'forbidden']);
     assert.equal(m.external.length, 2);
     // Im Speicher ist nach dem Bericht nichts mehr offen, in der Datenbank steht die Route

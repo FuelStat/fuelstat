@@ -138,7 +138,8 @@ async function rundgang(browser, d) {
   const laeufe = [
     { name: 'Besitzer 390 hell', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'light' } },
     { name: 'Besitzer 390 dunkel', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'dark' } },
-    { name: 'Besitzer 320', konto: d.besitzer, seiten: seitenBesitzer.slice(0, 12), axe: false, ctx: { viewport: { width: 320, height: 640 } } },
+    // 320 px mit breiter Schrift (DejaVu Sans wie auf Linux ohne eigene Schriften): fängt Wörter, die nicht in Kacheln passen
+    { name: 'Besitzer 320', konto: d.besitzer, seiten: seitenBesitzer, axe: false, breiteSchrift: true, ctx: { viewport: { width: 320, height: 640 } } },
     { name: 'Besitzer Desktop', konto: d.besitzer, seiten: seitenBesitzer, axe: false, ctx: { viewport: { width: 1280, height: 900 } } },
     { name: 'Mitfahrer 430', konto: d.mitfahrer, seiten: ['index.php', `pages/eintraege.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/statistik.php?id=${id}&teil=kosten`, 'pages/einladungen.php'], ctx: { viewport: { width: 430, height: 900 } } },
     { name: 'Nur ansehen 360', konto: d.ansehen, seiten: ['index.php', `pages/eintraege.php?id=${d.eauto.id}`, `pages/statistik.php?id=${d.eauto.id}`, `pages/fahrzeugdaten.php?id=${d.eauto.id}`], ctx: { viewport: { width: 360, height: 800 } } },
@@ -151,6 +152,13 @@ async function rundgang(browser, d) {
     // bypassCSP nur für axe; die CSP selbst prüft der Lauf ohne axe (Desktop) über die Konsole
     const ctx = await browser.newContext({ ...lauf.ctx, bypassCSP: lauf.axe !== false });
     await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    if (lauf.breiteSchrift) {
+      await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }';
+        document.head.append(s);
+      }));
+    }
     const page = await ctx.newPage();
     let aktuell = lauf.name;
     beobachte(page, () => aktuell);

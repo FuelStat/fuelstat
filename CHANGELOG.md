@@ -23,6 +23,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Bessere Lesbarkeit: Bernsteinfarbene Hinweise wie „Beta“ oder „Tachostand fehlt“ haben mehr Kontrast.
 
 ### Behoben
+- Auf sehr schmalen Bildschirmen (320 px) ließ sich die Seite zum Erfassen, der Admin-Bereich und der Gesamtkosten-Bericht seitlich verschieben; lange Wörter wie „Kilometerstand“ werden jetzt getrennt (#230).
 - Ist ein Fahrzeug mit dir nur zum Ansehen geteilt, bietet Biazu kein Formular zum Erfassen und keinen Import mehr an, die sich ohnehin nicht speichern ließen (#230).
 
 ### Sicherheit

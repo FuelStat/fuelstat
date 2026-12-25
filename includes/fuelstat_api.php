@@ -202,6 +202,9 @@ class FuelstatApi
     /** Kosten je Fahrzeug (#124): Summen, Kosten pro km, Monate; $jahr = null für den gesamten Zeitraum */
     /** Gesamtkosten (TCO) und Wertverlust (#79) */
     public function getVehicleTco(string $vehicleId): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/tco'); }
+    /** Budget und Kostenprognose (#80) */
+    public function getVehicleBudget(string $vehicleId): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/budget'); }
+    public function putVehicleBudget(string $vehicleId, array $data): array { return $this->request('PUT', '/vehicles/' . rawurlencode($vehicleId) . '/budget', $data); }
     public function getVehicleCosts(string $vehicleId, ?int $jahr = null): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/costs' . ($jahr !== null ? '?year=' . $jahr : '')); }
     public function getVehicleEntries(string $vehicleId, int $anzahl = 50): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/entries?per_page=' . $anzahl)['data'] ?? []; }
 

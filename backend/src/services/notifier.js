@@ -3,6 +3,7 @@
 // Eintrag. Je Anlass wählt der Benutzer die Kanäle; jeder Kanal hat sein eigenes Versandprotokoll (mail_log, für Push
 // mit "push:" davor), damit nichts doppelt kommt. Läuft stündlich (startNotifier) und lässt sich manuell auslösen.
 const { getVehicleReminders } = require('./reminders');
+const budget = require('./budget');
 const { getVehicleStats } = require('./stats');
 const { energySql, ENERGIES, ENERGY_ORDER } = require('./fuels');
 const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
@@ -235,6 +236,12 @@ async function buildMonthlyReport(pool, settings, year, month) {
     const segs = (stats.segments || []).filter((s) => new Date(s.full_at) >= start && new Date(s.full_at) < end);
     const reminders = (await getVehicleReminders(pool, settings.user_id, v.id, settings.reminder_days))
       .filter((r) => r.status === 'bald' || r.status === 'ueberfaellig');
+    // Budget (#80): Stand am Monatsende und Prognose fürs Jahr, nur wenn ein Budget festgelegt ist
+    let budgetStand = null;
+    if (await budget.loadBudget(pool, v.id)) {
+      const b = await budget.getBudgetStatus(pool, settings.user_id, v.id, new Date(end.getTime() - 12 * 3600 * 1000));
+      budgetStand = { month: b.month, year: b.year, forecast: b.forecast };
+    }
 
     // Je Energieart eine Zeile (#140; Plug-in-Hybrid: Tankfüllungen und Ladevorgänge, Autogas-Auto: Autogas und Benzin)
     const mehrere = new Set(f.rows.filter((r) => r.unit !== 'kwh').map((r) => r.energy)).size > 1;
@@ -265,24 +272,38 @@ async function buildMonthlyReport(pool, settings, year, month) {
       km: endOdo !== null && startOdo !== null ? endOdo - startOdo : null,
       // Plug-in-Hybrid (#156): Energiekosten je 100 km über Kraftstoff und Strom
       costPer100km: v.fuel_type === 'phev' && endOdo !== null && startOdo !== null && endOdo > startOdo ? (fuelCost / (endOdo - startOdo)) * 100 : null,
-      reminders
+      reminders,
+      budget: budgetStand
     });
   }
   return { label, sections, total };
+}
+
+// Budget im Monatsbericht (#80): Monat gegenüber Budget, Prognose fürs Jahr mit Hinweis bei Überschreitung
+function budgetZeilen(b) {
+  if (!b) return [];
+  const zeilen = [];
+  if (b.month.budget !== null) {
+    zeilen.push(['Budget im Monat', `${fmt(b.month.actual)} € von ${fmt(b.month.budget)} € (${b.month.percent} %)${b.month.status === 'over' ? ', überschritten' : ''}`]);
+  }
+  if (b.year.budget !== null) {
+    zeilen.push([`Prognose ${b.year.period}`, `${fmt(b.forecast.total)} € bei ${fmt(b.year.budget)} € Budget${b.forecast.exceedsBudget ? `, voraussichtlich ${fmt(b.forecast.overBy)} € darüber` : ''}`]);
+  }
+  return zeilen;
 }
 
 function reportMail(report) {
   const textParts = [`Hallo,\n\nhier ist deine ${APP_NAME}-Übersicht für ${report.label}.\n`];
   const htmlParts = [`<p>Hallo,</p><p>hier ist deine ${APP_NAME_HTML}-Übersicht für <strong>${esc(report.label)}</strong>.</p>`];
 
-  const active = report.sections.filter((s) => s.fillups > 0 || s.expenses.length > 0 || s.reminders.length > 0);
+  const active = report.sections.filter((s) => s.fillups > 0 || s.expenses.length > 0 || s.reminders.length > 0 || s.budget);
   if (active.length === 0) {
     textParts.push('\nIn diesem Monat wurden keine Einträge erfasst und es stehen keine Termine an.\n');
     htmlParts.push('<p>In diesem Monat wurden keine Einträge erfasst und es stehen keine Termine an.</p>');
   }
   for (const s of active) {
     const leer = s.fillups === 0 && s.expenses.length === 0;
-    const rows = leer ? [['Einträge', 'keine in diesem Monat']] : [
+    const rows = leer ? [['Einträge', 'keine in diesem Monat'], ...budgetZeilen(s.budget)] : [
       ...s.energy.map((x) => [x.label, `${x.fillups} (${fmt(x.amount)} ${x.unit}, ${fmt(x.cost)} €)`]),
       ...s.expenses.map((x) => [x.category, `${fmt(x.cost)} €`]),
       ['Kosten gesamt', `${fmt(s.cost)} €`],
@@ -292,7 +313,8 @@ function reportMail(report) {
       ...(s.energy.length ? s.energy : [{ consumption: null }]).map((x) => [
         s.energy.length > 1 ? `Ø Verbrauch (${x.unit})` : 'Ø Verbrauch',
         x.consumption !== null ? `${fmt(x.consumption)} ${x.unit}/100km` : 'keine Angabe'
-      ])
+      ]),
+      ...budgetZeilen(s.budget)
     ];
     const due = s.reminders.map((r) => `${r.title}: ${r.status === 'ueberfaellig' ? 'überfällig' : 'fällig am ' + fmtDate(r.due_date)}`);
     textParts.push(`\n${s.name}\n${rows.map(([k, v]) => `  ${k}: ${v}`).join('\n')}${due.length ? '\n  Termine: ' + due.join(', ') : ''}\n`);

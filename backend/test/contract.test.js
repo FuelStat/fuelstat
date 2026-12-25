@@ -197,6 +197,10 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   const f2 = await f({ odometerKm: 1500, amount: 30, totalCostEur: 54, filledAt: tageZurueck(8) });
   await f({ odometerKm: 1600, amount: 10, totalCostEur: 4, unit: 'kwh', filledAt: tageZurueck(2) });
   await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Shell' }, status: 200 });
+  // Budget und Prognose (#80)
+  await vertrag('GET', '/vehicles/{vehicleId}/budget', { vehicleId }, { token, status: 200 });
+  await vertrag('PUT', '/vehicles/{vehicleId}/budget', { vehicleId }, { token, body: { monthlyTotal: 150, byGroup: { kraftstoff: 100 } }, status: 200 });
+  await vertrag('PUT', '/vehicles/{vehicleId}/budget', { vehicleId }, { token, body: { monthlyTotal: -1 }, status: 400 });
   // Offline-Sync (#119): voller Stand und Änderungen seit, ID vom Gerät
   const sync = await vertrag('GET', '/sync/changes', {}, { token, status: 200 });
   assert.equal(sync.body.full, true);

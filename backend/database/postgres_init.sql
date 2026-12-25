@@ -664,4 +664,14 @@ CREATE TABLE IF NOT EXISTS idempotency_keys (
 );
 CREATE INDEX IF NOT EXISTS idx_idempotency_keys_created ON idempotency_keys(created_at);
 
+-- Budget je Fahrzeug (#80, Migration 034)
+CREATE TABLE IF NOT EXISTS vehicle_budgets (
+  vehicle_id uuid PRIMARY KEY REFERENCES vehicles(id) ON DELETE CASCADE,
+  monthly_total numeric(10,2) NULL CHECK (monthly_total IS NULL OR monthly_total >= 0),
+  -- Je Kostengruppe (kraftstoff, fix, wartung, unterwegs, sonstiges): Betrag je Monat
+  by_group jsonb NOT NULL DEFAULT '{}'::jsonb,
+  updated_by uuid NULL REFERENCES users(id) ON DELETE SET NULL,
+  updated_at timestamptz NOT NULL DEFAULT now()
+);
+
 COMMIT;

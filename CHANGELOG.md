@@ -6,6 +6,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Neu
+- Budget und Prognose je Fahrzeug: Leg fest, was das Auto im Monat kosten darf, gesamt oder je Kostengruppe. Unter Statistik → Kosten siehst du, ob du im Rahmen bleibst und womit bis Jahresende zu rechnen ist, mit Tanken nach Jahreszeit, Versicherung, Steuer, TÜV und fälligen Wartungen. Der Monatsbericht nennt den Stand (#80).
+
 ### Verbessert
 - Du kannst Seiten jetzt mit zwei Fingern vergrößern, auch in der installierten App.
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
@@ -24,6 +27,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
+- Neu `GET` und `PUT /vehicles/:id/budget` (#80); Tariffunktion `budget` für das Festlegen.
 - Offline-Sync für die Apps (#119): `POST` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt eine `id` vom Gerät an, Wiederholungen liefern die erste Antwort (auch per Header `Idempotency-Key`); neu `GET /sync/changes?since=` mit Änderungen und Löschungen; Tank- und Ladevorgänge und Ausgaben haben `updated_at`; 404 auf gelöschte Einträge enthält `deleted: true`. Neue Fehlercodes `invalid_id`, `duplicate_id`, `idempotency_key_reused`, `idempotency_in_progress`, `invalid_since`.
 - Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).
 - `GET /health` prüft die Datenbank und antwortet mit 503 und `"status": "unhealthy"`, wenn sie nicht antwortet; neues Feld `database` (#236).

@@ -164,7 +164,7 @@ höchstens 3 je Zieladresse und Tag (`REGISTER_MAILS_PER_ADDRESS_PER_DAY`) und 1
 (`REGISTER_MAILS_PER_HOUR`, Notbremse für den Mailserver). Über diesen Grenzen geht keine Mail raus, die Antwort bleibt
 trotzdem 202; die Admin-Seite zeigt einen Hinweis (`GET /auth/registrations`).
 
-* 400: `invalid_email` | `password_too_short` | `password_too_long` (Passwörter: mindestens 8 Zeichen, höchstens 72 Byte in UTF-8, weil bcrypt nur so viel auswertet; Antwort mit `message` auf Deutsch und `min` bzw. `max`, #199)
+* 400: `invalid_email` | `password_too_short` | `password_too_long` (Passwörter: mindestens 8 Zeichen ohne Leerzeichen am Anfang und Ende gezählt, höchstens 72 Byte in UTF-8, weil bcrypt nur so viel auswertet; Antwort mit `message` auf Deutsch und `min` bzw. `max`, #199)
 * 403: `registration_disabled`
 * 429: `too_many_requests`
 * 500: `server_error`

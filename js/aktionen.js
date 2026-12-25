@@ -50,6 +50,21 @@
     if (!frage(form)) e.preventDefault();
   }, true);
 
+  // Nicht doppelt absenden: Ein zweiter Tipp auf „Speichern“, während die Seite bei langsamem Netz noch lädt, würde
+  // den Eintrag zweimal anlegen. Downloads (data-download) und Formulare mit eigenem Skript (preventDefault) sind
+  // ausgenommen. Nach 15 Sekunden oder beim Zurückkehren auf die Seite geht es wieder.
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (e.defaultPrevented || !form.getAttribute || (form.getAttribute('method') || 'get').toLowerCase() !== 'post') return;
+    if (form.hasAttribute('data-download') || (form.target && form.target !== '_self')) return;
+    if (form.dataset.gesendet) { e.preventDefault(); return; }
+    form.dataset.gesendet = '1';
+    setTimeout(function () { delete form.dataset.gesendet; }, 15000);
+  });
+  window.addEventListener('pageshow', function () {
+    document.querySelectorAll('form[data-gesendet]').forEach(function (f) { delete f.dataset.gesendet; });
+  });
+
   document.addEventListener('change', function (e) {
     var feld = e.target.closest('[data-auto-submit]');
     if (!feld || !feld.form) return;

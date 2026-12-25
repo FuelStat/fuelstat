@@ -222,7 +222,7 @@ API-Status prüfen:
 curl -s http://127.0.0.1:3000/api/v1/health
 ```
 
-Die API und Adminer sind standardmäßig nur lokal erreichbar.
+Die API ist nur lokal erreichbar; Adminer läuft nur bei Bedarf (Compose-Profil `tools`) und ebenfalls nur lokal.
 
 **Wichtig:** `MAIL_ENCRYPTION_KEY` dauerhaft und unabhängig vom JWT-Schlüssel setzen. Wird der Verschlüsselungsschlüssel geändert, können bereits gespeicherte SMTP-Passwörter und 2FA-Schlüssel nicht mehr entschlüsselt werden.
 

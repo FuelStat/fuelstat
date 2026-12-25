@@ -10,6 +10,15 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Du kannst Seiten jetzt mit zwei Fingern vergrößern, auch in der installierten App.
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
 - Die Startseite erklärt Biazu besser und beantwortet häufige Fragen. Suchmaschinen finden Biazu leichter; Seiten hinter der Anmeldung tauchen in keiner Suche auf.
+- Beim Festlegen eines neuen Passworts weist Biazu auf sehr verbreitete Passwörter hin (#199).
+
+### Sicherheit
+- Passwörter dürfen höchstens 72 Byte lang sein, das sind 72 Zeichen ohne Umlaute und Sonderzeichen. Längere wurden bisher nur zum Teil geprüft und werden jetzt mit einer Meldung abgelehnt (#199).
+- Biazu lässt sich nicht mehr in fremde Seiten einbetten, und Formulare senden nur noch an Biazu selbst (#199).
+
+### Technik
+- `GET /health` prüft die Datenbank und antwortet mit 503 und `"status": "unhealthy"`, wenn sie nicht antwortet; neues Feld `database` (#236).
+- Neuer Fehlercode `400 password_too_long` bei Registrierung, Passwort ändern und Passwort zurücksetzen (#199).
 
 ## [0.15.0] - 2026-12-01
 

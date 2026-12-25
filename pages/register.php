@@ -26,6 +26,9 @@ try {
             $error = "Die Passwörter stimmen nicht überein.";
         } elseif (strlen($password) < 8) {
             $error = "Das Passwort muss mindestens 8 Zeichen lang sein.";
+        } elseif (strlen($password) > 72) {
+            // bcrypt wertet nur 72 Byte aus (#199); strlen zählt in PHP Byte
+            $error = 'Das Passwort ist zu lang. Erlaubt sind höchstens 72 Byte, das sind 72 Zeichen ohne Umlaute und Sonderzeichen.';
         } elseif ($termsVersion !== null && empty($_POST['nutzungsbedingungen'])) {
             $error = 'Bitte akzeptiere die Nutzungsbedingungen.';
         } else {
@@ -89,7 +92,7 @@ try {
                             <label for="password" class="form-label">Passwort</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                                <input type="password" class="form-control" id="password" name="password"
+                                <input type="password" class="form-control" id="password" name="password" autocomplete="new-password"
                                        placeholder="Mindestens 8 Zeichen" required minlength="8">
                             </div>
                         </div>
@@ -97,7 +100,7 @@ try {
                             <label for="password_confirm" class="form-label">Passwort bestätigen</label>
                             <div class="input-group">
                                 <span class="input-group-text"><i class="fas fa-lock"></i></span>
-                                <input type="password" class="form-control" id="password_confirm" name="password_confirm"
+                                <input type="password" class="form-control" id="password_confirm" name="password_confirm" autocomplete="new-password"
                                        placeholder="Passwort wiederholen" required>
                             </div>
                         </div>

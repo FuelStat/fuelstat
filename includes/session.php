@@ -57,5 +57,8 @@ if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST'
 // Veraltete Seiten aus dem Back-Forward-Cache lädt js/script.js neu (nach Speichern, Abmelden oder 10 Minuten).
 header('Cache-Control: private, no-cache, max-age=0');
 header('Expires: 0');
+// Content-Security-Policy, erste Stufe (#199): was ohne Umbau geht. Keine Einbettung in fremde Seiten, keine Plugins,
+// kein <base> von außen, Formulare nur an die eigene Adresse. script-src folgt, wenn die Inline-Skripte ausgelagert sind.
+header("Content-Security-Policy: frame-ancestors 'self'; object-src 'none'; base-uri 'self'; form-action 'self'");
 
 ?>

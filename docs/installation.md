@@ -2,7 +2,7 @@
 
 Vollständige Anleitung für eine eigene Biazu-Installation auf einem Linux-Server. Kurzfassung und Überblick: [README](../README.md). Updates, Migrationen und Datensicherung: [Betrieb](betrieb.md).
 
-Getestet ab frischem Clone: Docker (API, PostgreSQL, Adminer), nginx mit der Beispielkonfiguration, PHP-FPM.
+Getestet ab frischem Clone: Docker (API, PostgreSQL, bei Bedarf Adminer), nginx mit der Beispielkonfiguration, PHP-FPM.
 
 ## Voraussetzungen
 
@@ -25,7 +25,7 @@ sudo docker compose up -d --build
 curl -s http://127.0.0.1:3000/api/v1/health              # {"status":"healthy",…}
 ```
 
-Die API läuft danach auf `127.0.0.1:3000`, Adminer auf `127.0.0.1:8080` (beides nur lokal erreichbar). Die API läuft im `prod`-Container: Code und Pakete stecken im Image, ohne Root-Rechte. Beim allerersten Start legt Postgres das komplette Schema aus `backend/database/postgres_init.sql` automatisch an.
+Die API läuft danach auf `127.0.0.1:3000` (nur lokal erreichbar). Adminer, die Oberfläche für die Datenbank, startet nur bei Bedarf: `sudo docker compose --profile tools up -d adminer`, dann auf `127.0.0.1:8080`, und danach wieder `sudo docker compose --profile tools stop adminer`. Die API läuft im `prod`-Container: Code und Pakete stecken im Image, ohne Root-Rechte. Beim allerersten Start legt Postgres das komplette Schema aus `backend/database/postgres_init.sql` automatisch an.
 
 Wird `JWT_SECRET` später ohne eigenen `MAIL_ENCRYPTION_KEY` geändert, lassen sich gespeicherte SMTP-Passwörter und 2FA-Schlüssel nicht mehr entschlüsseln: Benutzer müssen ihr SMTP-Passwort neu eingeben, und 2FA muss für betroffene Konten zurückgesetzt werden. Deshalb `MAIL_ENCRYPTION_KEY` am besten von Anfang an fest setzen.
 

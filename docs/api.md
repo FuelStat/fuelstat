@@ -14,7 +14,7 @@ Pfade relativ zu `/api/v1`. „Auth“: ohne = öffentlich, ✓ = angemeldet, Ad
 
 | Methode | Pfad | Auth | Zweck |
 |---|---|---|---|
-| GET | `/health` | – | Healthcheck, enthält `version`, `registration_enabled`, `beta_phase`, `terms_version`, `apps` (Mindest-App-Version, #118) und `passkeys_enabled` (#2) |
+| GET | `/health` | – | Healthcheck mit Prüfung der Datenbank (503, wenn sie nicht antwortet, #236), enthält `database`, `version`, `registration_enabled`, `beta_phase`, `terms_version`, `apps` (Mindest-App-Version, #118) und `passkeys_enabled` (#2) |
 | GET | `/db-ping` | – | Datenbank erreichbar? |
 | GET | `/whoami` | ✓ | Eigenes Konto inkl. `is_admin`, `beta_tester`, Tarif und Rechte, `email_verified`, `pending_invitations`, `terms` |
 | POST | `/auth/register` | – | Registrieren: mit Mailserver 202 (Konto erst mit dem Link aus der Mail, #141), sonst Konto anlegen mit Token |
@@ -162,7 +162,7 @@ höchstens 3 je Zieladresse und Tag (`REGISTER_MAILS_PER_ADDRESS_PER_DAY`) und 1
 (`REGISTER_MAILS_PER_HOUR`, Notbremse für den Mailserver). Über diesen Grenzen geht keine Mail raus, die Antwort bleibt
 trotzdem 202; die Admin-Seite zeigt einen Hinweis (`GET /auth/registrations`).
 
-* 400: `invalid_email` | `password_too_short`
+* 400: `invalid_email` | `password_too_short` | `password_too_long` (Passwörter: mindestens 8 Zeichen, höchstens 72 Byte in UTF-8, weil bcrypt nur so viel auswertet; Antwort mit `message` auf Deutsch und `min` bzw. `max`, #199)
 * 403: `registration_disabled`
 * 429: `too_many_requests`
 * 500: `server_error`
@@ -255,7 +255,7 @@ Ohne Standard-Mailserver (siehe E-Mail-Benachrichtigungen) oder mit `EMAIL_VERIF
 
 `POST /auth/forgot-password` `{ "email" }` antwortet **immer** sofort mit 202 `{ "accepted": true }` – auch wenn es kein Konto mit dieser Adresse gibt, damit weder Antwort noch Antwortzeit Konten verraten. Gibt es das Konto, geht eine Mail mit einem Link an die Konto-Adresse (`{APP_URL}/pages/passwort_zuruecksetzen.php?token=…`, ohne `APP_URL` nur der Code). Der Link gilt eine Stunde und nur einmal; ein neuer Link entwertet den alten; in der Datenbank liegt nur der Hash. Höchstens 3 Mails je Konto und Stunde, 10 Anfragen je IP in 15 Minuten. Ohne Standard-Mailserver: 503 `mail_not_configured`.
 
-`POST /auth/reset-password` `{ "token", "password" }` setzt das neue Passwort (mindestens 8 Zeichen), meldet das betroffene Konto auf **allen Geräten** ab (bisherige Tokens: 401) und bestätigt die E-Mail-Adresse, weil der Link das Postfach beweist. Eine aktive 2FA bleibt aktiv. Antwort `{ "reset": true, "email": "…" }` – `email` ist das zurückgesetzte Konto, damit Web und App es mit dem angemeldeten vergleichen können (eine Sitzung eines anderen Kontos bleibt bestehen, #175). Fehler: 400 `invalid_token`, `token_expired`, `password_too_short`.
+`POST /auth/reset-password` `{ "token", "password" }` setzt das neue Passwort (mindestens 8 Zeichen), meldet das betroffene Konto auf **allen Geräten** ab (bisherige Tokens: 401) und bestätigt die E-Mail-Adresse, weil der Link das Postfach beweist. Eine aktive 2FA bleibt aktiv. Antwort `{ "reset": true, "email": "…" }` – `email` ist das zurückgesetzte Konto, damit Web und App es mit dem angemeldeten vergleichen können (eine Sitzung eines anderen Kontos bleibt bestehen, #175). Fehler: 400 `invalid_token`, `token_expired`, `password_too_short`, `password_too_long`.
 
 **Links in Mails aus der App (#175):** Kommt die auslösende Anfrage (`/auth/register`, `/auth/resend-verification`, `/auth/forgot-password`, E-Mail-Änderung über `PATCH /auth/users/:id`) mit dem Header `X-Biazu-Client` (oder dem alten `X-Fuelstat-Client`) aus einer App, bekommt der `https://`-Link in der Mail zusätzlich `&quelle=app`. Die Web-Seite bietet dann auf iPhone/iPad einen Knopf zurück zur App (`fuelstat://email-bestaetigt?server=…`) bzw. zum Fortsetzen in der App (`fuelstat://reset-password?token=…&server=…`) an; ohne `quelle=app` bleibt alles wie im Web.
 
@@ -329,13 +329,14 @@ Dazu je Sorte `premium` (Mehrpreis wird gezeigt) und `tankerkoenig` (`e5`, `e10`
 
 ### GET /health
 
-Healthcheck, ohne Auth.
+Healthcheck, ohne Auth. Prüft auch die Datenbank mit `SELECT 1`, höchstens 2 Sekunden (#236).
 
 **Response 200**
 
 ```json
 {
   "status": "healthy",
+  "database": { "status": "ok", "latency_ms": 3 },
   "timestamp": "2025-12-23T09:00:00.000Z",
   "service": "biazu-api",
   "name": "Biazu",
@@ -350,6 +351,8 @@ Healthcheck, ohne Auth.
   "passkeys_enabled": true
 }
 ```
+
+**Response 503:** Die Datenbank antwortet nicht. Gleiche Felder, aber `"status": "unhealthy"` und `"database": { "status": "error" }`. Details zum Fehler (Host, Benutzer, Ursache) stehen nur im Log der API. Docker-Healthcheck, `infra/ausrollen.sh` und externe Überwachung erkennen den Ausfall am Statuscode; Apps behandeln 503 wie einen Ausfall des Servers.
 
 `service` ist die Kennung der API (`biazu-api`, bisher `fuelstat-api-v2`; kein Client wertet sie aus). `name` ist der Produktname für Anzeigen (#207): Standard `Biazu`, auf eigenen Servern über `APP_NAME` in `infra/.env` änderbar. Er steht auch in Absender und Betreff der Mails, in Push-Mitteilungen, beim Passkey und im 2FA-Eintrag der Authenticator-App.
 
@@ -769,7 +772,7 @@ Ein Fahrzeug hat einen **Status**: `active`, `sold` (verkauft) oder `decommissio
 
 ## Passwort und 2FA (Auth required)
 
-* `POST /auth/password` `{ "currentPassword", "newPassword" }` – widerruft alle bestehenden Tokens und Gerätesitzungen und gibt `{ "token" }` zurück (aus einer App zusätzlich `refreshToken`, `expiresIn`, `session`). Fehler: 401 `invalid_current_password`, 400 `password_too_short`
+* `POST /auth/password` `{ "currentPassword", "newPassword" }` – widerruft alle bestehenden Tokens und Gerätesitzungen und gibt `{ "token" }` zurück (aus einer App zusätzlich `refreshToken`, `expiresIn`, `session`). Fehler: 401 `invalid_current_password`, 400 `password_too_short` | `password_too_long`
 * `POST /auth/mfa/setup` – erzeugt ein TOTP-Secret `{ "secret", "otpauthUrl" }` (noch nicht aktiv)
 * `POST /auth/mfa/enable` `{ "code" }` – aktiviert 2FA nach korrektem Code
 * `POST /auth/mfa/disable` `{ "password", "code" }` – deaktiviert 2FA

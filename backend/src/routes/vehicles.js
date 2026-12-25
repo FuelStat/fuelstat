@@ -5,7 +5,7 @@ const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const media = require('../services/media');
 const plans = require('../services/plans');
 const { pool } = require('../db');
-const { optionalNumber, optionalText, serverError } = require('../lib/http');
+const { clientId, optionalNumber, optionalText, serverError } = require('../lib/http');
 const { tooLongText } = require('../lib/textLimits');
 const { auth } = require('../middleware/auth');
 const { FUEL_TYPES } = require('../services/stats');
@@ -49,6 +49,8 @@ router.post('/vehicles', auth, async (req, res) => {
   let fuelType = String(req.body?.fuelType || '').trim().toLowerCase();
 
   if (!name) return res.status(400).json({ error: 'missing_name' });
+  const neueId = clientId(req.body); // #119
+  if (neueId.error) return res.status(400).json({ error: neueId.error });
   const zuLang = tooLongText(req.body, ['name', 'brand', 'model']); // #197
   if (zuLang) return res.status(400).json(zuLang);
 
@@ -118,14 +120,14 @@ router.post('/vehicles', auth, async (req, res) => {
 
     const r = await pool.query(
       `INSERT INTO vehicles (
-         user_id, name, fuel_type, brand, model, year, image_url,
+         id, user_id, name, fuel_type, brand, model, year, image_url,
          odometer_km, mileage_km, tank_capacity, battery_capacity, sort_order, fuels, default_fuel
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
+       VALUES (COALESCE($15::uuid, gen_random_uuid()), $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14)
        RETURNING id, name, fuel_type, fuels, default_fuel, brand, model, year, image_url,
                  odometer_km, mileage_km, tank_capacity, battery_capacity, sort_order, ${VEHICLE_EXTRA_COLUMNS}, ${vehicleStatus.STATUS_COLUMNS},
                  created_at, updated_at`,
-      [req.user.sub, name, fuelType, brand, model, year, imageUrl, odometerKm, mileageKm, tankCapacity, batteryCapacity, sortOrder, fuels, defaultFuel]
+      [req.user.sub, name, fuelType, brand, model, year, imageUrl, odometerKm, mileageKm, tankCapacity, batteryCapacity, sortOrder, fuels, defaultFuel, neueId.id]
     );
     const cols = Object.keys(extras.values);
     if (cols.length) {
@@ -427,5 +429,8 @@ router.delete('/vehicles/:vehicleId', auth, async (req, res) => {
     serverError(res, e);
   }
 });
+
+// Spalten auch für den Änderungsfeed (routes/sync.js, #119)
+router.VEHICLE_SELECT = VEHICLE_SELECT;
 
 module.exports = router;

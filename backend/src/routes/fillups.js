@@ -3,7 +3,7 @@
 const express = require('express');
 const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const { pool } = require('../db');
-const { optionalNumber, serverError } = require('../lib/http');
+const { clientId, optionalNumber, serverError } = require('../lib/http');
 const { tooLongText } = require('../lib/textLimits');
 const { auth } = require('../middleware/auth');
 const { checkOdometer } = require('../services/odometer');
@@ -44,6 +44,8 @@ router.post('/fillups', auth, async (req, res) => {
   let fuel = req.body?.fuel ? String(req.body.fuel).trim().toLowerCase() : null;
 
   if (!vehicleId) return res.status(400).json({ error: 'missing_vehicleId' });
+  const neueId = clientId(req.body); // #119
+  if (neueId.error) return res.status(400).json({ error: neueId.error });
   if (odometerKm !== null && (!Number.isFinite(odometerKm) || odometerKm < 0)) return res.status(400).json({ error: 'invalid_odometerKm' });
   if (!Number.isFinite(amount) || amount < 0) return res.status(400).json({ error: 'invalid_amount' });
   if (!Number.isFinite(totalCostEur) || totalCostEur < 0) return res.status(400).json({ error: 'invalid_totalCostEur' });
@@ -79,6 +81,7 @@ router.post('/fillups', auth, async (req, res) => {
 
     const r = await pool.query(
       `INSERT INTO fillups (
+         id,
          user_id,
          vehicle_id,
          odometer_km,
@@ -98,6 +101,7 @@ router.post('/fillups', auth, async (req, res) => {
          charge_minutes
        )
        VALUES (
+         COALESCE($17::uuid, gen_random_uuid()),
          $1,
          $2,
          $3,
@@ -120,9 +124,9 @@ router.post('/fillups', auth, async (req, res) => {
          $15,
          $16
        )
-       RETURNING id, vehicle_id, odometer_km, amount, unit, fuel, total_cost_eur, price_per_unit, station, filled_at, created_at, is_full, skip_previous, odometer_estimated, ${CHARGE_COLUMNS}`,
+       RETURNING id, vehicle_id, odometer_km, amount, unit, fuel, total_cost_eur, price_per_unit, station, filled_at, created_at, updated_at, is_full, skip_previous, odometer_estimated, ${CHARGE_COLUMNS}`,
       [req.user.sub, vehicleId, odometerKm === null ? null : Math.round(odometerKm), amount, unit, totalCostEur, station, filledAt, isFull, skipPrevious, odometerEstimated, fuel,
-        charge.chargeType, charge.socBeforePct, charge.socAfterPct, charge.chargeMinutes]
+        charge.chargeType, charge.socBeforePct, charge.socAfterPct, charge.chargeMinutes, neueId.id]
     );
 
     // Unplausibler Tachostand: speichern, aber warnen (#51)
@@ -153,6 +157,7 @@ router.get('/fillups/:fillupId', auth, async (req, res) => {
          station,
          filled_at,
          created_at,
+         updated_at,
          is_full,
          skip_previous,
          odometer_estimated,
@@ -384,6 +389,7 @@ router.patch('/fillups/:fillupId', auth, async (req, res) => {
          station,
          filled_at,
          created_at,
+         updated_at,
          is_full,
          skip_previous,
          odometer_estimated,
@@ -525,6 +531,7 @@ router.get('/vehicles/:vehicleId/fillups', auth, async (req, res) => {
          station,
          filled_at,
          created_at,
+         updated_at,
          is_full,
          skip_previous,
          odometer_estimated,

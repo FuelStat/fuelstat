@@ -55,6 +55,10 @@ app.use((req, res, next) => {
   next();
 });
 
+// Offline-Sync (#119): anlegende Anfragen wiederholbar (Idempotency-Key bzw. id vom Gerät), gelöschte Einträge in 404
+app.use(require('./middleware/idempotency').idempotency());
+app.use('/api/v1', require('./routes/sync').deletedHint());
+
 // Routen nach Fachbereich (Pfade relativ zu /api/v1). Bewusst einzeln und statisch eingebunden: so ist für
 // Leser und für das Code-Scanning (CodeQL) erkennbar, dass alle Routen hinter dem Rate-Limit oben liegen.
 app.use('/api/v1', require('./routes/system')); // health, whoami, db-ping
@@ -78,6 +82,7 @@ app.use('/api/v1', require('./routes/stations')); // Tankstellen und Ladestation
 app.use('/api/v1', require('./routes/media')); // Profil- und Fahrzeugbilder
 app.use('/api/v1', require('./routes/feedback'));
 app.use('/api/v1', require('./routes/push')); // Push-Geräte und Kanäle je Anlass (#136)
+app.use('/api/v1', require('./routes/sync')); // Änderungen seit einem Zeitpunkt für die Apps (#119)
 
 app.use(bodyErrorHandler);
 app.use(uploadErrorHandler);

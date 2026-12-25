@@ -86,4 +86,4 @@ const globalLimiter = rateLimit({
   handler: (req, res) => res.status(503).json({ error: 'server_busy', message: 'Biazu ist gerade überlastet. Versuche es in einer Minute noch einmal.' })
 });
 
-module.exports = { apiLimiter, chargingStationsLimiter, fileLimiter, globalLimiter, importLimiter, limitKey, limiter, passwordResetLimiter, registerLimiter, stationsLimiter, uploadLimiter };
+module.exports = { verifiedAccount, apiLimiter, chargingStationsLimiter, fileLimiter, globalLimiter, importLimiter, limitKey, limiter, passwordResetLimiter, registerLimiter, stationsLimiter, uploadLimiter };

@@ -4,7 +4,7 @@ const express = require('express');
 const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const categories = require('../services/categories');
 const { pool } = require('../db');
-const { optionalNumber, serverError } = require('../lib/http');
+const { clientId, optionalNumber, serverError } = require('../lib/http');
 const { tooLongText } = require('../lib/textLimits');
 const { loadPlanUser } = require('../lib/planUser');
 const { auth } = require('../middleware/auth');
@@ -46,6 +46,8 @@ router.post('/entries', auth, async (req, res) => {
 
   if (!vehicleId) return res.status(400).json({ error: 'missing_vehicleId' });
   if (!category) return res.status(400).json({ error: 'missing_category' });
+  const neueId = clientId(req.body); // #119
+  if (neueId.error) return res.status(400).json({ error: neueId.error });
   if (!Number.isFinite(amountEur) || amountEur < 0) {
     return res.status(400).json({ error: 'invalid_amountEur' });
   }
@@ -77,6 +79,7 @@ router.post('/entries', auth, async (req, res) => {
       await client.query('BEGIN');
       r = await client.query(
       `INSERT INTO expenses (
+         id,
          user_id,
          vehicle_id,
          category,
@@ -87,6 +90,7 @@ router.post('/entries', auth, async (req, res) => {
          description
        )
        VALUES (
+         COALESCE($9::uuid, gen_random_uuid()),
          $1,
          $2,
          $3,
@@ -106,8 +110,9 @@ router.post('/entries', auth, async (req, res) => {
          occurred_at,
          vendor,
          description,
-         created_at`,
-      [req.user.sub, vehicleId, category, amountEur, odometerKm, occurredAt, vendor, description]
+         created_at,
+         updated_at`,
+      [req.user.sub, vehicleId, category, amountEur, odometerKm, occurredAt, vendor, description, neueId.id]
       );
       if (bauteile.parts?.length) await parts.saveParts(client, r.rows[0].id, bauteile.parts);
       await client.query('COMMIT');
@@ -135,7 +140,8 @@ const ENTRY_COLUMNS = `
   occurred_at,
   vendor,
   description,
-  created_at`;
+  created_at,
+  updated_at`;
 
 // Get single entry (expense)
 router.get('/entries/:entryId', auth, async (req, res) => {

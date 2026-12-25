@@ -5,6 +5,11 @@
 function serverError(res, e) {
   // Ungültige UUID in der URL (z. B. /fillups/xyz): wie ein unbekannter Eintrag behandeln, kein Serverfehler
   if (e && e.code === '22P02') return res.status(404).json({ error: 'not_found' });
+  // Vom Gerät vergebene ID (#119) gibt es schon, aber nicht als Wiederholung derselben Anfrage (anderes Konto,
+  // anderer Inhalt oder nach Ablauf des Idempotency-Speichers)
+  if (e && e.code === '23505' && /_pkey$/.test(String(e.constraint || ''))) {
+    return res.status(409).json({ error: 'duplicate_id', message: 'Diese ID ist schon vergeben.' });
+  }
   console.error('[server_error]', e);
   return res.status(500).json({ error: 'server_error' });
 }
@@ -25,4 +30,14 @@ function optionalText(value) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-module.exports = { UUID_RE, optionalNumber, optionalText, serverError };
+/**
+ * Vom Gerät erzeugte ID beim Anlegen (#119, Offline-Sync): fehlt sie, vergibt die Datenbank eine.
+ * @returns {{ id: string | null } | { error: 'invalid_id' }}
+ */
+function clientId(body) {
+  const v = body?.id;
+  if (v === undefined || v === null) return { id: null };
+  return typeof v === 'string' && UUID_RE.test(v) ? { id: v.toLowerCase() } : { error: 'invalid_id' };
+}
+
+module.exports = { UUID_RE, clientId, optionalNumber, optionalText, serverError };

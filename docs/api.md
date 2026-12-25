@@ -55,6 +55,7 @@ Pfade relativ zu `/api/v1`. „Auth“: ohne = öffentlich, ✓ = angemeldet, Ad
 | POST | `/push/test` | ✓ | Testnachricht an die eigenen Geräte |
 | GET · POST | `/vehicles` | ✓ | Fahrzeuge auflisten, anlegen |
 | GET | `/fuels` | – | Kraftstoffsorten und Energiearten, Vorschlag je Antriebsart (#140) |
+| GET | `/sync/changes` | ✓ | Offline-Sync: Änderungen und Löschungen seit `since` (#119) |
 | GET · PATCH · DELETE | `/vehicles/:vehicleId` | ✓ | Fahrzeug lesen, ändern, löschen (samt Einträgen) |
 | GET | `/vehicles/:vehicleId/stats` | ✓ | Tachostand, Ø Preis, Verbrauchsabschnitte, Trend je Einheit und je Energieart |
 | GET | `/vehicles/:vehicleId/costs?year=` | ✓ | Kosten: Summen, Kosten pro km, laufender Monat, Monats- und Kategoriesummen |
@@ -738,6 +739,37 @@ Eigene Kategorien (Tarif-Recht `customCategories`, Plus: 10 je Benutzer):
 * `DELETE /categories/:categoryId?moveTo=<key>` → `{ deleted, moved, moveTo }`. Hängen Ausgaben daran, ist `moveTo` Pflicht (sonst 409 `category_in_use` mit `entries`); Ziel muss eine wählbare Ausgaben-Kategorie sein (400 `invalid_moveTo`)
 
 Fremde oder ungültige IDs liefern 404 `entry_not_found`.
+
+## Offline-Sync (#119)
+
+Die Apps erfassen auch ohne Netz und übertragen später. Dafür gibt es vier Bausteine.
+
+**1. ID vom Gerät.** `POST /vehicles`, `/fillups`, `/entries` und `/trips` nehmen eine optionale `id` (UUID) an. Fehlt sie, vergibt der Server eine. Eine zweite Übertragung mit derselben `id` und demselben Inhalt legt nichts doppelt an, sondern liefert die erste Antwort, mit dem Header `Idempotent-Replayed: true`. Mit anderem Inhalt: 422 `idempotency_key_reused`. Ist die `id` schon anderweitig vergeben (anderes Konto oder nach Ablauf der 30 Tage): 409 `duplicate_id`. Keine UUID: 400 `invalid_id`.
+
+**2. Header `Idempotency-Key`** (1 bis 200 Zeichen) für jede anlegende `POST`-Anfrage, gleiches Verhalten. Läuft die erste Anfrage noch, kommt 409 `idempotency_in_progress` mit `Retry-After: 2`. Gespeichert werden nur erfolgreiche Antworten (2xx), 30 Tage lang je Konto; nach einem Fehler läuft die Wiederholung neu. Tarifgrenzen und alle Prüfungen gelten wie beim ersten Versuch, nachgereichte Einträge werden also genauso geprüft.
+
+**3. `GET /sync/changes?since=…`** liefert alles, was sich seit `since` (ISO 8601) geändert hat:
+
+```json
+{
+  "server_time": "2026-12-25T12:00:00.000Z",
+  "next_since": "2026-12-25T11:58:00.000Z",
+  "since": "2026-12-24T08:00:00.000Z",
+  "full": false,
+  "vehicles": [ { "id": "…", "role": "owner", "updated_at": "…", "...": "wie GET /vehicles" } ],
+  "fillups": [ { "id": "…", "vehicle_id": "…", "filled_at": "…", "created_at": "…", "updated_at": "…" } ],
+  "entries": [ "… wie GET /vehicles/:id/entries" ],
+  "trips": [ "… wie GET /vehicles/:id/trips" ],
+  "deleted": [ { "type": "fillup", "id": "…", "vehicle_id": "…", "deleted_at": "…" } ]
+}
+```
+
+- Ohne `since` oder mit einem `since` älter als 90 Tage kommt der vollständige Stand mit `full: true` und leerem `deleted`. Gelöschte Datensätze bewahrt der Server 90 Tage auf.
+- Den nächsten Abgleich startet die App mit `next_since`. Es liegt zwei Minuten vor `server_time`, damit Änderungen aus gleichzeitig laufenden Anfragen nicht verloren gehen. Einzelne Datensätze kommen dadurch doppelt; die App überschreibt nach `id`.
+- Neu geteilte Fahrzeuge kommen mit allen Einträgen. Entzogener Zugriff, verlassene und gelöschte Fahrzeuge stehen in `deleted` mit `type: "vehicle"`; ihre Einträge stehen dann nicht einzeln dort.
+- `filled_at` bzw. `occurred_at` bzw. `started_at` ist der Zeitpunkt des Tankens, der Ausgabe oder der Fahrt. `created_at` ist der Zeitpunkt der Übertragung, `updated_at` der der letzten Änderung. Bei Fahrzeugen, Tank- und Ladevorgängen, Ausgaben und Fahrten setzt die Datenbank `updated_at` bei jeder Änderung selbst.
+
+**4. Konflikte und Löschungen.** Es gilt die letzte Änderung, die den Server erreicht (last write wins nach `updated_at`). Ist ein Eintrag inzwischen gelöscht, antworten `GET`, `PATCH` und `DELETE` wie bisher mit 404 (`fillup_not_found`, `entry_not_found`, `trip_not_found`), zusätzlich mit `deleted: true` und `deleted_at`. So kann die App den lokalen Eintrag verwerfen, statt erneut zu senden.
 
 ## Listen seitenweise laden
 

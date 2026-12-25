@@ -120,7 +120,7 @@ function umbiegen(s) {
 ajv.addSchema({ $id: 'openapi', components: umbiegen(doc.components) });
 
 function responseSchema(method, template, status) {
-  const op = doc.paths['/api/v1' + template]?.[method.toLowerCase()];
+  const op = doc.paths['/api/v1' + template.split('?')[0]]?.[method.toLowerCase()];
   assert.ok(op, `${method} ${template} fehlt in der OpenAPI`);
   let r = op.responses?.[String(status)];
   // 426 gilt für alle Endpunkte (components/responses/AppUpdateRequired)
@@ -197,6 +197,11 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   const f2 = await f({ odometerKm: 1500, amount: 30, totalCostEur: 54, filledAt: tageZurueck(8) });
   await f({ odometerKm: 1600, amount: 10, totalCostEur: 4, unit: 'kwh', filledAt: tageZurueck(2) });
   await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Shell' }, status: 200 });
+  // Offline-Sync (#119): voller Stand und Änderungen seit, ID vom Gerät
+  const sync = await vertrag('GET', '/sync/changes', {}, { token, status: 200 });
+  assert.equal(sync.body.full, true);
+  await vertrag('POST', '/entries', {}, { token, body: { id: require('node:crypto').randomUUID(), vehicleId, category: 'Versicherung', amountEur: 12 }, status: 201 });
+  await vertrag('GET', '/sync/changes?since=' + encodeURIComponent(sync.body.next_since), {}, { token, status: 200 });
   await vertrag('GET', '/vehicles/{vehicleId}/fillups', { vehicleId }, { token, status: 200 });
   await vertrag('POST', '/entries', {}, { token, body: { vehicleId, category: 'Werkstatt', amountEur: 120, vendor: 'Autohaus', occurredAt: tageZurueck(6) }, status: 201 });
   // Service-Historie je Bauteil (#78)

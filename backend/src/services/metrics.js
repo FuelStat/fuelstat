@@ -187,10 +187,13 @@ function mergeInto(map, key, v) {
   v.buckets.forEach((n, i) => { e.buckets[i] += n; });
 }
 
-/** Kontobezogene Zähler nach 30 Tagen löschen, abgelaufene Rate-Limit-Zähler entfernen */
+/** Kontobezogene Zähler nach 30 Tagen löschen, abgelaufene Rate-Limit-Zähler, alte Löschungen und Idempotency-Antworten entfernen */
 async function cleanup(db = pool()) {
   await db.query(`DELETE FROM api_account_stats WHERE day < (now() AT TIME ZONE 'Europe/Berlin')::date - $1::int`, [ACCOUNT_DAYS]);
   await db.query('DELETE FROM rate_limit_counters WHERE reset_at < now()');
+  // Offline-Sync (#119): gelöschte Datensätze 90 Tage, gespeicherte Antworten zum Idempotency-Key 30 Tage
+  await db.query("DELETE FROM deleted_records WHERE deleted_at < now() - interval '90 days'");
+  await db.query("DELETE FROM idempotency_keys WHERE created_at < now() - interval '30 days'");
 }
 
 let timer = null;

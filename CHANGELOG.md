@@ -20,6 +20,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
+- Offline-Sync für die Apps (#119): `POST` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt eine `id` vom Gerät an, Wiederholungen liefern die erste Antwort (auch per Header `Idempotency-Key`); neu `GET /sync/changes?since=` mit Änderungen und Löschungen; Tank- und Ladevorgänge und Ausgaben haben `updated_at`; 404 auf gelöschte Einträge enthält `deleted: true`. Neue Fehlercodes `invalid_id`, `duplicate_id`, `idempotency_key_reused`, `idempotency_in_progress`, `invalid_since`.
 - Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).
 - `GET /health` prüft die Datenbank und antwortet mit 503 und `"status": "unhealthy"`, wenn sie nicht antwortet; neues Feld `database` (#236).
 - Neuer Fehlercode `400 password_too_long` bei Registrierung, Passwort ändern und Passwort zurücksetzen (#199).

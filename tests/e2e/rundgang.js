@@ -123,7 +123,7 @@ async function rundgang(browser, d) {
   const id = d.benziner.id;
   const seitenBesitzer = [
     'index.php', `pages/eintraege.php?id=${id}`, `pages/statistik.php?id=${id}`, `pages/statistik.php?id=${id}&teil=kosten`,
-    `pages/service.php?id=${id}`, `pages/fahrten.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/eintrag_hinzufuegen.php?id=${id}`,
+    `pages/service.php?id=${id}`, `pages/fahrten.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/eintrag_hinzufuegen.php?fahrzeug_id=${id}`,
     `pages/statistik.php?id=${d.eauto.id}`, `pages/statistik.php?id=${d.phev.id}`, `pages/statistik.php?id=${d.gas.id}`, `pages/fahrzeugdaten.php?id=${d.verkauft.id}`,
     `pages/eintrag_bearbeiten.php?type=fillup&id=${d.fillupId}&fahrzeug_id=${id}`, `pages/fahrzeug_bearbeiten.php?id=${id}`,
     'pages/fahrzeuge.php', 'pages/fahrzeug_hinzufuegen.php', 'pages/einstellungen.php', 'pages/benachrichtigungen.php', 'pages/kategorien.php',
@@ -138,7 +138,8 @@ async function rundgang(browser, d) {
   const laeufe = [
     { name: 'Besitzer 390 hell', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'light' } },
     { name: 'Besitzer 390 dunkel', konto: d.besitzer, seiten: seitenBesitzer, ctx: { ...devices['iPhone 13'], colorScheme: 'dark' } },
-    { name: 'Besitzer 320', konto: d.besitzer, seiten: seitenBesitzer.slice(0, 12), axe: false, ctx: { viewport: { width: 320, height: 640 } } },
+    // 320 px mit breiter Schrift (DejaVu Sans wie auf Linux ohne eigene Schriften): fängt Wörter, die nicht in Kacheln passen
+    { name: 'Besitzer 320', konto: d.besitzer, seiten: seitenBesitzer, axe: false, breiteSchrift: true, ctx: { viewport: { width: 320, height: 640 } } },
     { name: 'Besitzer Desktop', konto: d.besitzer, seiten: seitenBesitzer, axe: false, ctx: { viewport: { width: 1280, height: 900 } } },
     { name: 'Mitfahrer 430', konto: d.mitfahrer, seiten: ['index.php', `pages/eintraege.php?id=${id}`, `pages/fahrzeugdaten.php?id=${id}`, `pages/statistik.php?id=${id}&teil=kosten`, 'pages/einladungen.php'], ctx: { viewport: { width: 430, height: 900 } } },
     { name: 'Nur ansehen 360', konto: d.ansehen, seiten: ['index.php', `pages/eintraege.php?id=${d.eauto.id}`, `pages/statistik.php?id=${d.eauto.id}`, `pages/fahrzeugdaten.php?id=${d.eauto.id}`], ctx: { viewport: { width: 360, height: 800 } } },
@@ -151,6 +152,13 @@ async function rundgang(browser, d) {
     // bypassCSP nur für axe; die CSP selbst prüft der Lauf ohne axe (Desktop) über die Konsole
     const ctx = await browser.newContext({ ...lauf.ctx, bypassCSP: lauf.axe !== false });
     await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    if (lauf.breiteSchrift) {
+      await ctx.addInitScript(() => document.addEventListener('DOMContentLoaded', () => {
+        const s = document.createElement('style');
+        s.textContent = '* { font-family: "DejaVu Sans", Verdana, sans-serif !important; }';
+        document.head.append(s);
+      }));
+    }
     const page = await ctx.newPage();
     let aktuell = lauf.name;
     beobachte(page, () => aktuell);
@@ -220,12 +228,151 @@ async function ablaeufe(browser, d) {
   await ctx.close();
 }
 
+// Weitere Abläufe aus dem Testkatalog (#230)
+async function ablaeufe2(browser, d) {
+  const neu = async (opts = {}) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opts });
+    if (!opts.mitCookieHinweis) await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    const page = await ctx.newPage();
+    return { ctx, page };
+  };
+  const pruefe = (wo, ok, was) => { if (!ok) melde(wo, was); geprueft.push(wo); };
+  let { ctx, page } = await neu();
+  let wo = 'Ablauf';
+  beobachte(page, () => wo);
+  await anmelden(page, d.besitzer);
+
+  // Fahrzeugwahl gilt für die Sitzung (design.md 7.2), nach dem Abmelden wieder das Standardfahrzeug
+  wo = 'Ablauf Fahrzeugwahl';
+  await page.goto(BASE + `index.php?fahrzeug=${d.eauto.id}`);
+  await page.goto(BASE + 'index.php');
+  const startNach = await page.locator('h1').first().textContent();
+  pruefe(wo, /E-Auto/.test(startNach || ''), `Start zeigt „${startNach}“ statt E-Auto`);
+  await page.goto(BASE + 'pages/logout.php');
+  await anmelden(page, d.besitzer);
+  await page.goto(BASE + 'index.php');
+  const startNeu = await page.locator('h1').first().textContent();
+  // Standardfahrzeug = erstes aktives Fahrzeug der Reihenfolge (Liste der API)
+  const standard = (await api('GET', '/vehicles?status=active&per_page=1&page=1', { token: d.besitzer.token })).data[0].name;
+  pruefe(wo + ' nach Abmelden', (startNeu || '').includes(standard) && standard !== 'E-Auto', `nach neuer Anmeldung „${startNeu}“ statt Standardfahrzeug „${standard}“`);
+
+  // Alte Links mit Reiter leiten weiter
+  wo = 'Ablauf alte Links';
+  await page.goto(BASE + `pages/fahrzeug_detail.php?id=${d.benziner.id}#einstellungen`);
+  await page.waitForURL(/fahrzeugdaten\.php/, { timeout: 5000 }).catch(() => {});
+  pruefe(wo, /fahrzeugdaten\.php/.test(page.url()), `landet auf ${page.url()}`);
+
+  // Tanken über das Formular erfassen
+  wo = 'Ablauf Tanken erfassen';
+  const vorher = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=1&page=1`, { token: d.besitzer.token })).pagination.total;
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${d.benziner.id}`);
+  await page.fill('#tachostand', '15200');
+  await page.fill('#menge', '41.5');
+  await page.fill('#kosten', '72.10');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  const nachher = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=1&page=1`, { token: d.besitzer.token }));
+  pruefe(wo, nachher.pagination.total === vorher + 1 && Number(nachher.data[0].amount) === 41.5, `Tankfüllung nicht gespeichert (${vorher} → ${nachher.pagination.total})`);
+
+  // CSRF: Formular ohne Token wird abgelehnt
+  wo = 'Ablauf CSRF';
+  const csrf = await page.request.post(BASE + 'pages/eintrag_speichern.php', { form: { fahrzeug_id: d.benziner.id, eintragstyp: 'Tankfuellung', menge: '1', kosten: '1', tachostand: '15300' } });
+  pruefe(wo, csrf.status() === 403, `ohne Token Status ${csrf.status()} statt 403`);
+
+  // Druck im Bericht
+  wo = 'Ablauf Bericht drucken';
+  await page.goto(BASE + `pages/bericht.php?id=${d.benziner.id}`);
+  await page.evaluate(() => { window.__gedruckt = false; window.print = () => { window.__gedruckt = true; }; });
+  await page.click('[data-print]');
+  pruefe(wo, await page.evaluate(() => window.__gedruckt), 'Drucken nicht ausgelöst');
+
+  // Leere Zustände: neues Fahrzeug ohne Einträge
+  wo = 'Ablauf leere Zustände';
+  const leer = await api('POST', '/vehicles', { token: d.besitzer.token, body: { name: 'Neu ohne Einträge', fuelType: 'diesel' } });
+  await page.goto(BASE + `pages/eintraege.php?id=${leer.id}`);
+  pruefe(wo + ' Einträge', await page.locator('.leer-zustand').count() > 0, 'kein leerer Zustand in Einträge');
+  await page.goto(BASE + `pages/statistik.php?id=${leer.id}`);
+  pruefe(wo + ' Statistik', await page.locator('.leer-zustand').count() > 0, 'kein leerer Zustand in Statistik');
+  await api('DELETE', `/vehicles/${leer.id}`, { token: d.besitzer.token });
+
+  // Darstellung umschalten
+  wo = 'Ablauf Darstellung';
+  // Am PC steht der Umschalter in der Kopfleiste, mobil im Profil-Menü
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(BASE + 'pages/einstellungen.php');
+  const vorTheme = await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'));
+  await page.locator('.theme-umschalter:visible').first().click();
+  const nachTheme = await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'));
+  await page.reload();
+  const gemerkt = await page.evaluate(() => document.documentElement.getAttribute('data-bs-theme'));
+  pruefe(wo, vorTheme !== nachTheme && gemerkt === nachTheme, `Darstellung vorher „${vorTheme}“, nachher „${nachTheme}“, nach Neuladen „${gemerkt}“`);
+  await page.setViewportSize({ width: 390, height: 844 });
+
+  // Feedback senden, Admin sieht es
+  wo = 'Ablauf Feedback';
+  const text = 'Rundgang-Feedback ' + zufall();
+  await page.goto(BASE + 'pages/feedback.php');
+  await page.fill('#nachricht', text);
+  await Promise.all([page.waitForNavigation(), page.click('button[type=submit]:has-text("Feedback senden")')]);
+  await page.goto(BASE + 'pages/admin.php');
+  pruefe(wo, (await page.content()).includes(text), 'Feedback nicht im Admin-Bereich');
+
+  // Flotte: ab zwei aktiven Fahrzeugen im Flotten-Tarif Karten auf Start
+  wo = 'Ablauf Flotte';
+  await api('PUT', `/auth/users/${d.besitzer.id}/plan`, { token: d.besitzer.token, body: { plan: 'fleet' } });
+  await page.goto(BASE + 'index.php');
+  const karten = await page.locator('.fahrzeug-karte').count();
+  pruefe(wo + ' Karten', karten >= 2, `${karten} Fahrzeugkarten`);
+  // Die Karte ist über einen Link mit stretched-link anklickbar (das <a> selbst ist leer): dessen Ziel öffnen
+  await page.goto(new URL(await page.locator('.fahrzeug-karte .karten-link').first().getAttribute('href'), page.url()).href);
+  pruefe(wo + ' Übersicht', await page.locator('a:has-text("Alle Fahrzeuge")').count() > 0, 'kein „Alle Fahrzeuge“ in der Übersicht');
+  await api('PUT', `/auth/users/${d.besitzer.id}/plan`, { token: d.besitzer.token, body: { plan: 'plus' } });
+
+  // Abgelaufene Sitzung führt zur Anmeldung
+  wo = 'Ablauf abgelaufene Sitzung';
+  await ctx.clearCookies();
+  await page.goto(BASE + `pages/eintraege.php?id=${d.benziner.id}`);
+  pruefe(wo, page.url().includes('login.php'), `landet auf ${page.url()}`);
+  await ctx.close();
+
+  // Rechte je Rolle: Nur-Ansehen erfasst nichts, Mitfahrer löscht kein Fahrzeug
+  ({ ctx, page } = await neu());
+  beobachte(page, () => wo);
+  wo = 'Ablauf Rechte Nur-Ansehen';
+  await anmelden(page, d.ansehen);
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${d.eauto.id}`);
+  const formular = await page.locator('#btnSpeichern').count();
+  const zielAuto = await page.locator('select[name=fahrzeug_id] option, input[name=fahrzeug_id]').evaluateAll((els) => els.map((e) => e.value));
+  pruefe(wo + ' Erfassen', formular === 0 || !zielAuto.includes(d.eauto.id), 'Nur-Ansehen kann für das Fahrzeug erfassen');
+  await page.goto(BASE + `pages/import.php?id=${d.eauto.id}`);
+  pruefe(wo + ' Import', await page.locator('input[type=file]').count() === 0, 'Nur-Ansehen sieht das Import-Formular');
+  await page.goto(BASE + `pages/fahrzeugdaten.php?id=${d.eauto.id}`);
+  pruefe(wo + ' Fahrzeugdaten', !(await page.content()).includes('Fahrzeug löschen'), 'Nur-Ansehen sieht „Fahrzeug löschen“');
+  await page.goto(BASE + 'pages/logout.php');
+  wo = 'Ablauf Rechte Mitfahrer';
+  await anmelden(page, d.mitfahrer);
+  await page.goto(BASE + `pages/fahrzeugdaten.php?id=${d.benziner.id}`);
+  pruefe(wo, !(await page.content()).includes('Fahrzeug löschen'), 'Mitfahrer sieht „Fahrzeug löschen“');
+  await ctx.close();
+
+  // Cookie-Hinweis: erscheint beim ersten Besuch, „Verstanden“ blendet ihn dauerhaft aus
+  ({ ctx, page } = await neu({ mitCookieHinweis: true }));
+  beobachte(page, () => wo);
+  wo = 'Ablauf Cookie-Hinweis';
+  await page.goto(BASE);
+  const sichtbar = await page.locator('#cookieHinweis').isVisible();
+  await page.click('#cookieHinweisOk');
+  await page.reload();
+  pruefe(wo, sichtbar && !(await page.locator('#cookieHinweis').isVisible()), `sichtbar ${sichtbar}, danach noch sichtbar`);
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     const d = await testdaten();
     await rundgang(browser, d);
     await ablaeufe(browser, d);
+    await ablaeufe2(browser, d);
   } catch (e) {
     melde('Rundgang', 'abgebrochen: ' + (e.stack || e.message).slice(0, 500));
   } finally {

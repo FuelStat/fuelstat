@@ -17,6 +17,12 @@ try {
 } catch (Throwable $e) {
     die('Fahrzeug nicht gefunden.');
 }
+// Importieren darf nur der Besitzer (API: 403 owner_only); Mitglieder landen bei den Einträgen (#230)
+if (($fahrzeug['role'] ?? 'owner') !== 'owner') {
+    $_SESSION['error_message'] = 'Importieren kann nur der Besitzer des Fahrzeugs.';
+    header('Location: ../' . fahrzeugSeite('eintraege', (string)$fahrzeug_id));
+    exit;
+}
 $einheit = einheitKurz(getEinheitFuerKraftstoff($fahrzeug['fuel_type'] ?? null));
 $fuelType = (string)($fahrzeug['fuel_type'] ?? 'other');
 $begriffe = verbrauchsBegriffe($fuelType);

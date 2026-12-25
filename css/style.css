@@ -1252,6 +1252,10 @@ body.mit-tabbar {
     color: var(--fs-brand);
 }
 
+/* Lange Wörter („Kilometerstand“) bei 320 px und breiten Systemschriften trennen statt überstehen lassen (#230) */
+.art-kachel { min-width: 0; }
+.art-kachel span { max-width: 100%; hyphens: auto; overflow-wrap: anywhere; }
+
 @media (max-width: 575.98px) {
     .art-kachel {
         min-height: 64px;
@@ -2216,3 +2220,7 @@ details > summary {
    Kontrast hat (#230); in grauem Text die Farbe des Textes */
 :root, [data-bs-theme="dark"] { --bs-code-color: var(--fs-text); }
 .text-body-secondary code { color: inherit; }
+
+/* Absolut positionierte Kinder (visually-hidden „keine Angabe“, versteckter Tabellenkopf der Liste) bleiben im
+   scrollbaren Rahmen, statt die ganze Seite zu verbreitern (#230, Rundgang bei 320 px) */
+.table-responsive { position: relative; }

@@ -24,6 +24,13 @@ try {
         include '../includes/footer.php';
         exit;
     }
+    // Nur ansehen (#53): kein Formular; die API lehnte das Speichern ohnehin ab (403 read_only, #230)
+    if (($vehicle['role'] ?? 'owner') === 'viewer') {
+        echo '<div class="container mt-4"><div class="alert alert-secondary">Dieses Fahrzeug ist mit dir nur zum Ansehen geteilt. Einträge erfassen können der Besitzer und Mitfahrer. '
+            . '<a href="../' . htmlspecialchars(fahrzeugSeite('eintraege', (string)$fahrzeug_id)) . '" class="alert-link">Zu den Einträgen</a></div></div>';
+        include '../includes/footer.php';
+        exit;
+    }
     $fahrzeugKraftstoff = $vehicle['fuel_type'] ?? 'diesel';
     $einheit = getEinheitFuerKraftstoff($fahrzeugKraftstoff);
     $stats = $api->getVehicleStats($fahrzeug_id);

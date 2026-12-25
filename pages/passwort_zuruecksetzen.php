@@ -50,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'invalid_token' => 'Dieser Link ist ungültig oder wurde schon benutzt. Bitte fordere einen neuen an.',
                 'token_expired' => 'Dieser Link ist abgelaufen (gültig eine Stunde). Bitte fordere einen neuen an.',
                 'password_too_short' => 'Das Passwort muss mindestens 8 Zeichen lang sein.',
+                'password_too_long' => 'Das Passwort ist zu lang. Erlaubt sind höchstens 72 Byte, das sind 72 Zeichen ohne Umlaute und Sonderzeichen.',
             ][$e->getMessage()] ?? 'Das hat gerade nicht geklappt. Bitte versuch es später noch einmal.';
         }
     }

@@ -89,6 +89,43 @@ test('Healthcheck', async () => {
   // Version (#111): dieselbe wie in der Datei VERSION
   const version = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', '..', 'VERSION'), 'utf8').trim();
   assert.equal(r.body.version, version);
+  // Datenbank geprüft (#236)
+  assert.equal(r.body.database.status, 'ok');
+  assert.equal(typeof r.body.database.latency_ms, 'number');
+});
+
+test('Healthcheck (#236): ohne Datenbank 503 ohne Details, langsame Datenbank nach Frist', async () => {
+  const { pool } = require('../src/db');
+  const original = pool.query;
+  pool.query = () => Promise.reject(Object.assign(new Error('password authentication failed for user "fuelstat"'), { code: '28P01' }));
+  try {
+    const r = await api('GET', '/health');
+    assert.equal(r.status, 503);
+    assert.equal(r.body.status, 'unhealthy');
+    assert.deepEqual(r.body.database, { status: 'error' });
+    assert.doesNotMatch(JSON.stringify(r.body), /password|fuelstat"|28P01/, 'keine Details in der Antwort');
+  } finally {
+    pool.query = original;
+  }
+  const { checkDatabase } = require('../src/routes/system');
+  const langsam = { query: () => new Promise((ok) => setTimeout(ok, 500)) };
+  const start = Date.now();
+  assert.deepEqual(await checkDatabase(langsam, 50), { status: 'error' });
+  assert.ok(Date.now() - start < 400, 'bricht nach der Frist ab');
+  assert.equal((await checkDatabase({ query: async () => ({}) })).status, 'ok');
+});
+
+test('Passwortregeln (#199): höchstens 72 Byte, Meldung auf Deutsch', async () => {
+  const { passwordProblem } = require('../src/lib/passwords');
+  assert.equal(passwordProblem('a'.repeat(72)), null);
+  assert.equal(passwordProblem('a'.repeat(73)).error, 'password_too_long');
+  assert.equal(passwordProblem('ä'.repeat(37)).error, 'password_too_long', '74 Byte, obwohl nur 37 Zeichen');
+  assert.equal(passwordProblem('kurz').error, 'password_too_short');
+  const r = await api('POST', '/auth/register', { body: { email: `lang-${crypto.randomBytes(4).toString('hex')}@example.test`, password: 'x'.repeat(80) } });
+  assert.equal(r.status, 400);
+  assert.equal(r.body.error, 'password_too_long');
+  assert.equal(r.body.max, 72);
+  assert.match(r.body.message, /höchstens 72 Byte/);
 });
 
 test('Registrierung und Login', async () => {

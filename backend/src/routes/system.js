@@ -12,11 +12,36 @@ const { appVersionsForHealth } = require('../lib/appVersions');
 const passkeys = require('../services/passkeys');
 
 const router = express.Router();
+router.checkDatabase = checkDatabase;
 
-// Healthcheck
-router.get('/health', (req, res) => {
-  res.status(200).json({
-    status: 'healthy',
+// Datenbank für den Healthcheck (#236): SELECT 1 mit kurzer Frist, damit /health bei einer langsamen Datenbank nicht hängt
+const DB_CHECK_TIMEOUT_MS = 2000;
+async function checkDatabase(db = pool, timeoutMs = DB_CHECK_TIMEOUT_MS) {
+  const start = Date.now();
+  let timer;
+  try {
+    await Promise.race([
+      db.query('SELECT 1'),
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('timeout')), timeoutMs); })
+    ]);
+    return { status: 'ok', latency_ms: Date.now() - start };
+  } catch (e) {
+    // Details nur ins Log, nie in die Antwort (Host, Benutzer, Passwortfehler)
+    console.error('[health] Datenbank nicht erreichbar:', e.code || e.message);
+    return { status: 'error' };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+// Healthcheck: 200 nur, wenn auch die Datenbank antwortet, sonst 503 (Docker-Healthcheck, ausrollen.sh und externe
+// Überwachung prüfen nur den Statuscode)
+router.get('/health', async (req, res) => {
+  const database = await checkDatabase();
+  const gesund = database.status === 'ok';
+  res.status(gesund ? 200 : 503).json({
+    status: gesund ? 'healthy' : 'unhealthy',
+    database,
     timestamp: new Date().toISOString(),
     service: 'biazu-api',
     // Produktname für Anzeigen in Web und Apps (#207), z. B. bei selbst gehosteten Servern

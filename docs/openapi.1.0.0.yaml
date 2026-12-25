@@ -45,6 +45,10 @@ paths:
       summary: Health
       operationId: getHealth
       security: []
+      description: >
+        Prüft auch die Datenbank (SELECT 1, höchstens 2 s, #236). Antwortet sie nicht, kommt 503 mit status unhealthy
+        und database.status error; Docker-Healthcheck, ausrollen.sh und externe Überwachung erkennen den Ausfall am
+        Statuscode. Details zum Fehler stehen nur im Log der API.
       responses:
         "200":
           description: OK
@@ -54,12 +58,19 @@ paths:
                 $ref: "#/components/schemas/HealthResponse"
               example:
                 status: healthy
+                database: { status: ok, latency_ms: 3 }
                 timestamp: "2025-12-23T13:47:17.641Z"
                 service: biazu-api
                 name: Biazu
                 version: "0.10.0"
                 registration_enabled: true
                 beta_phase: true
+        "503":
+          description: Datenbank nicht erreichbar (status unhealthy, database.status error), übrige Felder wie bei 200
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
 
   /api/v1/db-ping:
     get:
@@ -430,7 +441,7 @@ paths:
                   reset: { type: boolean }
                   email: { type: string, format: email, description: "Konto, dessen Passwort geändert wurde (#175) – zum Vergleich mit dem angemeldeten Konto" }
         "400":
-          description: invalid_token (falsch oder schon benutzt) | token_expired | password_too_short
+          description: invalid_token (falsch oder schon benutzt) | token_expired | password_too_short | password_too_long
 
   /api/v1/auth/accept-terms:
     post:
@@ -4027,7 +4038,16 @@ components:
       properties:
         status:
           type: string
-          enum: [healthy]
+          enum: [healthy, unhealthy]
+          description: unhealthy (mit HTTP 503), wenn die Datenbank nicht antwortet (#236)
+        database:
+          type: object
+          additionalProperties: false
+          required: [status]
+          description: Ergebnis von SELECT 1 auf der Datenbank, höchstens 2 s (#236)
+          properties:
+            status: { type: string, enum: [ok, error] }
+            latency_ms: { type: integer, description: Antwortzeit der Datenbank, nur bei ok }
         timestamp:
           type: string
           format: date-time

@@ -474,7 +474,8 @@ Texte der Web-App. Der Produktname steht als `{App}` und lautet **Biazu** (#207)
 | {App} = Biazu | Produktname, so geschrieben, auch am Satzanfang | „Fuelstat“, „BIAZU“, „Biazu-App“ |
 | Start, Einträge, Statistik, Profil | Bereiche (7.1) | „Statistiken“, „Allgemein“, „Mein Konto“ |
 | Eintrag erfassen | „＋“ und Knopf in der Kopfleiste | „Neuer Eintrag“ |
-| Tanken / Laden | Eintragsart je Fahrzeug (E-Auto: „Laden“) | „Tankfüllung“, „Ladevorgang“ |
+| Tanken / Laden | Eintragsart je Fahrzeug (E-Auto: „Laden“) | „Tankfüllung“, „Ladevorgang“ als Name der Eintragsart |
+| Tankfüllungen / Ladevorgänge | Anzahl der Einträge je Antrieb (#226): Verbrenner „Tankfüllung(en)“, E-Auto „Ladevorgang/Ladevorgänge“, Plug-in-Hybrid und gemischte Listen „Tank- und Ladevorgänge“ (Einzahl „Tank-/Ladevorgang“). Quelle im Web: `verbrauchsBegriffe()` | „Tankung“, „Vorgang“ allein |
 | Ausgabe | Eintragsart für sonstige Kosten | „Kosten eintragen“ |
 | Kilometerstand | Eintragsart und Feld | „km notieren“ |
 | Fahrt | Eintragsart, Ansicht „Fahrten“ | „Trip“ |
@@ -607,7 +608,7 @@ entworfen**, nicht nachträglich.
 | Zustand | Regel |
 |---|---|
 | **Laden** | Platzhalter in der Größe des späteren Inhalts (`CardTint`, ruhig, ohne Dauerbewegung), damit nichts springt; erst nach etwa 300 ms anzeigen, damit schnelle Antworten nicht flackern. Kein Vollbild-Spinner für Listen. Aktionen zeigen den Ladezustand am Knopf (`PrimaryButton`), der Knopf bleibt belegt. Bei „Bewegung reduzieren“ ohne Schimmer. |
-| **Leer** | `EmptyState`: Symbol, **ein** Satz, **eine** Aktion („Noch keine Einträge. Erfasse deinen ersten Tankstopp.“ mit Knopf „Eintrag erfassen“). Ein leerer Filter sagt das und bietet „Zurücksetzen“. |
+| **Leer** | `EmptyState`: Symbol, **ein** Satz, **eine** Aktion („Noch keine Einträge. Erfasse deine erste Tankfüllung.“ mit Knopf „Eintrag erfassen“). Ein leerer Filter sagt das und bietet „Zurücksetzen“. |
 | **Fehler** | Klartext: was passiert ist und was man tun kann. Nie Statuscodes, Fehlerklassen oder Stacktraces. Immer eine Aktion („Erneut versuchen“, „Anmelden“). Meldungen der API (Tarifgrenzen, `409 vehicle_archived` …) werden angezeigt, wenn sie verständlich sind; sonst setzt die Plattform den Text nach der Tabelle unten. Fehler an einem Feld stehen am Feld (Abschnitt 10). |
 | **Offline** | Zuletzt geladener Stand mit Hinweis „Stand von …“, Erfassen wird vorgemerkt („wartet auf Übertragung“), kein Fehlerdialog. |
 

@@ -50,6 +50,12 @@ frage() { local a; read -r -p "$1 [j/N] " a; [[ "$a" =~ ^[jJyY] ]]; }
 
 echo "== Biazu $version ausrollen (Projekt $projekt, Git als $besitzer)"
 
+# Platzhalter aus dem alten Beispiel noch in infra/.env? (#199)
+if grep -qE '^POSTGRES_PASSWORD=(ein-starkes-passwort)?$' "$infra/.env" 2> /dev/null; then
+  echo "WARNUNG: POSTGRES_PASSWORD in infra/.env ist leer oder noch der Platzhalter aus dem Beispiel." >&2
+  echo "         Bitte ein zufälliges Passwort setzen (openssl rand -base64 24), siehe docs/update-hinweise.md." >&2
+fi
+
 if [ -n "$(git_ status --porcelain --untracked-files=no)" ]; then
   echo "Abbruch: Im Projektordner gibt es geänderte Dateien (git status). Erst klären, dann erneut starten." >&2
   exit 1

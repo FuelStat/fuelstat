@@ -8,6 +8,30 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **Adminer läuft nicht mehr dauerhaft (#199).** Er steht jetzt im Compose-Profil `tools`. Der laufende Container bleibt
+  nach dem Ausrollen stehen, bis er entfernt wird. Im Ordner `infra`:
+
+  ```bash
+  sudo docker compose --profile tools rm -sf adminer
+  ```
+
+  Bei Bedarf starten und danach wieder stoppen:
+
+  ```bash
+  sudo docker compose --profile tools up -d adminer
+  ```
+  ```bash
+  sudo docker compose --profile tools stop adminer
+  ```
+
+- **`POSTGRES_PASSWORD` ist Pflicht (#199).** Das Beispiel enthält keinen Platzhalter mehr; ohne Wert startet die
+  Datenbank nicht. `ausrollen.sh` warnt, wenn in `infra/.env` noch `ein-starkes-passwort` steht. Dann das Passwort in
+  der Datenbank und in `infra/.env` (auch `DATABASE_URL`) gemeinsam ändern und die API neu starten.
+- **PostgreSQL-Image fest auf `15.20-alpine` (#199).** Das ist dieselbe Hauptversion, nur ohne gleitendes Tag; das
+  Ausrollen lädt das Image einmal neu.
+- **`/health` antwortet mit 503, wenn die Datenbank nicht erreichbar ist (#236).** Externe Überwachung (z. B. Uptime
+  Kuma) meldet dann auch einen Ausfall der Datenbank.
+
 ## [0.15.0] - 2026-12-01
 
 - **Umbenennung in Biazu, neue Adresse biazu.de (#207), nur tanken.1emc.de:** `biazu.de` und `www.biazu.de` zeigen

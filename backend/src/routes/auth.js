@@ -16,6 +16,7 @@ const passwordReset = require('../services/passwordReset');
 const { loadDefaultSmtp } = require('../services/mail');
 const { passwordResetLimiter, registerLimiter } = require('../middleware/rateLimits');
 const registration = require('../services/registration');
+const { passwordProblem } = require('../lib/passwords');
 const deviceSessions = require('../services/deviceSessions');
 const { fromApp, legacyRegistration } = require('../lib/appVersions');
 
@@ -58,7 +59,8 @@ router.post('/auth/register', registerLimiter, async (req, res) => {
   const password = String(req.body?.password || '');
 
   if (!email || !email.includes('@') || email.length > 254) return res.status(400).json({ error: 'invalid_email' });
-  if (password.length < 8) return res.status(400).json({ error: 'password_too_short' });
+  const pwProblem = passwordProblem(password);
+  if (pwProblem) return res.status(400).json(pwProblem);
   const geraet = deviceSessions.parseDevice(req.body?.device);
   if (geraet.error) return res.status(400).json({ error: geraet.error });
 
@@ -292,7 +294,8 @@ router.post('/auth/password', auth, async (req, res) => {
   const currentPassword = String(req.body?.currentPassword || '');
   const newPassword = String(req.body?.newPassword || '');
   if (!currentPassword || !newPassword) return res.status(400).json({ error: 'missing_password' });
-  if (newPassword.length < 8) return res.status(400).json({ error: 'password_too_short' });
+  const pwProblem = passwordProblem(newPassword);
+  if (pwProblem) return res.status(400).json(pwProblem);
 
   try {
     const r = await pool.query('SELECT id, email, password_hash FROM users WHERE id = $1', [req.user.sub]);

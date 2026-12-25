@@ -5,6 +5,7 @@
 // widerruft alle Tokens (auf allen Geräten abgemeldet) und bestätigt die Adresse (der Link beweist das Postfach).
 // Eine aktive 2FA bleibt aktiv: Anmelden geht danach nur mit Passwort und Code.
 const { revokeAllForUser } = require('./deviceSessions');
+const { passwordProblem } = require('../lib/passwords');
 const crypto = require('crypto');
 const bcrypt = require('bcrypt');
 const { sendUserMail, loadDefaultSmtp, withDefaultSmtp } = require('./mail');
@@ -12,7 +13,6 @@ const { APP_NAME, APP_NAME_HTML } = require('../lib/appName');
 
 const TOKEN_MINUTES = 60;
 const MAX_MAILS_PER_HOUR = 3;
-const MIN_PASSWORD = 8;
 
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const hashToken = (token) => crypto.createHash('sha256').update(String(token)).digest('hex');
@@ -69,12 +69,13 @@ async function requestReset(db, email, { sender = sendUserMail, app = false } = 
 
 /**
  * Neues Passwort setzen.
- * @returns {{ userId, email } | { error: 'invalid_token' | 'token_expired' | 'password_too_short' }}
+ * @returns {{ userId, email } | { error: 'invalid_token' | 'token_expired' | 'password_too_short' | 'password_too_long' }}
  */
 async function resetPassword(pool, token, password) {
   const t = String(token || '').trim();
   const pw = String(password || '');
-  if (pw.length < MIN_PASSWORD) return { error: 'password_too_short' };
+  const pwProblem = passwordProblem(pw);
+  if (pwProblem) return { error: pwProblem.error };
   if (!t || t.length > 200) return { error: 'invalid_token' };
   const client = await pool.connect();
   try {

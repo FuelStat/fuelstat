@@ -11,6 +11,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Geteilte Links auf Biazu zeigen jetzt eine Vorschau mit Bild, Titel und Beschreibung, etwa in WhatsApp, Signal, Teamwire, Threads, X, Facebook und LinkedIn.
 - Die Startseite erklärt Biazu besser und beantwortet häufige Fragen. Suchmaschinen finden Biazu leichter; Seiten hinter der Anmeldung tauchen in keiner Suche auf.
 - Beim Festlegen eines neuen Passworts weist Biazu auf sehr verbreitete Passwörter hin (#199).
+- Bessere Lesbarkeit: Bernsteinfarbene Hinweise wie „Beta“ oder „Tachostand fehlt“ haben mehr Kontrast.
 
 ### Sicherheit
 - Schutz vor Überlast: Grenzen für Anfragen gelten jetzt auch nach einem Neustart weiter, dazu eine Obergrenze für den ganzen Dienst und Tageskontingente für die Tankstellen- und Ladestationssuche (#126).

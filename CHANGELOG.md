@@ -17,6 +17,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Schutz vor Überlast: Grenzen für Anfragen gelten jetzt auch nach einem Neustart weiter, dazu eine Obergrenze für den ganzen Dienst und Tageskontingente für die Tankstellen- und Ladestationssuche (#126).
 - Passwörter dürfen höchstens 72 Byte lang sein, das sind 72 Zeichen ohne Umlaute und Sonderzeichen. Längere wurden bisher nur zum Teil geprüft und werden jetzt mit einer Meldung abgelehnt (#199).
 - Biazu lässt sich nicht mehr in fremde Seiten einbetten, und Formulare senden nur noch an Biazu selbst (#199).
+- Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
 - Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).

@@ -126,7 +126,7 @@ include '../includes/header.php';
     </form>
 </div>
 
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
   var feld = document.getElementById('tachostand');
   var markierung = document.getElementById('tachostand_geschaetzt');

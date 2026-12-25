@@ -457,7 +457,7 @@ $jahrWerte = function (int $jahr) use ($proEinheit) {
             <button class="list-group-item list-group-item-action text-primary text-center" type="button" id="weitereJahreKnopf" data-bs-toggle="collapse" data-bs-target="#weitereJahre" aria-expanded="false">
                 Alle <?= count($tankJahre) ?> Jahre anzeigen
             </button>
-            <script>
+            <script nonce="<?= cspNonce() ?>">
                 (function () {
                     var bereich = document.getElementById('weitereJahre');
                     var knopf = document.getElementById('weitereJahreKnopf');
@@ -474,7 +474,7 @@ $jahrWerte = function (int $jahr) use ($proEinheit) {
 
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'vendor/chartjs/chart.umd.min.js')) ?>"></script>
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'js/diagramm-text.js')) ?>"></script>
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
     if (!window.Chart) return;
     var css = getComputedStyle(document.documentElement);

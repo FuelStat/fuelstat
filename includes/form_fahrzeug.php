@@ -262,7 +262,7 @@ $abschnittEnde = fn() => $istNeu ? '</section>' : '</div></div></div>';
 <?php endif; ?>
 </div>
 
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
   var form = document.getElementById('fahrzeugForm');
   var auswahl = document.getElementById('fuelType');

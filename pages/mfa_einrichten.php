@@ -91,7 +91,7 @@ include '../includes/header.php';
                             <a href="einstellungen.php" class="btn btn-outline-secondary ms-2">Abbrechen</a>
                         </form>
                         <script src="<?= htmlspecialchars(assetUrl('../', 'vendor/qrcodejs/qrcode.min.js')) ?>"></script>
-                        <script>
+                        <script nonce="<?= cspNonce() ?>">
                           if (window.QRCode) {
                             new QRCode(document.getElementById('qrcode'), { text: <?= json_encode($setup['otpauthUrl']) ?>, width: 180, height: 180 });
                           } else {

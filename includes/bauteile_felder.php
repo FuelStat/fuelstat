@@ -38,7 +38,7 @@ $gruppenNamen = array_column($bauteilKatalog['groups'] ?? [], 'name', 'key') + [
         <input type="text" class="form-control" id="bauteil_neu" name="bauteil_neu" maxlength="40" placeholder="z. B. Dachträger, Wischerblätter">
     </div>
 </fieldset>
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
     var feld = document.getElementById('bauteileFeld');
     // Anteil-Feld nur bei angehaktem Bauteil

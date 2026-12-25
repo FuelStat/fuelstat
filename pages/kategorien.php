@@ -155,7 +155,7 @@ $felder = function (string $praefix, array $werte = []) use ($custom, $gruppen) 
                                 <button type="submit" class="btn btn-primary"><i class="fas fa-check me-1"></i>Speichern</button>
                             </form>
                             <form method="post" class="mt-3 pt-3 border-top d-flex flex-wrap align-items-end gap-2"
-                                  onsubmit="return confirm(<?= htmlspecialchars(json_encode('Kategorie „' . $k['name'] . '“ löschen? Vorhandene Einträge wandern in die gewählte Kategorie.', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);">
+                                  data-confirm="<?= htmlspecialchars('Kategorie „' . $k['name'] . '“ löschen? Vorhandene Einträge wandern in die gewählte Kategorie.') ?>">
                                 <input type="hidden" name="aktion" value="loeschen">
                                 <input type="hidden" name="id" value="<?= htmlspecialchars($k['id']) ?>">
                                 <input type="hidden" name="zurueck" value="<?= htmlspecialchars($zurueck) ?>">

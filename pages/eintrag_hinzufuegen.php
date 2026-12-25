@@ -303,7 +303,7 @@ $heute = (new DateTimeImmutable('now', new DateTimeZone('Europe/Berlin')))->form
 </div>
 
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'js/mengen-rechner.js')) ?>"></script>
-<script>
+<script nonce="<?= cspNonce() ?>">
 const fahrzeugKraftstoff = <?= json_encode($fahrzeugKraftstoff) ?>;
 let stationsArt = <?= json_encode($stationsArt) ?>;
 // Zuletzt bezahlter Strompreis je Ort (E-Auto und Plug-in-Hybrid: ändert sich selten, an der Wallbox praktisch nie)

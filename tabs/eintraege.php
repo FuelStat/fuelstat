@@ -119,7 +119,7 @@ $zeigeMonate = function () use ($eintraege, $monatsSummen, $artVon, $euro, $fuel
                 <?php endif; ?>
                 <li><hr class="dropdown-divider"></li>
                 <li>
-                  <form method="post" action="../pages/eintrag_loeschen.php" class="m-0" onsubmit="return confirm('Eintrag vom <?= htmlspecialchars(date('d.m.Y', strtotime($e['datum']))) ?> löschen?');">
+                  <form method="post" action="../pages/eintrag_loeschen.php" class="m-0" data-confirm="Eintrag vom <?= htmlspecialchars(date('d.m.Y', strtotime($e['datum']))) ?> löschen?">
                     <input type="hidden" name="id" value="<?= htmlspecialchars($e['id']) ?>">
                     <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
                     <input type="hidden" name="type" value="<?= $type ?>">
@@ -211,7 +211,7 @@ $filterArten = array_filter([
     </div>
     <form method="get" action="eintraege.php" class="d-flex">
       <input type="hidden" name="id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
-      <select name="jahr" class="form-select w-auto" aria-label="Jahr" onchange="this.form.submit()">
+      <select name="jahr" class="form-select w-auto" aria-label="Jahr" data-auto-submit>
         <option value="">Alle Jahre</option>
         <?php foreach ($jahrListe as $y): ?>
         <option value="<?= (int)$y ?>" <?= $jahr === (int)$y ? 'selected' : '' ?>><?= (int)$y ?></option>
@@ -240,7 +240,7 @@ $filterArten = array_filter([
         <?php endif; ?>
       </ul>
     </div>
-    <script>
+    <script nonce="<?= cspNonce() ?>">
       // Kurzweg aus Profil → Daten: #berichte öffnet das Menü
       if (location.hash === '#berichte') {
         document.addEventListener('DOMContentLoaded', function () {
@@ -262,7 +262,7 @@ $filterArten = array_filter([
   <div id="eintragListe" aria-busy="false"><?php $zeigeListe(); ?></div>
 </div>
 
-<script>
+<script nonce="<?= cspNonce() ?>">
 // Filter, Suche und "Weitere anzeigen" fragen den Server (#160); die Liste ersetzt bzw. ergänzt sich mit dessen HTML
 (function () {
   var bereich = document.querySelector('.eintraege-liste');

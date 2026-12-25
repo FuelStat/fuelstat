@@ -24,7 +24,7 @@
   </p>
   <button type="button" class="btn btn-primary btn-sm flex-shrink-0" id="cookieHinweisOk">Verstanden</button>
 </div>
-<script>
+<script nonce="<?= cspNonce() ?>">
   // Neuigkeiten (#111): Hinweis "neu", bis die aktuelle Version auf der Seite Neuigkeiten angesehen wurde.
   // Nur angemeldet und nur, wenn schon einmal eine frühere Version gesehen wurde (nicht bei der ersten Nutzung).
   (function () {
@@ -62,11 +62,12 @@
 
 <!-- Custom JS -->
 <script src="<?php echo htmlspecialchars($baseUrl); ?>js/script.js?v=<?= @filemtime(__DIR__ . '/../js/script.js') ?: 1 ?>"></script>
+<script src="<?php echo htmlspecialchars($baseUrl); ?>js/aktionen.js?v=<?= @filemtime(__DIR__ . '/../js/aktionen.js') ?: 1 ?>"></script>
 <script src="<?php echo htmlspecialchars($baseUrl); ?>js/passwort-hinweis.js?v=<?= @filemtime(__DIR__ . '/../js/passwort-hinweis.js') ?: 1 ?>" defer></script>
 <script src="<?php echo htmlspecialchars($baseUrl); ?>js/ziehen-neu-laden.js?v=<?= @filemtime(__DIR__ . '/../js/ziehen-neu-laden.js') ?: 1 ?>"></script>
 
 <!-- CSRF-Token in alle POST-Formulare einfügen (wird in includes/session.php geprüft) -->
-<script>
+<script nonce="<?= cspNonce() ?>">
   document.querySelectorAll('form').forEach(function (form) {
     if ((form.getAttribute('method') || '').toLowerCase() !== 'post' || form.querySelector('input[name="csrf_token"]')) return;
     var input = document.createElement('input');
@@ -88,7 +89,7 @@
 </script>
 
 <!-- Darkmode-Umschalter und Diagrammfarben -->
-<script>
+<script nonce="<?= cspNonce() ?>">
   (function () {
     var root = document.documentElement;
     var toggles = document.querySelectorAll('.theme-umschalter');
@@ -174,7 +175,7 @@
 
 <!-- Offline (#1): Der Service Worker zeigt ohne Verbindung den zuletzt geladenen Stand der Übersicht bzw. Fahrzeugseite
      und setzt data-offline-stand am <html>. Hier der Hinweis dazu; Formulare sind offline gesperrt. -->
-<script>
+<script nonce="<?= cspNonce() ?>">
   (function () {
     var stand = document.documentElement.getAttribute('data-offline-stand');
     if (!stand) return;
@@ -199,7 +200,7 @@
 </script>
 
 <!-- Service Worker for PWA -->
-<script>
+<script nonce="<?= cspNonce() ?>">
   // Zahl auf dem App-Symbol (Push, #136) gilt als gesehen, sobald die App offen ist
   if ('clearAppBadge' in navigator && document.visibilityState === 'visible') {
     navigator.clearAppBadge().catch(function () {});

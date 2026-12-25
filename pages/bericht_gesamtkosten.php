@@ -45,7 +45,7 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
 </head>
 <body class="p-4">
     <div class="no-print mb-4 d-flex gap-2">
-        <button class="btn btn-primary" onclick="window.print()">Drucken / als PDF speichern</button>
+        <button class="btn btn-primary" data-print>Drucken / als PDF speichern</button>
         <a class="btn btn-outline-secondary" href="../<?= htmlspecialchars(fahrzeugSeite('kosten', (string)($fahrzeug_id))) ?>">Zurück</a>
     </div>
 
@@ -101,5 +101,6 @@ $shareName = fn(string $k) => $k === 'wertverlust' ? 'Wertverlust' : ($gruppen[$
         <tfoot><tr><th colspan="3">Gesamtkosten</th><th class="text-end"><?= $f2($tco['total']) ?> €</th></tr></tfoot>
     </table>
     <p class="text-muted small">Berechnet von <?= appNameHtml() ?> aus den gebuchten Ausgaben (auch Leasing- und Finanzierungsraten) plus Wertverlust. Fehlen Kaufpreis oder Restwert bzw. Verkaufserlös, bleibt der Wertverlust unberücksichtigt.</p>
+<script src="../js/aktionen.js?v=<?= @filemtime(__DIR__ . '/../js/aktionen.js') ?: 1 ?>"></script>
 </body>
 </html>

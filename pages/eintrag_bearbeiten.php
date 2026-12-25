@@ -102,7 +102,7 @@ if ($type === 'entry') {
             <a href="<?= htmlspecialchars($zurueck) ?>" class="btn btn-outline-secondary btn-lg">Abbrechen</a>
         </div>
     </form>
-    <form method="post" action="eintrag_loeschen.php" onsubmit="return confirm(<?= htmlspecialchars(json_encode('Möchtest du diesen Eintrag (' . $artTitel . ') wirklich löschen?', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);" class="mt-4 mb-4">
+    <form method="post" action="eintrag_loeschen.php" data-confirm="<?= htmlspecialchars('Möchtest du diesen Eintrag (' . $artTitel . ') wirklich löschen?') ?>" class="mt-4 mb-4">
         <input type="hidden" name="id" value="<?= htmlspecialchars($eintrag_id) ?>">
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
         <input type="hidden" name="type" value="entry">
@@ -252,7 +252,7 @@ $bearbeitbar = isset($eintrag['filled_at']) && strtotime($eintrag['filled_at']) 
             <a href="../<?= htmlspecialchars(fahrzeugSeite('eintraege', (string)($fahrzeug_id))) ?>" class="btn btn-outline-secondary btn-lg">Abbrechen</a>
         </div>
     </form>
-    <form method="post" action="eintrag_loeschen.php" onsubmit="return confirm('Möchtest du diesen Eintrag wirklich löschen?');" class="mt-4 mb-4">
+    <form method="post" action="eintrag_loeschen.php" data-confirm="Möchtest du diesen Eintrag wirklich löschen?" class="mt-4 mb-4">
         <input type="hidden" name="id" value="<?= htmlspecialchars($eintrag_id) ?>">
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
         <input type="hidden" name="type" value="fillup">
@@ -261,7 +261,7 @@ $bearbeitbar = isset($eintrag['filled_at']) && strtotime($eintrag['filled_at']) 
 </div>
 
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'js/mengen-rechner.js')) ?>"></script>
-<script>
+<script nonce="<?= cspNonce() ?>">
 // Menge × Preis = Gesamtpreis: beim Bearbeiten gelten Menge und Gesamtpreis als eingetragen, der Preis pro Einheit
 // als daraus berechnet. Ändert man den Preis selbst, bleibt er stehen; passt dann etwas nicht zusammen, gibt es einen Hinweis (#94).
 window.addEventListener('DOMContentLoaded', () => {

@@ -37,7 +37,7 @@ $heute = date('Y-m-d');
         </form>
     </div>
 </div>
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
   var auswahl = document.getElementById('fzStatus');
   function zeige() {

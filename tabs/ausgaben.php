@@ -160,7 +160,7 @@ $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jah
         <input type="hidden" name="id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
         <input type="hidden" name="teil" value="kosten">
         <h3 class="h5 mb-0">Ausgaben <?= htmlspecialchars($zeitraumText) ?></h3>
-        <select name="jahr" class="form-select w-auto" aria-label="Zeitraum" onchange="this.form.submit()">
+        <select name="jahr" class="form-select w-auto" aria-label="Zeitraum" data-auto-submit>
             <option value="">Alle Jahre</option>
             <?php foreach ($jahre as $j): ?>
                 <option value="<?= $j ?>" <?= $selectedYear === $j ? 'selected' : '' ?>><?= $j ?></option>
@@ -353,7 +353,7 @@ $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jah
 
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'vendor/chartjs/chart.umd.min.js')) ?>"></script>
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'js/diagramm-text.js')) ?>"></script>
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
     if (!window.Chart) return;
     var zahl = function (wert, stellen) { return Number(wert).toLocaleString('de-DE', { minimumFractionDigits: stellen, maximumFractionDigits: stellen }); };

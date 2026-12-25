@@ -109,12 +109,12 @@ $bearbeitenUrl = '../pages/fahrzeug_bearbeiten.php?id=' . urlencode($fahrzeug_id
                     <form method="post" action="<?= $teilenUrl ?>" class="d-flex gap-2 m-0">
                         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
                         <input type="hidden" name="user_id" value="<?= htmlspecialchars((string)$m['user_id']) ?>">
-                        <select name="role" class="form-select form-select-sm w-auto" aria-label="Rolle von <?= htmlspecialchars((string)$m['name']) ?>" onchange="this.form.aktion.value='rolle'; this.form.submit()">
+                        <select name="role" class="form-select form-select-sm w-auto" aria-label="Rolle von <?= htmlspecialchars((string)$m['name']) ?>" data-auto-submit data-set-aktion="rolle">
                             <option value="editor" <?= $m['role'] === 'editor' ? 'selected' : '' ?>>Mitfahrer</option>
                             <option value="viewer" <?= $m['role'] === 'viewer' ? 'selected' : '' ?>>Nur ansehen</option>
                         </select>
                         <input type="hidden" name="aktion" value="entfernen">
-                        <button type="submit" class="btn btn-sm btn-outline-danger" onclick="this.form.aktion.value='entfernen'; return confirm('Zugriff entziehen? Bereits erfasste Einträge bleiben beim Fahrzeug.');" aria-label="Entfernen"><i class="fas fa-user-minus"></i></button>
+                        <button type="submit" class="btn btn-sm btn-outline-danger" data-set-aktion="entfernen" data-confirm="Zugriff entziehen? Bereits erfasste Einträge bleiben beim Fahrzeug." aria-label="Entfernen"><i class="fas fa-user-minus"></i></button>
                     </form>
                     <?php else: ?>
                     <span class="badge text-bg-secondary"><?= $rollenNamen[$m['role']] ?? $m['role'] ?></span>
@@ -155,7 +155,7 @@ $bearbeitenUrl = '../pages/fahrzeug_bearbeiten.php?id=' . urlencode($fahrzeug_id
                 <div class="col-12 form-text">Mitfahrer sehen alles und erfassen Tank-/Ladevorgänge und Ausgaben; ändern können sie nur ihre eigenen Einträge. Die Einladung gilt 14 Tage und lässt sich nur mit genau dieser E-Mail-Adresse annehmen.</div>
             </form>
             <?php else: ?>
-            <form method="post" action="<?= $teilenUrl ?>" class="m-0" onsubmit="return confirm('Dieses Fahrzeug verlassen? Deine Einträge bleiben beim Fahrzeug.');">
+            <form method="post" action="<?= $teilenUrl ?>" class="m-0" data-confirm="Dieses Fahrzeug verlassen? Deine Einträge bleiben beim Fahrzeug.">
                 <input type="hidden" name="aktion" value="verlassen">
                 <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
                 <button type="submit" class="btn btn-outline-danger"><i class="fas fa-right-from-bracket me-1"></i>Fahrzeug verlassen</button>
@@ -177,7 +177,7 @@ $bearbeitenUrl = '../pages/fahrzeug_bearbeiten.php?id=' . urlencode($fahrzeug_id
                 <p class="small text-body-secondary mb-0">Löscht das Fahrzeug mit allen <?= $begriffe['vorgaengen'] ?>, Ausgaben und Bildern endgültig.</p>
             </div>
             <form method="post" action="../pages/fahrzeug_loeschen.php" class="m-0"
-                  onsubmit="return confirm(<?= htmlspecialchars(json_encode('„' . ($fahrzeug['name'] ?? 'Fahrzeug') . '“ mit allen Einträgen endgültig löschen?'), ENT_QUOTES) ?>);">
+                  data-confirm="<?= htmlspecialchars('„' . ($fahrzeug['name'] ?? 'Fahrzeug') . '“ mit allen Einträgen endgültig löschen?') ?>">
                 <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
                 <button type="submit" class="btn btn-outline-danger"><i class="fas fa-trash-alt me-1"></i>Löschen</button>
             </form>

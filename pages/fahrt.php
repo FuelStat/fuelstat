@@ -115,7 +115,7 @@ include '../includes/header.php';
           <button type="submit" class="btn btn-primary"><i class="fas fa-check me-1"></i>Speichern</button>
           <a href="<?= htmlspecialchars($zurueck) ?>" class="btn btn-outline-secondary">Abbrechen</a>
           <?php if ($fahrtId): ?>
-          <button type="submit" name="aktion" value="loeschen" class="btn btn-outline-danger ms-auto" formnovalidate onclick="return confirm('Fahrt löschen?');"><i class="fas fa-trash me-1"></i>Löschen</button>
+          <button type="submit" name="aktion" value="loeschen" class="btn btn-outline-danger ms-auto" formnovalidate data-confirm="Fahrt löschen?"><i class="fas fa-trash me-1"></i>Löschen</button>
           <?php endif; ?>
         </div>
       </div></form>

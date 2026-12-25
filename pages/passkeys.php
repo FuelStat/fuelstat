@@ -82,7 +82,7 @@ include '../includes/header.php';
                                     <div class="text-truncate"><?= htmlspecialchars($name) ?></div>
                                     <div class="fs-label"><?= htmlspecialchars(implode(' · ', $info)) ?></div>
                                 </div>
-                                <form method="post" class="flex-shrink-0" onsubmit="return confirm('Diesen Passkey entfernen? Du kannst dich damit dann nicht mehr anmelden.');">
+                                <form method="post" class="flex-shrink-0" data-confirm="Diesen Passkey entfernen? Du kannst dich damit dann nicht mehr anmelden.">
                                     <input type="hidden" name="aktion" value="entfernen">
                                     <input type="hidden" name="id" value="<?= htmlspecialchars((string)$p['id']) ?>">
                                     <button type="submit" class="btn btn-sm btn-secondary" aria-label="<?= htmlspecialchars('„' . $name . '“ entfernen') ?>">Entfernen</button>

@@ -7,6 +7,14 @@
 - [Start](https://biazu.de/): Funktionen und häufige Fragen
 - [Registrieren](https://biazu.de/pages/register.php): kostenloses Konto
 - [Neuigkeiten](https://biazu.de/pages/neuigkeiten.php): Änderungen je Version
+- [Über Biazu](https://biazu.de/pages/ueber.php): wer dahintersteht, offener Quellcode, Kosten
+
+## Ratgeber
+
+- [Verbrauch richtig berechnen](https://biazu.de/pages/ratgeber-verbrauch.php): Volltank-Methode, Teilbetankungen, Lücken
+- [E-Auto: Kosten pro 100 km](https://biazu.de/pages/ratgeber-e-auto-kosten.php): Verbrauch, Strompreis, Ladeverluste
+- [Plug-in-Hybrid](https://biazu.de/pages/ratgeber-plug-in-hybrid.php): Energiekosten über Kraftstoff und Strom
+- [Kosten pro Kilometer](https://biazu.de/pages/ratgeber-kosten-pro-km.php): alle Kosten inklusive Wertverlust
 - [Datenschutz](https://biazu.de/pages/datenschutz.php)
 - [Impressum](https://biazu.de/pages/impressum.php)
 

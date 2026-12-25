@@ -8,6 +8,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ### Neu
 - Budget und Prognose je Fahrzeug: Leg fest, was das Auto im Monat kosten darf, gesamt oder je Kostengruppe. Unter Statistik → Kosten siehst du, ob du im Rahmen bleibst und womit bis Jahresende zu rechnen ist, mit Tanken nach Jahreszeit, Versicherung, Steuer, TÜV und fälligen Wartungen. Der Monatsbericht nennt den Stand (#80).
+- Ratgeber: Verbrauch richtig berechnen, Stromkosten des E-Autos pro 100 km, Plug-in-Hybrid und die echten Kosten pro Kilometer, jeweils mit Rechenbeispielen. Dazu eine Seite „Über Biazu“. Beides ist in der Fußzeile verlinkt (#247).
 
 ### Verbessert
 - Du kannst Seiten jetzt mit zwei Fingern vergrößern, auch in der installierten App.

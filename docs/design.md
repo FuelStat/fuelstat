@@ -517,6 +517,7 @@ siehe 1.1. Fachwörter nur aus dem Glossar.
 | Passwort, Zwei-Faktor, Passkeys, Geräte | Profil → Konto | |
 | Benachrichtigungen | Profil → Benachrichtigungen | |
 | Neuigkeiten, Feedback, Rechtliches | Profil → Über | Fußzeile (Web) |
+| Ratgeber, „Über {App}“ (öffentlich, #247) | Fußzeile (Web) | Start ohne Anmeldung (Häufige Fragen) |
 
 Ein Inhalt, der hier fehlt, bekommt vor der Umsetzung eine Zeile in dieser Tabelle. Der Pull-Request nennt sie.
 

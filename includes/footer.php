@@ -5,6 +5,8 @@
 <footer class="seitenfuss">
   &copy; <?php echo date('Y'); ?> Mario Caraggiu
   <span class="seitenfuss-links">
+    <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/ratgeber.php">Ratgeber</a>
+    <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/ueber.php">Über <?= appNameHtml() ?></a>
     <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/impressum.php">Impressum</a>
     <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/datenschutz.php">Datenschutz</a>
     <a href="<?php echo htmlspecialchars($baseUrl); ?>pages/nutzungsbedingungen.php">Nutzungsbedingungen</a>

@@ -186,6 +186,12 @@ $seitenInfo = [
     'register.php'             => ['Registrieren', null],
     'datenschutz.php'          => ['Datenschutz', null],
     'impressum.php'            => ['Impressum', null],
+    'ueber.php'                => ['Über ' . APP_NAME, null],
+    'ratgeber.php'             => ['Ratgeber', null],
+    'ratgeber-verbrauch.php'   => ['Verbrauch berechnen', 'pages/ratgeber.php'],
+    'ratgeber-e-auto-kosten.php' => ['E-Auto: Kosten pro 100 km', 'pages/ratgeber.php'],
+    'ratgeber-plug-in-hybrid.php' => ['Plug-in-Hybrid', 'pages/ratgeber.php'],
+    'ratgeber-kosten-pro-km.php' => ['Kosten pro Kilometer', 'pages/ratgeber.php'],
     'fehler.php'               => ['Seite nicht gefunden', null],
 ];
 // Titel in der mobilen Kopfleiste (angemeldet); der Titel des Dokuments gilt immer (docs/design.md §11: „Seite – App“,
@@ -240,8 +246,10 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
     $seoPfad = ($skript === 'index.php' && basename(dirname($_SERVER['SCRIPT_FILENAME'] ?? '')) !== 'pages') ? '' : 'pages/' . $skript;
     $seoOeffentlich = !$angemeldet;
     $seoTitelStart = seoOeffentlicheSeiten()[''][0];
+    // Eigener Titel einer öffentlichen Seite (Ratgeber: die Frage als Titel, #247), sonst „Seite – App“
+    $seoTitelSeite = $seoPfad !== '' ? (seoOeffentlicheSeiten()[$seoPfad][0] ?? null) : null;
     ?>
-    <title><?= htmlspecialchars($titelText = ($seoPfad === '' && $seoOeffentlich) ? $seoTitelStart : ($dokumentTitel !== null ? $dokumentTitel . ' – ' : '') . APP_NAME) ?></title>
+    <title><?= htmlspecialchars($titelText = ($seoPfad === '' && $seoOeffentlich) ? $seoTitelStart : ($seoTitelSeite ?? (($dokumentTitel !== null ? $dokumentTitel . ' – ' : '') . APP_NAME))) ?></title>
     <?= seoKopf($seoPfad, $seoOeffentlich, $baseUrl, $titelText) ?>
 
     <!-- Apple Information and PWA-Function -->

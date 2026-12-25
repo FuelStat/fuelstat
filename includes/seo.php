@@ -6,6 +6,19 @@
 
 require_once __DIR__ . '/marke.php';
 
+if (!function_exists('seoRatgeberSeiten')) {
+    /** Ratgeber-Artikel (#247) als öffentliche Seiten: Titel des Dokuments aus Artikel und App wie in <title> üblich */
+    function seoRatgeberSeiten(): array
+    {
+        require_once __DIR__ . '/ratgeber.php';
+        $seiten = [];
+        foreach (ratgeberArtikel() as $slug => [$titel, $beschreibung]) {
+            $seiten['pages/ratgeber-' . $slug . '.php'] = [$titel . " \u{2013} " . APP_NAME, $beschreibung];
+        }
+        return $seiten;
+    }
+}
+
 if (!function_exists('seoOeffentlicheSeiten')) {
     /**
      * Öffentliche Seiten: Pfad relativ zur Basis => [Titel des Dokuments oder null für den Standard, Beschreibung].
@@ -31,10 +44,12 @@ if (!function_exists('seoOeffentlicheSeiten')) {
                 null,
                 "Neuigkeiten in $app: was sich mit jeder Version ändert, neue Funktionen und Verbesserungen.",
             ],
+            'pages/ueber.php' => ["Über $app", "Über $app: wer dahintersteht, was $app anders macht, offener Quellcode (AGPL) und was es kostet."],
+            'pages/ratgeber.php' => [null, "Ratgeber von $app: Verbrauch richtig berechnen, Stromkosten des E-Autos, Plug-in-Hybrid und die echten Kosten pro Kilometer."],
             'pages/datenschutz.php' => [null, "Wie $app mit deinen Daten umgeht: kein Tracking, keine Werbung, Daten nur für dein Konto."],
             'pages/impressum.php' => [null, "Impressum von $app: Anbieter, Kontakt und Verantwortlicher für die Inhalte."],
             'pages/nutzungsbedingungen.php' => [null, "Nutzungsbedingungen von $app: was gilt, wenn du die App nutzt."],
-        ];
+        ] + seoRatgeberSeiten();
     }
 }
 

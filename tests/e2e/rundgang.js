@@ -114,6 +114,8 @@ async function pruefeSeite(page, wo, { axe = true, breite = true } = {}) {
 function beobachte(page, wo) {
   page.on('console', (m) => {
     const t = m.text();
+    // Offline antwortet der Service Worker für Bilder und Nachladen absichtlich mit 503
+    if (/offline/.test(wo()) && /status of 503|ERR_INTERNET_DISCONNECTED/.test(t)) return;
     if (m.type() === 'error' && !/favicon|ERR_INTERNET_DISCONNECTED|net::ERR_ABORTED/.test(t) && !/status of 404/.test(t)) melde(wo(), 'Konsole: ' + t.slice(0, 200));
   });
   page.on('pageerror', (e) => melde(wo(), 'JS-Fehler: ' + e.message.slice(0, 200)));
@@ -366,13 +368,127 @@ async function ablaeufe2(browser, d) {
   await ctx.close();
 }
 
+// Formulare, Import, Export, Filter und offline (#230)
+async function ablaeufe3(browser, d) {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await ctx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+  const page = await ctx.newPage();
+  let wo = 'Ablauf';
+  beobachte(page, () => wo);
+  const pruefe = (w, ok, was) => { if (!ok) melde(w, was); geprueft.push(w); };
+  const t = d.besitzer.token;
+  await anmelden(page, d.besitzer);
+
+  // Fahrzeug mit dem Assistenten anlegen
+  wo = 'Ablauf Fahrzeug anlegen';
+  const name = 'Assistent ' + zufall();
+  await page.goto(BASE + 'pages/fahrzeug_hinzufuegen.php');
+  await page.fill('#name', name);
+  await page.click('#btnWeiter'); // Schritt 2: Technik
+  await page.selectOption('#fuelType', 'diesel');
+  await page.click('#btnWeiter'); // Schritt 3: Kauf und Termine
+  await page.click('#btnWeiter'); // Schritt 4: Bild
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  const fz = (await api('GET', '/vehicles?per_page=100&page=1', { token: t })).data.find((v) => v.name === name);
+  pruefe(wo, fz && fz.fuel_type === 'diesel', `Fahrzeug „${name}“ nicht angelegt`);
+  if (!fz) { await ctx.close(); return; }
+
+  // Bearbeiten
+  wo = 'Ablauf Fahrzeug bearbeiten';
+  await page.goto(BASE + `pages/fahrzeug_bearbeiten.php?id=${fz.id}`);
+  await page.fill('#brand', 'Testmarke');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  pruefe(wo, (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand === 'Testmarke', 'Marke nicht gespeichert');
+
+  const anzahl = async (pfad) => (await api('GET', `/vehicles/${fz.id}/${pfad}?per_page=1&page=1`, { token: t })).pagination.total;
+
+  // Ausgabe, Fahrt, Kilometerstand über das Formular
+  wo = 'Ablauf Ausgabe erfassen';
+  let vorher = await anzahl('entries');
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${fz.id}&art=ausgabe`);
+  await page.selectOption('#kategorie', 'Werkstatt');
+  await page.fill('#kosten_other', '99.90');
+  await page.fill('#beschreibung', 'Ölwechsel im Rundgang');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  pruefe(wo, (await anzahl('entries')) === vorher + 1, 'Ausgabe nicht gespeichert');
+
+  wo = 'Ablauf Fahrt erfassen';
+  vorher = await anzahl('trips');
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${fz.id}&art=fahrt`);
+  await page.fill('#tachostand', '1025');
+  await page.fill('#startort', 'Zuhause');
+  await page.fill('#zielort', 'Werkstatt');
+  await page.fill('#gefahrene_km', '25');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  pruefe(wo, (await anzahl('trips')) === vorher + 1, 'Fahrt nicht gespeichert');
+
+  wo = 'Ablauf Kilometerstand erfassen';
+  vorher = await anzahl('entries');
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${fz.id}&art=km`);
+  await page.fill('#tachostand', '1100');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  pruefe(wo, (await anzahl('entries')) === vorher + 1, 'Kilometerstand nicht gespeichert');
+
+  // Import im Browser: Datei, Zuordnung mit Vorschau, importieren
+  wo = 'Ablauf CSV-Import';
+  vorher = await anzahl('fillups');
+  const csv = '\ufeffDatum;Kategorie;Tachostand (km);Menge (l);Kosten (EUR);Vollgetankt;Ort/Anbieter;Beschreibung\r\n'
+    + '01.10.2026;Tankfüllung;2000;45,00;76,50;ja;Aral;\r\n02.11.2026;Tankfüllung;2650;42,00;71,40;ja;Shell;\r\n';
+  await page.goto(BASE + `pages/import.php?id=${fz.id}`);
+  await page.setInputFiles('#csv', { name: 'rundgang.csv', mimeType: 'text/csv', buffer: Buffer.from(csv, 'utf8') });
+  await Promise.all([page.waitForNavigation(), page.click('form[enctype] button[type=submit]')]);
+  const vorschau = await page.locator('button[value=importieren]').count();
+  pruefe(wo + ' Vorschau', vorschau === 1, 'keine Vorschau mit „Importieren“');
+  if (vorschau) {
+    await Promise.all([page.waitForNavigation(), page.click('button[value=importieren]')]);
+    pruefe(wo, (await anzahl('fillups')) === vorher + 2, `nach dem Import ${await anzahl('fillups')} statt ${vorher + 2} Tankfüllungen`);
+  }
+
+  // Export: CSV mit Kopfzeile und den importierten Zeilen
+  wo = 'Ablauf CSV-Export';
+  const exp = await page.request.get(BASE + `pages/export.php?id=${fz.id}`);
+  const text = await exp.text();
+  pruefe(wo, exp.status() === 200 && /csv/.test(exp.headers()['content-type'] || '') && text.includes('Datum') && text.includes('Aral'), `Status ${exp.status()}, ${exp.headers()['content-type']}`);
+
+  // Filter nach Art in Einträge
+  wo = 'Ablauf Filter Einträge';
+  await page.goto(BASE + `pages/eintraege.php?id=${fz.id}`);
+  const chips = page.locator('#artFilter .chip[data-art]:not([data-art=""])');
+  if (await chips.count()) {
+    const art = await chips.first().getAttribute('data-art');
+    await chips.first().click();
+    await page.waitForTimeout(800);
+    const arten = await page.locator('#eintragListe .eintrag-zeile').evaluateAll((els) => els.filter((e) => e.offsetParent !== null).map((e) => e.dataset.art));
+    pruefe(wo, arten.length > 0 && arten.every((a) => a === art), `Filter „${art}“ zeigt ${JSON.stringify(arten)}`);
+  } else pruefe(wo, false, 'keine Filter-Chips');
+
+  // Offline: gemerkte Seite mit Hinweis, andere Seite „Keine Verbindung“
+  wo = 'Ablauf offline';
+  await page.goto(BASE + `pages/eintraege.php?id=${fz.id}`);
+  await page.evaluate(() => navigator.serviceWorker && navigator.serviceWorker.ready);
+  await page.reload();
+  await page.waitForTimeout(500);
+  await ctx.setOffline(true);
+  await page.reload().catch(() => {});
+  const stand = await page.evaluate(() => document.documentElement.getAttribute('data-offline-stand')).catch(() => null);
+  pruefe(wo + ' gemerkte Seite', !!stand, 'Einträge offline nicht aus dem Speicher');
+  await page.goto(BASE + 'pages/kategorien.php').catch(() => {});
+  pruefe(wo + ' andere Seite', /Keine Verbindung/.test(await page.content()), 'keine Offline-Seite');
+  await ctx.setOffline(false);
+
+  await api('DELETE', `/vehicles/${fz.id}`, { token: t });
+  await ctx.close();
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     const d = await testdaten();
-    await rundgang(browser, d);
-    await ablaeufe(browser, d);
-    await ablaeufe2(browser, d);
+    // NUR=ablaeufe3 (kommagetrennt) führt nur einzelne Teile aus, zum schnellen Prüfen beim Entwickeln
+    const nur = (process.env.NUR || '').split(',').filter(Boolean);
+    for (const [n, f] of Object.entries({ rundgang, ablaeufe, ablaeufe2, ablaeufe3 })) {
+      if (!nur.length || nur.includes(n)) await f(browser, d);
+    }
   } catch (e) {
     melde('Rundgang', 'abgebrochen: ' + (e.stack || e.message).slice(0, 500));
   } finally {

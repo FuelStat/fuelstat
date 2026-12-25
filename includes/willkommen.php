@@ -118,6 +118,7 @@ $funktionen = [
             <p class="px-3 pb-3 mb-0 text-body-secondary"><?= htmlspecialchars($antwort) ?></p>
         </details>
         <?php endforeach; ?>
+        <p class="text-center mt-3 mb-0">Mehr im <a href="<?= htmlspecialchars($baseUrl) ?>pages/ratgeber.php">Ratgeber</a>: Verbrauch berechnen, Stromkosten des E-Autos, Kosten pro Kilometer.</p>
     </div>
 </section>
 

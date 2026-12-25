@@ -2201,3 +2201,13 @@ details > summary {
 .schritte li.erledigt .schritt-nr { border-color: var(--fs-brand); color: var(--fs-brand); }
 .schritte li.erledigt + li::before,
 .schritte li.erledigt + li.aktuell::before { border-top-color: var(--fs-brand); }
+
+/* Ratgeber (#247): Lesebreite, Kurzantwort hervorgehoben */
+.ratgeber { max-width: 46rem; }
+.ratgeber-antwort {
+    background: var(--fs-card-tint);
+    border-radius: var(--fs-radius-tile);
+    padding: var(--fs-space-m);
+}
+.ratgeber-antwort p:last-child { margin-bottom: 0; }
+.ratgeber table caption { caption-side: top; font: var(--fs-font-label); color: var(--fs-text-secondary); }

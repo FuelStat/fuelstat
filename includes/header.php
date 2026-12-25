@@ -266,7 +266,7 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
 
 
     <!-- Darkmode: gespeicherte Wahl, sonst Systemeinstellung (vor dem CSS, damit nichts aufblitzt) -->
-    <script>
+    <script nonce="<?= cspNonce() ?>">
       (function () {
         // Umbenennung (#207): Werte unter den alten Schlüsseln übernehmen, bevor irgendetwas sie liest
         try {

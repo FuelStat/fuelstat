@@ -73,7 +73,7 @@ $datumText = fn(?string $d) => $d ? (int)substr($d, 8, 2) . '. ' . $monate[(int)
         Fehler gefunden oder eine Idee? <a href="feedback.php">Feedback senden</a>.
     </p>
 </div>
-<script>
+<script nonce="<?= cspNonce() ?>">
   // Gesehen merken: der Hinweis "neu" bei Neuigkeiten verschwindet bis zur nächsten Version
   try { localStorage.setItem('biazu-version-gesehen', <?= json_encode($version) ?>); } catch (e) {}
 </script>

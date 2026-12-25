@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/csp.php';
 /**
  * Hilfsfunktionen für die Ausgabe von API-Daten im bisherigen Anzeigeformat.
  * Stellt z.B. zusammengeführte Einträge (Fillups + Entries) und Stats bereit.
@@ -1022,7 +1023,7 @@ function appKnopf(string $pfad, string $text, array $query = [], string $klassen
     $ziel = 'fuelstat://' . $pfad . '?' . http_build_query($query + ['server' => rtrim((string)$baseUrl, '/')]);
     return '<a class="' . htmlspecialchars($klassen) . ' d-none" data-nur-ios href="' . htmlspecialchars($ziel) . '">'
         . '<i class="fas fa-mobile-screen" aria-hidden="true"></i>' . htmlspecialchars($text) . '</a>'
-        . '<script>(function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);'
+        . '<script nonce="' . htmlspecialchars(cspNonce()) . '">(function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);'
         . 'if(!ios)return;var zeigen=function(){document.querySelectorAll("[data-nur-ios]").forEach(function(a){a.classList.remove("d-none");});};'
         . 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",zeigen);else zeigen();})();</script>';
 }

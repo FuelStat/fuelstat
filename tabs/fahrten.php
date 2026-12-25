@@ -98,7 +98,7 @@ if ($nurZeilen) {
     <form method="get" action="fahrten.php" class="d-flex gap-2">
       <input type="hidden" name="id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
       <?php if ($fahrtZweck !== null): ?><input type="hidden" name="fzweck" value="<?= htmlspecialchars($fahrtZweck) ?>"><?php endif; ?>
-      <select name="fjahr" class="form-select w-auto" aria-label="Jahr" onchange="this.form.submit()">
+      <select name="fjahr" class="form-select w-auto" aria-label="Jahr" data-auto-submit>
         <option value="">Alle Jahre</option>
         <?php foreach ($alleJahre as $y): ?><option value="<?= $y ?>" <?= $fahrtJahr === $y ? 'selected' : '' ?>><?= $y ?></option><?php endforeach; ?>
       </select>
@@ -211,7 +211,7 @@ if ($nurZeilen) {
   <?php endif; ?>
 </div>
 
-<script>
+<script nonce="<?= cspNonce() ?>">
 // „Weitere Fahrten anzeigen“ holt die nächste Seite vom Server (#160); Monate, die schon da sind, bekommen die Zeilen dazu
 (function () {
   var bereich = document.querySelector('.fahrten-liste');

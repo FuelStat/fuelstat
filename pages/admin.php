@@ -146,7 +146,7 @@ include '../includes/header.php';
     <?php endif; ?>
     <!-- Tarif für mehrere Benutzer: Häkchen in der Tabelle setzen, dann hier Tarif wählen -->
     <form method="post" id="tarifSammel" class="d-flex flex-wrap gap-2 align-items-center mb-3 p-2 rounded bg-body-tertiary"
-          onsubmit="return confirm('Tarif für ' + document.querySelectorAll('.tarif-auswahl:checked').length + ' Benutzer setzen?');">
+          data-confirm="Tarif für {anzahl} Benutzer setzen?" data-confirm-anzahl=".tarif-auswahl:checked">
         <input type="hidden" name="aktion" value="tarif_sammel">
         <span class="small text-body-secondary">Tarif für <strong id="tarifAnzahl">0</strong> ausgewählte Benutzer:</span>
         <select name="plan" class="form-select form-select-sm w-auto" aria-label="Tarif für ausgewählte Benutzer">
@@ -162,7 +162,7 @@ include '../includes/header.php';
     </form>
     <form method="get" class="d-flex flex-wrap gap-2 align-items-center mb-2" role="search" aria-label="Benutzer filtern">
         <label class="small" for="aktivFilter">Aktiv in den letzten</label>
-        <select id="aktivFilter" name="aktiv" class="form-select form-select-sm w-auto" onchange="this.form.submit()">
+        <select id="aktivFilter" name="aktiv" class="form-select form-select-sm w-auto" data-auto-submit>
             <option value="">allen Zeiten</option>
             <?php foreach ([1, 3, 7, 14, 30, 90] as $t): ?>
                 <option value="<?= $t ?>" <?= $aktivTage === $t ? 'selected' : '' ?>><?= $t === 1 ? '24 Stunden' : $t . ' Tagen' ?></option>
@@ -214,7 +214,7 @@ include '../includes/header.php';
                             <input type="hidden" name="aktion" value="beta">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
                             <input type="hidden" name="wert" value="<?= empty($u['beta_tester']) ? '1' : '' ?>">
-                            <input class="form-check-input" type="checkbox" role="switch" aria-label="Beta-Tester" onchange="this.form.submit()" <?= !empty($u['beta_tester']) ? 'checked' : '' ?>>
+                            <input class="form-check-input" type="checkbox" role="switch" aria-label="Beta-Tester" data-auto-submit <?= !empty($u['beta_tester']) ? 'checked' : '' ?>>
                         </form>
                     </td>
                     <td>
@@ -222,23 +222,23 @@ include '../includes/header.php';
                             <input type="hidden" name="aktion" value="tarif">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
                             <!-- Speichert direkt beim Ändern -->
-                            <select name="plan" class="form-select form-select-sm w-auto" aria-label="Tarif" onchange="this.form.submit()">
+                            <select name="plan" class="form-select form-select-sm w-auto" aria-label="Tarif" data-auto-submit>
                                 <?php foreach (tarifNamen() as $wert => $name): ?>
                                     <option value="<?= $wert ?>" <?= ($u['plan'] ?? 'free') === $wert ? 'selected' : '' ?>><?= $name ?></option>
                                 <?php endforeach; ?>
                             </select>
                             <input type="date" name="plan_until" class="form-control form-control-sm w-auto" aria-label="Tarif gültig bis (leer = unbefristet)" title="Gültig bis (leer = unbefristet)"
-                                   value="<?= !empty($u['plan_until']) ? htmlspecialchars(date('Y-m-d', strtotime($u['plan_until']))) : '' ?>" onchange="this.form.submit()">
+                                   value="<?= !empty($u['plan_until']) ? htmlspecialchars(date('Y-m-d', strtotime($u['plan_until']))) : '' ?>" data-auto-submit>
                         </form>
                     </td>
                     <td><?= isset($u['created_at']) ? date('d.m.Y', strtotime($u['created_at'])) : '' ?></td>
                     <td class="text-end">
                         <?php if (!$istIch): ?>
-                        <form method="post" class="d-inline" onsubmit="return confirm('Diesen Benutzer auf allen Geräten abmelden?');">
+                        <form method="post" class="d-inline" data-confirm="Diesen Benutzer auf allen Geräten abmelden?">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
                             <button name="aktion" value="abmelden" class="btn btn-sm btn-outline-secondary" title="Abmelden"><i class="fas fa-sign-out-alt"></i></button>
                         </form>
-                        <form method="post" class="d-inline" onsubmit="return confirm('Benutzer <?= htmlspecialchars(addslashes($u['email'] ?? '')) ?> mit allen Daten löschen?');">
+                        <form method="post" class="d-inline" data-confirm="Benutzer <?= htmlspecialchars($u['email'] ?? '') ?> mit allen Daten löschen?">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
                             <button name="aktion" value="loeschen" class="btn btn-sm btn-outline-danger" title="Löschen"><i class="fas fa-trash"></i></button>
                         </form>
@@ -384,7 +384,7 @@ include '../includes/header.php';
         <?php endforeach; ?>
     </div>
 </div>
-<script>
+<script nonce="<?= cspNonce() ?>">
 // Auswahl für "Tarif setzen": Zähler, Knopf und "Alle auswählen"
 (function () {
   var alle = document.getElementById('tarifAlle');

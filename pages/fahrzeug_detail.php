@@ -43,7 +43,7 @@ header('Cache-Control: no-store');
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Weiterleitung – <?= appNameHtml() ?></title>
-<script>
+<script nonce="<?= cspNonce() ?>">
   (function () {
     var ziele = <?= json_encode($ziele, JSON_UNESCAPED_SLASHES) ?>;
     location.replace(ziele[location.hash] || <?= json_encode($standard, JSON_UNESCAPED_SLASHES) ?>);

@@ -50,7 +50,8 @@ server {
     gzip_types text/css application/javascript text/javascript application/json application/manifest+json
                image/svg+xml text/plain text/xml application/xml text/csv;
 
-    # Sicherheits-Header (gelten für alle Antworten ohne eigenes add_header)
+    # Sicherheits-Header (gelten für alle Antworten ohne eigenes add_header). Keine Content-Security-Policy hier: die setzt
+    # PHP je Seite mit Nonce (includes/csp.php, #199); eine zweite aus nginx würde zusätzlich gelten und Skripte sperren.
     add_header X-Content-Type-Options "nosniff" always;
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header Referrer-Policy "strict-origin-when-cross-origin" always;

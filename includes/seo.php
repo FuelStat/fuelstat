@@ -137,7 +137,8 @@ if (!function_exists('seoStrukturDaten')) {
             ];
         }
         $json = json_encode($daten, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP);
-        return '<script type="application/ld+json">' . $json . '</script>' . "\n";
+        require_once __DIR__ . '/csp.php';
+        return '<script type="application/ld+json" nonce="' . htmlspecialchars(cspNonce()) . '">' . $json . '</script>' . "\n";
     }
 }
 

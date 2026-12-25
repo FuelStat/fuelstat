@@ -134,7 +134,7 @@ $serviceUrl = '../pages/service_speichern.php';
                 <?php foreach ($eigene as $p): ?>
                 <li class="d-flex align-items-center justify-content-between gap-2 py-1">
                     <span><?= htmlspecialchars($p['name']) ?></span>
-                    <form method="post" action="<?= htmlspecialchars($serviceUrl) ?>" class="m-0" onsubmit="return confirm(<?= htmlspecialchars(json_encode('„' . $p['name'] . '“ entfernen? Es verschwindet von allen Einträgen, die Einträge bleiben.', JSON_UNESCAPED_UNICODE), ENT_QUOTES) ?>);">
+                    <form method="post" action="<?= htmlspecialchars($serviceUrl) ?>" class="m-0" data-confirm="<?= htmlspecialchars('„' . $p['name'] . '“ entfernen? Es verschwindet von allen Einträgen, die Einträge bleiben.') ?>">
                         <input type="hidden" name="aktion" value="bauteil_loeschen">
                         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
                         <input type="hidden" name="teil_id" value="<?= htmlspecialchars((string)$p['id']) ?>">

@@ -195,7 +195,7 @@ try {
     </div>
 </div>
 
-<script>
+<script nonce="<?= cspNonce() ?>">
 // Formular nur einmal abschicken (Handy: Enter auf der Tastatur + Tipp auf den Button)
 document.querySelectorAll('form[method="post"]').forEach(form => {
     form.addEventListener('submit', event => {

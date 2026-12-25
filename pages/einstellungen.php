@@ -160,7 +160,7 @@ include '../includes/header.php';
                                 <div class="text-truncate"><?= htmlspecialchars((string)$g['name']) ?></div>
                                 <div class="fs-label"><?= htmlspecialchars(implode(' · ', array_filter([$plattform, !empty($g['app_version']) ? 'App ' . $g['app_version'] : '', 'zuletzt ' . $zuletzt]))) ?></div>
                             </div>
-                            <form method="post" class="flex-shrink-0" onsubmit="return confirm('Dieses Gerät abmelden?');">
+                            <form method="post" class="flex-shrink-0" data-confirm="Dieses Gerät abmelden?">
                                 <input type="hidden" name="aktion" value="geraet_abmelden">
                                 <input type="hidden" name="sitzung" value="<?= htmlspecialchars((string)$g['id']) ?>">
                                 <button type="submit" class="btn btn-sm btn-secondary" aria-label="<?= htmlspecialchars('„' . $g['name'] . '“ abmelden') ?>">Abmelden</button>
@@ -169,7 +169,7 @@ include '../includes/header.php';
                         <?php endforeach; ?>
                     </ul>
                     <?php endif; ?>
-                    <form method="post" onsubmit="return confirm('Wirklich auf allen Geräten abmelden, auch hier?');">
+                    <form method="post" data-confirm="Wirklich auf allen Geräten abmelden, auch hier?">
                         <input type="hidden" name="aktion" value="alle_abmelden">
                         <button type="submit" class="btn btn-outline-secondary"><i class="fas fa-sign-out-alt me-2"></i>Auf allen Geräten abmelden</button>
                     </form>
@@ -180,7 +180,7 @@ include '../includes/header.php';
                 <div class="card-body p-4">
                     <h3 class="h4 mb-3 text-danger"><i class="fas fa-trash me-2"></i>Konto löschen</h3>
                     <p>Löscht dein Konto mit allen Fahrzeugen, Tank- und Ladevorgängen und Ausgaben endgültig.</p>
-                    <form method="post" onsubmit="return confirm('Konto und alle Daten endgültig löschen?');">
+                    <form method="post" data-confirm="Konto und alle Daten endgültig löschen?">
                         <input type="hidden" name="aktion" value="konto_loeschen">
                         <div class="mb-3">
                             <label for="bestaetigung" class="form-label">Zur Bestätigung <strong>LÖSCHEN</strong> eingeben</label>

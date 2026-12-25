@@ -13,7 +13,7 @@ foreach (getMergedEintraegeFromApi($api, $fahrzeug_id)['eintraege'] as $monatsEi
     }
 }
 ?>
-<script>
+<script nonce="<?= cspNonce() ?>">
 (function () {
   var werte = <?= json_encode($tachoWerte) ?>;
   var anschaffung = <?= json_encode(isset($tachoAnschaffung) && (int)$tachoAnschaffung > 0 ? (int)$tachoAnschaffung : null) ?>;

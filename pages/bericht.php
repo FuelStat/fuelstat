@@ -68,7 +68,7 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
 </head>
 <body class="p-4">
     <div class="no-print mb-4 d-flex gap-2">
-        <button class="btn btn-primary" onclick="window.print()">Drucken / als PDF speichern</button>
+        <button class="btn btn-primary" data-print>Drucken / als PDF speichern</button>
         <a class="btn btn-outline-secondary" href="../<?= htmlspecialchars(fahrzeugSeite('eintraege', (string)($fahrzeug_id))) ?>">Zurück</a>
     </div>
 
@@ -192,5 +192,6 @@ $f2 = fn($v) => number_format((float)$v, 2, ',', '.');
         <?php endforeach; ?>
         </tbody>
     </table>
+<script src="../js/aktionen.js?v=<?= @filemtime(__DIR__ . '/../js/aktionen.js') ?: 1 ?>"></script>
 </body>
 </html>

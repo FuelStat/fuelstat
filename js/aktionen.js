@@ -1,0 +1,45 @@
+// Kleine Aktionen ohne Inline-Handler (#199, Content-Security-Policy ohne 'unsafe-inline'). Per Ereignis-Delegation, gilt
+// also auch für nachgeladene Zeilen (Einträge, Fahrten):
+//   data-confirm="Frage?"          an <form> (beim Absenden) oder an einem Absende-Knopf (beim Klick): erst nachfragen
+//   data-confirm-anzahl="Selektor" ersetzt {anzahl} in der Frage durch die Anzahl passender Elemente
+//   data-auto-submit               an <select>/<input>: Formular bei Änderung absenden
+//   data-set-aktion="wert"         setzt vor dem Absenden das Feld „aktion“ des Formulars
+//   data-print                     druckt die Seite
+(function () {
+  function frage(el) {
+    var text = el.getAttribute('data-confirm');
+    var sel = el.getAttribute('data-confirm-anzahl');
+    if (sel) text = text.replace('{anzahl}', String(document.querySelectorAll(sel).length));
+    return window.confirm(text);
+  }
+  function setzeAktion(el) {
+    var wert = el.getAttribute('data-set-aktion');
+    if (wert !== null && el.form && el.form.elements.aktion) el.form.elements.aktion.value = wert;
+  }
+
+  document.addEventListener('click', function (e) {
+    var knopf = e.target.closest('[data-print]');
+    if (knopf) { e.preventDefault(); window.print(); return; }
+    var absenden = e.target.closest('button[data-confirm], input[type="submit"][data-confirm], button[data-set-aktion]');
+    if (!absenden) return;
+    if (absenden.hasAttribute('data-confirm') && !frage(absenden)) { e.preventDefault(); return; }
+    setzeAktion(absenden);
+    // Formular fragt nicht noch einmal nach
+    if (absenden.form && absenden.hasAttribute('data-confirm')) absenden.form.dataset.confirmBestaetigt = '1';
+  });
+
+  document.addEventListener('submit', function (e) {
+    var form = e.target;
+    if (!form.hasAttribute || !form.hasAttribute('data-confirm')) return;
+    if (form.dataset.confirmBestaetigt === '1') { delete form.dataset.confirmBestaetigt; return; }
+    if (!frage(form)) e.preventDefault();
+  }, true);
+
+  document.addEventListener('change', function (e) {
+    var feld = e.target.closest('[data-auto-submit]');
+    if (!feld || !feld.form) return;
+    setzeAktion(feld);
+    // submit() wie vorher: löst kein submit-Ereignis aus, also auch keine Rückfrage
+    feld.form.submit();
+  });
+})();

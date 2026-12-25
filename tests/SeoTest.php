@@ -40,7 +40,7 @@ assert(filesize($bild) < 300 * 1024, 'Vorschaubild zu groß');
 
 // Strukturierte Daten sind gültiges JSON und nennen den früheren Namen
 $ld = seoStrukturDaten($base, 'Test', willkommenFragen());
-assert(preg_match('#<script type="application/ld\+json">(.*)</script>#s', $ld, $j));
+assert(preg_match('#<script type="application/ld\+json" nonce="[^"]+">(.*)</script>#s', $ld, $j));
 $daten = json_decode($j[1], true);
 assert(is_array($daten) && $daten[0]['alternateName'] === 'Fuelstat' && $daten[1]['@type'] === 'Organization' && $daten[3]['@type'] === 'FAQPage');
 assert($daten[2]['operatingSystem'] === 'Web', 'Nur die Web-App ist öffentlich; Apps erst nennen, wenn es sie gibt');

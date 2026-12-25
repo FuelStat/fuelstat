@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/zeitzone.php';
 
 if (!function_exists('isHttpsRequest')) {
     function isHttpsRequest(): bool

@@ -1,4 +1,5 @@
 <?php
+require_once __DIR__ . '/zeitzone.php';
 require_once __DIR__ . '/csp.php';
 /**
  * Hilfsfunktionen für die Ausgabe von API-Daten im bisherigen Anzeigeformat.

@@ -6,6 +6,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Behoben
+- Uhrzeiten in der Web-App gelten jetzt in deutscher Zeit: Der Admin-Bereich zeigte sie eine Stunde zu früh, und eine über die Web-App erfasste Fahrt wurde eine Stunde später gespeichert, als eingegeben. In der App und im Export stimmten die Zeiten schon; ältere Fahrten aus der Web-App zeigen deshalb jetzt dieselbe Uhrzeit wie dort.
+
 ## [0.16.0] - 2026-12-25
 
 ### Neu

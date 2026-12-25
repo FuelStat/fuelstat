@@ -10,7 +10,11 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Ratgeber „Biazu im Vergleich“: was Biazu, Spritmonitor, Fuelio und eine Excel-Tabelle jeweils gut können, was sie kosten und wo die Daten liegen (#247).
 
 ### Behoben
+- Ein zweiter Tipp auf „Speichern“, während die Seite bei langsamem Netz noch lädt, schickt ein Formular nicht noch einmal ab und legt so keinen doppelten Eintrag an. Bisher war nur die Anmeldung so geschützt.
 - Uhrzeiten in der Web-App gelten jetzt in deutscher Zeit: Der Admin-Bereich zeigte sie eine Stunde zu früh, und eine über die Web-App erfasste Fahrt wurde eine Stunde später gespeichert, als eingegeben. In der App und im Export stimmten die Zeiten schon; ältere Fahrten aus der Web-App zeigen deshalb jetzt dieselbe Uhrzeit wie dort.
+
+### Sicherheit
+- Ein neues Passwort braucht mindestens 8 Zeichen, Leerzeichen am Anfang und Ende nicht mitgezählt. Ein Passwort nur aus Leerzeichen ist nicht mehr möglich.
 
 ## [0.16.0] - 2026-12-25
 

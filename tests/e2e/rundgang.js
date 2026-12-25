@@ -409,6 +409,17 @@ async function ablaeufe3(browser, d) {
   await page.selectOption('#kategorie', 'Werkstatt');
   await page.fill('#kosten_other', '99.90');
   await page.fill('#beschreibung', 'Ölwechsel im Rundgang');
+  // Langsames Netz: Ein zweites Absenden, während die Seite noch lädt, blockt js/aktionen.js (sonst doppelter Eintrag).
+  // Geprüft mit zwei Absende-Ereignissen ohne Navigation; Chromium selbst schickt bei Doppelklick nicht immer zweimal.
+  const geschuetzt = await page.evaluate(() => {
+    const f = document.getElementById('eintragFormular');
+    const erstes = new Event('submit', { bubbles: true, cancelable: true });
+    const zweites = new Event('submit', { bubbles: true, cancelable: true });
+    f.dispatchEvent(erstes); f.dispatchEvent(zweites);
+    delete f.dataset.gesendet;
+    return !erstes.defaultPrevented && zweites.defaultPrevented;
+  });
+  pruefe(wo + ' nicht doppelt absenden', geschuetzt, 'zweites Absenden wird nicht verhindert');
   await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
   pruefe(wo, (await anzahl('entries')) === vorher + 1, 'Ausgabe nicht gespeichert');
 

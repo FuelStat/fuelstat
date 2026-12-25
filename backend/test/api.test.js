@@ -121,6 +121,10 @@ test('Passwortregeln (#199): höchstens 72 Byte, Meldung auf Deutsch', async () 
   assert.equal(passwordProblem('a'.repeat(73)).error, 'password_too_long');
   assert.equal(passwordProblem('ä'.repeat(37)).error, 'password_too_long', '74 Byte, obwohl nur 37 Zeichen');
   assert.equal(passwordProblem('kurz').error, 'password_too_short');
+  // Nur Leerzeichen bzw. zu kurz ohne Leerzeichen am Rand zählt nicht (Fund aus der Liste „Passwort = Leerzeichen“)
+  assert.equal(passwordProblem('        ').error, 'password_too_short');
+  assert.equal(passwordProblem('  abc   d  ').error, 'password_too_short');
+  assert.equal(passwordProblem('mit Leer zeichen'), null);
   const r = await api('POST', '/auth/register', { body: { email: `lang-${crypto.randomBytes(4).toString('hex')}@example.test`, password: 'x'.repeat(80) } });
   assert.equal(r.status, 400);
   assert.equal(r.body.error, 'password_too_long');

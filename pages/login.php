@@ -196,22 +196,7 @@ try {
     </div>
 </div>
 
-<script nonce="<?= cspNonce() ?>">
-// Formular nur einmal abschicken (Handy: Enter auf der Tastatur + Tipp auf den Button)
-document.querySelectorAll('form[method="post"]').forEach(form => {
-    form.addEventListener('submit', event => {
-        if (form.dataset.gesendet) {
-            event.preventDefault();
-            return;
-        }
-        form.dataset.gesendet = '1';
-        const button = form.querySelector('button[type="submit"]');
-        if (button) {
-            button.disabled = true;
-        }
-    });
-});
-</script>
+<?php // Nur einmal abschicken: zentral in js/aktionen.js ?>
 <?php if ($passkeys && !$show_mfa_form): ?>
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'vendor/simplewebauthn/simplewebauthn-browser.umd.min.js')) ?>"></script>
 <script src="<?= htmlspecialchars(assetUrl($baseUrl, 'js/passkey.js')) ?>"></script>

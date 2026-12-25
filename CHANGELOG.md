@@ -13,10 +13,12 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Beim Festlegen eines neuen Passworts weist Biazu auf sehr verbreitete Passwörter hin (#199).
 
 ### Sicherheit
+- Schutz vor Überlast: Grenzen für Anfragen gelten jetzt auch nach einem Neustart weiter, dazu eine Obergrenze für den ganzen Dienst und Tageskontingente für die Tankstellen- und Ladestationssuche (#126).
 - Passwörter dürfen höchstens 72 Byte lang sein, das sind 72 Zeichen ohne Umlaute und Sonderzeichen. Längere wurden bisher nur zum Teil geprüft und werden jetzt mit einer Meldung abgelehnt (#199).
 - Biazu lässt sich nicht mehr in fremde Seiten einbetten, und Formulare senden nur noch an Biazu selbst (#199).
 
 ### Technik
+- Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).
 - `GET /health` prüft die Datenbank und antwortet mit 503 und `"status": "unhealthy"`, wenn sie nicht antwortet; neues Feld `database` (#236).
 - Neuer Fehlercode `400 password_too_long` bei Registrierung, Passwort ändern und Passwort zurücksetzen (#199).
 

@@ -1,13 +1,14 @@
 // Express-App der Biazu-API (#110): Middleware-Kette und Routen. Gestartet wird sie in server.js.
 // Die Reihenfolge ist Absicht und entspricht dem früheren server.js:
-//   helmet → signierte Bilder (eigenes Limit) → allgemeines Rate-Limit → CORS → JSON → Bildadressen signieren
+//   helmet → Statistik → globale Grenze → signierte Bilder (eigenes Limit) → allgemeines Rate-Limit → CORS → JSON → Bildadressen signieren
 //   → Routen → Fehlerbehandlung für Uploads
 require('./config'); // prüft Pflichtvariablen (DATABASE_URL, JWT_SECRET), bevor irgendetwas anderes startet
 const express = require('express');
 const helmet = require('helmet');
 const media = require('./services/media');
 const { CORS_ORIGINS } = require('./config');
-const { apiLimiter } = require('./middleware/rateLimits');
+const { apiLimiter, globalLimiter } = require('./middleware/rateLimits');
+const { requestMetrics } = require('./middleware/metrics');
 const { uploadErrorHandler } = require('./middleware/upload');
 const { bodyErrorHandler, notFound } = require('./middleware/errors');
 const { requireSupportedApp } = require('./lib/appVersions');
@@ -19,6 +20,10 @@ const app = express();
 app.set('trust proxy', 'loopback, uniquelocal');
 
 app.use(helmet());
+// Statistik (#126): vor allen Limits, damit auch 429 und 503 zählen
+app.use(requestMetrics());
+// Globale Obergrenze der API (#126)
+app.use(globalLimiter);
 // Signierte Bilder vor dem allgemeinen Rate-Limit: eigene, großzügige Grenze (eine Seite lädt mehrere Bilder)
 app.use('/api/v1', require('./routes/files'));
 app.use(apiLimiter);

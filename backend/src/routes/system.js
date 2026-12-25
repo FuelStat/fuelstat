@@ -7,7 +7,8 @@ const plans = require('../services/plans');
 const { API_VERSION, APP_NAME, isBetaPhase, termsVersion } = require('../config');
 const { pool } = require('../db');
 const { serverError } = require('../lib/http');
-const { auth, isAdmin } = require('../middleware/auth');
+const { auth, isAdmin, requireAdmin } = require('../middleware/auth');
+const metrics = require('../services/metrics');
 const { appVersionsForHealth } = require('../lib/appVersions');
 const passkeys = require('../services/passkeys');
 
@@ -117,6 +118,15 @@ router.get('/db-ping', async (req, res) => {
   } catch (e) {
     console.error('[db-ping]', e);
     res.status(500).json({ ok: false });
+  }
+});
+
+// Statistik der API und der externen Dienste (#126), nur für Admins
+router.get('/admin/metrics', auth, requireAdmin, async (req, res) => {
+  try {
+    res.json(await metrics.report(pool));
+  } catch (e) {
+    serverError(res, e);
   }
 });
 

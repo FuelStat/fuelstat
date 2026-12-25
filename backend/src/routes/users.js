@@ -32,8 +32,18 @@ router.get('/auth/users', auth, requireAdmin, async (req, res) => {
   // Seitenweise (#160)
   const p = pageOrReply(req, res);
   if (!p) return;
+  // Filter: nur Konten, die in den letzten n Tagen angemeldet bzw. aktiv waren (1–365); ohne Filter alle
+  const roh = req.query.active_days;
+  const tage = roh === undefined || roh === '' ? null : Number(roh);
+  if (tage !== null && !(Number.isInteger(tage) && tage >= 1 && tage <= 365)) {
+    return res.status(400).json({ error: 'invalid_active_days', message: 'active_days muss eine ganze Zahl von 1 bis 365 sein.' });
+  }
+  // Einträge im Zeitraum: im Filterzeitraum, sonst in den letzten 30 Tagen
+  const zeitraum = tage ?? 30;
+  const filter = tage === null ? '' : `WHERE GREATEST(last_seen_at, last_login_at) >= now() - make_interval(days => $1)`;
   try {
     res.json(await queryPage(pool, {
+      params: [zeitraum],
       sql: `SELECT
          id,
          email,
@@ -53,10 +63,19 @@ router.get('/auth/users', auth, requireAdmin, async (req, res) => {
          GREATEST(
            (SELECT MAX(f.created_at) FROM fillups f WHERE f.user_id = users.id),
            (SELECT MAX(e.created_at) FROM expenses e WHERE e.user_id = users.id)
-         ) AS last_entry_at
+         ) AS last_entry_at,
+         -- Aktivität (Admin-Übersicht): Anzahl der selbst erfassten Einträge, gesamt und im Zeitraum
+         (SELECT COUNT(*)::int FROM fillups f WHERE f.user_id = users.id) AS fillup_count,
+         (SELECT COUNT(*)::int FROM trips t WHERE t.user_id = users.id) AS trip_count,
+         (SELECT COUNT(*)::int FROM expenses e WHERE e.user_id = users.id) AS expense_count,
+         (SELECT COUNT(*)::int FROM fillups f WHERE f.user_id = users.id AND f.created_at >= now() - make_interval(days => $1))
+           + (SELECT COUNT(*)::int FROM trips t WHERE t.user_id = users.id AND t.created_at >= now() - make_interval(days => $1))
+           + (SELECT COUNT(*)::int FROM expenses e WHERE e.user_id = users.id AND e.created_at >= now() - make_interval(days => $1)) AS entries_recent,
+         $1::int AS entries_recent_days
        FROM users
+       ${filter}
        ORDER BY created_at ASC, id`,
-      countSql: 'SELECT COUNT(*)::int AS total FROM users'
+      countSql: tage === null ? 'SELECT COUNT(*)::int AS total FROM users WHERE $1::int IS NOT NULL' : `SELECT COUNT(*)::int AS total FROM users ${filter}`
     }, p));
   } catch (e) {
     serverError(res, e);

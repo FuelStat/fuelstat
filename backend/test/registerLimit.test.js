@@ -22,6 +22,8 @@ test.before(async () => {
   server = app.listen(0);
   await new Promise((r) => server.once('listening', r));
   base = `http://127.0.0.1:${server.address().port}/api/v1`;
+  // Zähler liegen in der Datenbank (#126): Stand früherer Testläufe entfernen
+  await pool.query("DELETE FROM rate_limit_counters WHERE key LIKE 'rl:register%'");
 });
 test.after(async () => {
   await new Promise((r) => server.close(r));
@@ -47,7 +49,7 @@ test('Registrierung: höchstens 3 je Stunde und IP, 429 mit Retry-After, andere 
   }
   const zuViel = await registrieren('203.0.113.7');
   assert.equal(zuViel.status, 429);
-  assert.deepEqual(zuViel.body, { error: 'too_many_requests' });
+  assert.equal(zuViel.body.error, 'too_many_requests');
   assert.ok(Number(zuViel.retryAfter) > 0, 'Retry-After gesetzt');
 
   assert.equal((await registrieren('203.0.113.8')).status, 201, 'andere IP');

@@ -147,7 +147,11 @@ class FuelstatApi
     public function postMfaDisable(string $password, string $code): array { return $this->request('POST', '/auth/mfa/disable', ['password' => $password, 'code' => $code]); }
     public function revokeToken(string $token): array { return $this->request('POST', '/auth/tokens/revoke', ['token' => $token, 'reason' => 'logout']); }
     public function revokeAllTokens(string $userId): array { return $this->request('POST', '/auth/users/' . rawurlencode($userId) . '/revoke-all', ['reason' => 'logout_all']); }
-    public function getUsers(): array { return $this->getAllPages('/auth/users'); }
+    /** Alle Konten (Admin); $aktivTage = nur in den letzten n Tagen angemeldete bzw. aktive (1–365) */
+    public function getUsers(?int $aktivTage = null): array
+    {
+        return $this->getAllPages('/auth/users' . ($aktivTage ? '?active_days=' . $aktivTage : ''));
+    }
     /** Registrierungen und Registrierungsmails (Admin, #198) */
     public function getRegistrationStatus(): array { return $this->request('GET', '/auth/registrations'); }
     /** Angemeldete Apps (Gerätesitzungen, #117), zuletzt genutzte zuerst */
@@ -275,6 +279,8 @@ class FuelstatApi
         if ($this->token !== null && $this->token !== '') {
             $headers[] = 'Authorization: Bearer ' . $this->token;
         }
+        // Für die Statistik der API (#126): Anfrage kommt aus der Web-App
+        $headers[] = 'X-Biazu-Client: web';
         // Client-IP an die API weitergeben (Login-Sperren und Rate-Limits je IP, statt alle Web-Nutzer unter der IP
         // des Servers zu zählen). Die API übernimmt X-Forwarded-For nur von lokalen bzw. privaten Adressen.
         $clientIp = filter_var($_SERVER['REMOTE_ADDR'] ?? '', FILTER_VALIDATE_IP);
@@ -362,6 +368,8 @@ class FuelstatApi
     public function putPlans(array $userIds, string $plan, ?string $planUntil): array { return $this->request('PUT', '/auth/plans', ['userIds' => array_values($userIds), 'plan' => $plan, 'planUntil' => $planUntil]); }
     public function postFeedback(string $category, string $message, ?string $page): array { return $this->request('POST', '/feedback', ['category' => $category, 'message' => $message, 'page' => $page]); }
     public function getFeedback(): array { return $this->getAllPages('/feedback'); }
+    /** Statistik der API und der externen Dienste (Admin, #126) */
+    public function getMetrics(): array { return $this->request('GET', '/admin/metrics'); }
     public function patchFeedback(string $id, bool $done): array { return $this->request('PATCH', '/feedback/' . rawurlencode($id), ['done' => $done]); }
 
     private function request(string $method, string $path, ?array $payload = null, ?array $multipart = null): array

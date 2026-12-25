@@ -3,6 +3,13 @@
 const jwt = require('jsonwebtoken');
 const { ipKeyGenerator, rateLimit } = require('express-rate-limit');
 const { bearerToken } = require('./auth');
+const { PostgresStore } = require('../lib/rateLimitStore');
+
+// Zähler in PostgreSQL (#126): überstehen Neustarts und gelten für alle API-Instanzen. RATE_LIMIT_STORE=memory
+// zählt wie früher im Prozess (z. B. für Tests oder ohne Datenbank-Last). Jedes Limit braucht einen eigenen Präfix.
+const store = (prefix) => (process.env.RATE_LIMIT_STORE === 'memory' ? undefined : new PostgresStore({ prefix: `rl:${prefix}:` }));
+// 429 einheitlich: Fehlercode, Retry-After setzt express-rate-limit selbst (Sekunden bis zum Ende des Zeitfensters)
+const tooMany = (req, res) => res.status(429).json({ error: 'too_many_requests', message: 'Zu viele Anfragen. Warte kurz und versuche es dann noch einmal.' });
 
 // Rate Limiting. Das PHP-Frontend ruft die API über den Server selbst auf, alle Nutzer kämen also von
 // derselben IP: angemeldete Anfragen zählen deshalb je Konto, nur anonyme je IP.
@@ -20,47 +27,63 @@ function limitKey(req) {
   const account = verifiedAccount(req);
   return account !== null ? 'u:' + account : 'ip:' + ipKeyGenerator(req.ip || '');
 }
-const limiter = (windowMs, angemeldet, anonym) => rateLimit({
+const limiter = (name, windowMs, angemeldet, anonym) => rateLimit({
   windowMs,
   limit: (req) => (limitKey(req).startsWith('u:') ? angemeldet : anonym),
   keyGenerator: limitKey,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  handler: (req, res) => res.status(429).json({ error: 'too_many_requests' })
+  store: store(name),
+  passOnStoreError: true,
+  handler: tooMany
 });
 // Eine Seite im Frontend braucht höchstens etwa 20 API-Aufrufe
-const apiLimiter = limiter(60 * 1000, 600, 300);
+const apiLimiter = limiter('api', 60 * 1000, 600, 300);
 // Nach auth eingehängt, zählen also immer je Konto
-const uploadLimiter = limiter(10 * 60 * 1000, 30, 30);
-const importLimiter = limiter(10 * 60 * 1000, 60, 60);
+const uploadLimiter = limiter('upload', 10 * 60 * 1000, 30, 30);
+const importLimiter = limiter('import', 10 * 60 * 1000, 60, 60);
 // Tankstellensuche: schont das Kontingent des Tankerkönig-Keys (Ergebnisse sind zusätzlich 2 Minuten gecacht)
-const stationsLimiter = limiter(60 * 1000, 30, 30);
+const stationsLimiter = limiter('stations', 60 * 1000, 30, 30);
 // Ladestationssuche (#123): schont das Open-Charge-Map-Kontingent (Ergebnisse sind zusätzlich 6 Stunden gecacht)
-const chargingStationsLimiter = limiter(60 * 1000, 30, 30);
+const chargingStationsLimiter = limiter('charging', 60 * 1000, 30, 30);
 // Passwort vergessen (#141): ohne Anmeldung, je IP; schützt Postfächer vor Mail-Fluten (zusätzlich 3 je Konto und Stunde)
-const passwordResetLimiter = limiter(15 * 60 * 1000, 10, 10);
+const passwordResetLimiter = limiter('reset', 15 * 60 * 1000, 10, 10);
 // Registrierung (#198): immer je IP (auch mit Token), Stunden- und Tagesgrenze, per .env einstellbar (bei jeder
 // Anfrage gelesen). Die Client-IP setzt das PHP-Frontend per X-Forwarded-For (nur von lokalen/privaten Adressen
 // übernommen, app.js „trust proxy“); hinter Cloudflare braucht nginx dafür real_ip (docs/installation.md).
-// Die Zähler liegen im Speicher des Prozesses, ein Neustart setzt sie zurück (#126). Die Grenzen für Mails
-// (services/registration.js) zählen dagegen in der Datenbank.
+// Die Zähler liegen in der Datenbank (#126), ebenso die Grenzen für Mails (services/registration.js).
 const zahl = (wert, standard) => {
   const n = Number.parseInt(String(wert ?? ''), 10);
   return Number.isFinite(n) && n > 0 ? n : standard;
 };
-const ipLimiter = (windowMs, limit) => rateLimit({
+const ipLimiter = (name, windowMs, limit) => rateLimit({
   windowMs,
   limit,
   keyGenerator: (req) => 'ip:' + ipKeyGenerator(req.ip || ''),
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  handler: (req, res) => res.status(429).json({ error: 'too_many_requests' })
+  store: store(name),
+  passOnStoreError: true,
+  handler: tooMany
 });
 const registerLimiter = [
-  ipLimiter(60 * 60 * 1000, () => zahl(process.env.REGISTER_LIMIT_PER_HOUR, 10)),
-  ipLimiter(24 * 60 * 60 * 1000, () => zahl(process.env.REGISTER_LIMIT_PER_DAY, 30))
+  ipLimiter('register-h', 60 * 60 * 1000, () => zahl(process.env.REGISTER_LIMIT_PER_HOUR, 10)),
+  ipLimiter('register-d', 24 * 60 * 60 * 1000, () => zahl(process.env.REGISTER_LIMIT_PER_DAY, 30))
 ];
 // Signierte Bilder (#103): ohne Anmeldung, zählen je IP; großzügig, eine Seite lädt mehrere Bilder
-const fileLimiter = limiter(60 * 1000, 2000, 2000);
+const fileLimiter = limiter('files', 60 * 1000, 2000, 2000);
 
-module.exports = { apiLimiter, chargingStationsLimiter, fileLimiter, importLimiter, limitKey, limiter, passwordResetLimiter, registerLimiter, stationsLimiter, uploadLimiter };
+// Globale Obergrenze für die gesamte API (#126): Schutz vor Überlast, zusätzlich zu den Grenzen je Konto und IP.
+// Bewusst im Speicher des Prozesses (ein gemeinsamer Zähler in der Datenbank wäre bei jeder Anfrage derselbe
+// Datensatz); bei mehreren Instanzen gilt die Grenze je Instanz. RATE_LIMIT_GLOBAL_PER_MINUTE, Standard 3000.
+const globalLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  limit: () => zahl(process.env.RATE_LIMIT_GLOBAL_PER_MINUTE, 3000),
+  keyGenerator: () => 'global',
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  validate: { keyGeneratorIpFallback: false },
+  handler: (req, res) => res.status(503).json({ error: 'server_busy', message: 'Biazu ist gerade überlastet. Versuche es in einer Minute noch einmal.' })
+});
+
+module.exports = { apiLimiter, chargingStationsLimiter, fileLimiter, globalLimiter, importLimiter, limitKey, limiter, passwordResetLimiter, registerLimiter, stationsLimiter, uploadLimiter };

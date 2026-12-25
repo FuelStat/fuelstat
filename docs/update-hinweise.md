@@ -8,6 +8,11 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **Betrieb und Rate-Limits (#126):** Optional in `infra/.env` Tages-Kontingente für die Suchen setzen,
+  `TANKERKOENIG_DAILY_LIMIT` und `OCM_DAILY_LIMIT` (ohne Wert unbegrenzt), danach API neu starten. Die Zähler der
+  Rate-Limits liegen jetzt in der Datenbank (Migration 032); `RATE_LIMIT_GLOBAL_PER_MINUTE` (Standard 3000) begrenzt
+  die ganze API. Die Statistik steht im Admin-Bereich unter „Betrieb“.
+
 - **Adminer läuft nicht mehr dauerhaft (#199).** Er steht jetzt im Compose-Profil `tools`. Der laufende Container bleibt
   nach dem Ausrollen stehen, bis er entfernt wird. Im Ordner `infra`:
 

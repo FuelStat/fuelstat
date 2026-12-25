@@ -13,6 +13,10 @@ const TIMEOUT_MS = 10 * 1000;
 const MAX_RESULTS = 30;
 
 const cache = new Map();
+const metrics = require('./metrics');
+const SERVICE = 'openchargemap';
+// Rückgabe, wenn das eigene Tages-Kontingent erreicht ist (#126)
+const LIMIT_REACHED = Object.freeze({ limitReached: true });
 
 /** Wie bei Tankstellen: lat, lng, radius (1–25 km, Standard 5); eine Sorte gibt es hier nicht. */
 function parseQuery(query) {
@@ -80,11 +84,19 @@ function normalize(pois) {
  * @param {{ apiKey: string, fetchImpl?: Function, now?: number }} options
  * @returns {Promise<object[] | null>} null bei Fehlern von Open Charge Map
  */
-async function nearbyChargingStations(params, { apiKey, fetchImpl = fetch, now = Date.now() } = {}) {
+async function nearbyChargingStations(params, { apiKey, fetchImpl = fetch, now = Date.now(), client = 'sonstige' } = {}) {
   // Auf etwa 100 m runden: Nachbarn teilen sich den Cache
   const key = [params.radius, params.lat.toFixed(3), params.lng.toFixed(3)].join(':');
   const hit = cache.get(key);
-  if (hit && now - hit.at < CACHE_MS) return hit.stations;
+  if (hit && now - hit.at < CACHE_MS) {
+    metrics.recordExternal({ service: SERVICE, outcome: 'cache', client });
+    return hit.stations;
+  }
+  // Eigenes Tages-Kontingent (#126) erreicht: nicht mehr aufrufen
+  if (await metrics.quotaReached(SERVICE)) {
+    metrics.recordExternal({ service: SERVICE, outcome: 'limit', client });
+    return LIMIT_REACHED;
+  }
 
   const url = `${POI_URL}?${new URLSearchParams({
     output: 'json',
@@ -96,6 +108,8 @@ async function nearbyChargingStations(params, { apiKey, fetchImpl = fetch, now =
     verbose: 'false'
   })}`;
 
+  const start = Date.now();
+  const melde = (outcome, status = null) => metrics.recordExternal({ service: SERVICE, outcome, ms: Date.now() - start, status, client });
   let data;
   try {
     // Key im Header, nicht in der URL (taucht so in keinem Log auf)
@@ -103,12 +117,20 @@ async function nearbyChargingStations(params, { apiKey, fetchImpl = fetch, now =
       headers: { 'X-API-Key': apiKey, Accept: 'application/json', 'User-Agent': 'Biazu (https://github.com/FuelStat/fuelstat)' },
       signal: AbortSignal.timeout(TIMEOUT_MS)
     });
-    if (!res.ok) return null;
+    if (!res.ok) {
+      melde(res.status === 429 ? 'quota' : 'http', res.status);
+      return null;
+    }
     data = await res.json();
-  } catch {
+  } catch (err) {
+    melde(err?.name === 'TimeoutError' || err?.name === 'AbortError' ? 'timeout' : 'invalid');
     return null;
   }
-  if (!Array.isArray(data)) return null;
+  if (!Array.isArray(data)) {
+    melde('invalid');
+    return null;
+  }
+  melde('ok', 200);
 
   const stations = normalize(data);
   if (cache.size >= CACHE_MAX) cache.delete(cache.keys().next().value);
@@ -120,4 +142,4 @@ function clearCache() {
   cache.clear();
 }
 
-module.exports = { parseQuery, normalize, connectorName, nearbyChargingStations, clearCache };
+module.exports = { parseQuery, normalize, connectorName, nearbyChargingStations, clearCache, LIMIT_REACHED };

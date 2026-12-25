@@ -6,6 +6,8 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
 ### Neu
 - Budget und Prognose je Fahrzeug: Leg fest, was das Auto im Monat kosten darf, gesamt oder je Kostengruppe. Unter Statistik → Kosten siehst du, ob du im Rahmen bleibst und womit bis Jahresende zu rechnen ist, mit Tanken nach Jahreszeit, Versicherung, Steuer, TÜV und fälligen Wartungen. Der Monatsbericht nennt den Stand (#80).
 - Ratgeber: Verbrauch richtig berechnen, Stromkosten des E-Autos pro 100 km, Plug-in-Hybrid und die echten Kosten pro Kilometer, jeweils mit Rechenbeispielen. Dazu eine Seite „Über Biazu“. Beides ist in der Fußzeile verlinkt (#247).
@@ -33,9 +35,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Zusätzlicher Schutz vor eingeschleustem Code: Der Browser führt nur noch Skripte von Biazu selbst aus (#199).
 
 ### Technik
-- Rundgang im Browser prüft außerdem Termine auf Start, das Admin-Menü, den Hinweis auf offene Einladungen und die Sperre nach 14 Tagen; Test für den Ablauf eines Tarifs (#230).
-- Rundgang im Browser prüft jetzt auch die Formulare (Fahrzeug anlegen und bearbeiten, Ausgabe, Fahrt, Kilometerstand), Import und Export, Filter und offline (#230).
-- Rundgang im Browser (`tests/e2e`): legt Testdaten an und prüft jede Seite in mehreren Rollen, Breiten und Farbschemata auf Fehler, Barrierefreiheit (axe) und Content-Security-Policy, dazu einige Abläufe; läuft in der CI. Neu einstellbar: `RATE_LIMIT_API_PER_MINUTE` und `RATE_LIMIT_API_ANON_PER_MINUTE` (#230).
+- Rundgang im Browser (`tests/e2e`): legt Testdaten an und prüft jede Seite in mehreren Rollen, Breiten und Farbschemata auf Fehler, Barrierefreiheit (axe) und Content-Security-Policy, dazu Abläufe wie Erfassen, Import, Export, Filter, offline und Rechte je Rolle; läuft in der CI (#230).
 - Neu `GET` und `PUT /vehicles/:id/budget` (#80); Tariffunktion `budget` für das Festlegen.
 - Offline-Sync für die Apps (#119): `POST` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt eine `id` vom Gerät an, Wiederholungen liefern die erste Antwort (auch per Header `Idempotency-Key`); neu `GET /sync/changes?since=` mit Änderungen und Löschungen; Tank- und Ladevorgänge und Ausgaben haben `updated_at`; 404 auf gelöschte Einträge enthält `deleted: true`. Neue Fehlercodes `invalid_id`, `duplicate_id`, `idempotency_key_reused`, `idempotency_in_progress`, `invalid_since`.
 - Neu `GET /admin/metrics` (Statistik der API, Tankerkönig und Open Charge Map, nur Admins). `GET /auth/users` liefert die Anzahl der Einträge und filtert mit `active_days`. Bei 429 kommt immer `Retry-After`; neu 503 `server_busy` (globale Grenze) und 429 `external_quota_exceeded` (Tages-Kontingent der Suchen) (#126).
@@ -291,7 +291,8 @@ Erste Version mit Versionsnummer: alles, was Fuelstat bis zu diesem Stand kann.
 - Automatische Tests (PHP und API) und Prüfung der YAML-Dateien bei jedem Pull Request
 - Datensicherung mit Verschlüsselung und Wiederherstellungsprobe
 
-[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.15.0...HEAD
+[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/FuelStat/fuelstat/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FuelStat/fuelstat/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/FuelStat/fuelstat/compare/v0.13.1...v0.14.0
 [0.13.1]: https://github.com/FuelStat/fuelstat/compare/v0.13.0...v0.13.1

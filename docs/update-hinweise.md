@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-12-25
+
 - **nginx: Komprimierung und Zeichensatz (#247).** Im Beispiel `infra/nginx/fuelstat.conf.example` stehen neu
   `gzip`-Zeilen (CSS, JS, JSON, SVG, Texte), im Snippet `infra/nginx-sicherheit.conf.example` `charset utf-8` für
   `/llms.txt` und `/robots.txt`. In die eigene Konfiguration übernehmen, dann prüfen und neu laden:
@@ -22,7 +24,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 - **Betrieb und Rate-Limits (#126):** Optional in `infra/.env` Tages-Kontingente für die Suchen setzen,
   `TANKERKOENIG_DAILY_LIMIT` und `OCM_DAILY_LIMIT` (ohne Wert unbegrenzt), danach API neu starten. Die Zähler der
   Rate-Limits liegen jetzt in der Datenbank (Migration 032); `RATE_LIMIT_GLOBAL_PER_MINUTE` (Standard 3000) begrenzt
-  die ganze API. Die Statistik steht im Admin-Bereich unter „Betrieb“.
+  die ganze API. Die Statistik steht im Admin-Bereich unter „Betrieb“. Neu einstellbar sind auch die Grenzen je Konto bzw. je IP und Minute:
+  `RATE_LIMIT_API_PER_MINUTE` (Standard 600) und `RATE_LIMIT_API_ANON_PER_MINUTE` (Standard 300).
 
 - **Adminer läuft nicht mehr dauerhaft (#199).** Er steht jetzt im Compose-Profil `tools`. Der laufende Container bleibt
   nach dem Ausrollen stehen, bis er entfernt wird. Im Ordner `infra`:

@@ -60,6 +60,7 @@ Pfade relativ zu `/api/v1`. „Auth“: ohne = öffentlich, ✓ = angemeldet, Ad
 | GET | `/vehicles/:vehicleId/stats` | ✓ | Tachostand, Ø Preis, Verbrauchsabschnitte, Trend je Einheit und je Energieart |
 | GET | `/vehicles/:vehicleId/costs?year=` | ✓ | Kosten: Summen, Kosten pro km, laufender Monat, Monats- und Kategoriesummen |
 | GET | `/vehicles/:vehicleId/tco` | ✓ | Gesamtkosten (TCO): laufende Kosten, Wertverlust, pro Monat, pro km, Anteile (#79) |
+| GET · PUT | `/vehicles/:vehicleId/budget` | ✓ | Budget je Monat, Ist gegenüber Budget, Prognose bis Jahresende (#80); PUT nur Besitzer |
 | GET | `/vehicles/:vehicleId/consumption` | ✓ | Verbrauch je Energieart (und je Einheit): Abschnitte, Monate, Jahre, Ø/Min/Max, Mengen, CO₂, Stromanteil; Preise je Sorte |
 | GET | `/stations?lat=&lng=&radius=&type=` | ✓ | Tankstellen in der Nähe mit aktuellen Preisen (Tankerkönig) |
 | GET | `/charging-stations?lat=&lng=&radius=` | ✓ | Ladestationen in der Nähe (Open Charge Map) |
@@ -797,6 +798,22 @@ Die **Eintragsliste** eines Fahrzeugs: Tank-/Ladevorgänge, Ausgaben und Fahrten
 * `years`, `kinds`: Jahre und Anzahl je Art **ohne** Filter, für Jahresauswahl und Filter-Chips
 * `missingOdometer`: Anzahl der Tank-/Ladevorgänge ohne echten Tachostand, **ohne** Filter (gleiche Zählung wie in `/stats`), für einen Hinweis wie „3 Tankfüllungen ohne Kilometerstand“ (#187)
 * Fehler: 400 `invalid_type`, `invalid_year`, `invalid_missing_odometer`, `invalid_page`, `invalid_per_page`; 404 `vehicle_not_found`
+
+## Budget und Kostenprognose (#80)
+
+`GET /vehicles/:vehicleId/budget` (alle mit Zugriff) liefert:
+- **`budget`:** `{ monthlyTotal, byGroup, updatedAt }`, ohne Budget `null`.
+- **`month` und `year`:** Ist gegenüber Budget im laufenden Monat bzw. Jahr (Europe/Berlin), auch je Kostengruppe. Das Jahresbudget ist das Zwölffache. `status`: `ok`, `near` (ab 80 %), `over`; ohne Budget `null`.
+- **`forecast`:** Prognose bis 31.12. mit `total` = `actual` (bisher) + `expected` (Posten in `items`).
+  - **Energie:** je verbleibendem Monat die Kosten des Vorjahresmonats, sonst der Ø der letzten sechs Monate mit Daten; im laufenden Monat abzüglich des schon Getankten (`basis`: `previous_year`, `average`).
+  - **Termine bis Jahresende** aus den Fristen und Bauteilen, auch überfällige aus diesem Jahr (`due`, `overdue`): Versicherung und Steuer mit `insurancePremium` bzw. `taxAmount` aus den Fahrzeugdaten, sonst dem letzten Betrag; TÜV und Wartung mit dem letzten Betrag; Bauteile mit dem Ø ihrer Kosten. Ohne bekannten Betrag ist `amount` `null` und zählt nicht mit.
+  - **Parken & Maut und Sonstiges:** Ø je Monat der letzten zwölf Monate, anteilig (`average_12_months`).
+  - Werkstatt und Reparaturen ohne Termin zählen nicht.
+  - `exceedsBudget` und `overBy`, wenn ein Jahresbudget besteht.
+
+`PUT /vehicles/:vehicleId/budget` `{ "monthlyTotal": 150, "byGroup": { "kraftstoff": 100 } }` legt das Budget fest; Antwort wie GET. Nur der Besitzer (403 `owner_only`); Festlegen braucht die Tariffunktion `budget` (403 `plan_required`). Alles leer bzw. `null` entfernt das Budget. Fehler: 400 `invalid_monthlyTotal`, `invalid_byGroup` (unbekannte Gruppe oder Betrag außerhalb von 0 bis 100.000).
+
+Der Monatsbericht nennt für Fahrzeuge mit Budget den Stand im Monat und die Prognose fürs Jahr, mit Hinweis, wenn sie das Budget voraussichtlich überschreitet.
 
 ## Fahrzeug archivieren: verkauft oder stillgelegt (#79)
 

@@ -154,6 +154,15 @@ $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jah
         }
     } catch (Throwable $e) {
     }
+    // Budget und Prognose (#80): nur für aktive Fahrzeuge; die API rechnet, hier wird nur dargestellt
+    if (!$archiviert) {
+        try {
+            $budgetStand = $api->getVehicleBudget($fahrzeug_id);
+            include __DIR__ . '/../includes/budget_karte.php';
+        } catch (Throwable $e) {
+            echo '<div class="alert alert-secondary small mb-4" role="status">Budget und Prognose sind gerade nicht erreichbar.</div>';
+        }
+    }
     ?>
     <!-- Zeitraum -->
     <form method="get" action="statistik.php" class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">

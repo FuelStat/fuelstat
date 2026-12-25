@@ -509,6 +509,7 @@ siehe 1.1. Fachwörter nur aus dem Glossar.
 | Einträge ansehen, suchen, filtern, bearbeiten | Einträge | Start („Alle anzeigen“) |
 | Berichte, Export, Import (Einträge, Gesamtkosten, Fahrtenbuch) | Einträge → „Berichte und Export“ | Profil → Daten, Fahrten, „Bericht“ an der Gesamtkosten-Karte |
 | Verbrauch, Kosten, Gesamtkosten, Kostenstruktur, Jahresvergleich | Statistik | Start (eine Kennzahl, Tipp führt hierher) |
+| Budget und Prognose (festlegen und Stand, #80) | Statistik → Kosten | Monatsbericht (Stand im Monat) |
 | Termine (vollständig) | Service | Start (höchstens drei, „Alle anzeigen“) |
 | Bauteile, Intervalle, Wechsel | Service | |
 | Fahrtenbuch | Fahrten | „＋“ → Fahrt |

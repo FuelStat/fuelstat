@@ -83,6 +83,7 @@ app.use('/api/v1', require('./routes/media')); // Profil- und Fahrzeugbilder
 app.use('/api/v1', require('./routes/feedback'));
 app.use('/api/v1', require('./routes/push')); // Push-Geräte und Kanäle je Anlass (#136)
 app.use('/api/v1', require('./routes/sync')); // Änderungen seit einem Zeitpunkt für die Apps (#119)
+app.use('/api/v1', require('./routes/budget')); // Budget und Kostenprognose je Fahrzeug (#80)
 
 app.use(bodyErrorHandler);
 app.use(uploadErrorHandler);

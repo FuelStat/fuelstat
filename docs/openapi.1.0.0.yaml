@@ -2035,6 +2035,69 @@ paths:
         "500":
           $ref: "#/components/responses/ServerError"
 
+  /api/v1/vehicles/{vehicleId}/budget:
+    parameters:
+      - name: vehicleId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Vehicles]
+      summary: Budget und Kostenprognose
+      operationId: getVehicleBudget
+      description: >
+        Budget je Monat (gesamt und je Kostengruppe), Ist im laufenden Monat und Jahr (Europe/Berlin) und Prognose bis
+        31.12. (#80): bisher + Energie (Vorjahresmonat, sonst Ø der letzten sechs Monate) + Termine bis Jahresende
+        (Versicherung/Steuer aus den Fahrzeugdaten, sonst letzter Betrag; TÜV, Wartung, Bauteile) + Parken & Maut und
+        Sonstiges (Ø der letzten zwölf Monate, anteilig). Werkstatt ohne Termin zählt nicht. status: ok | near (ab 80 %) |
+        over; null ohne Budget. Für alle mit Zugriff auf das Fahrzeug.
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetStatus"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
+    put:
+      tags: [Vehicles]
+      summary: Budget festlegen oder entfernen
+      operationId: putVehicleBudget
+      description: >
+        Nur der Besitzer (403 owner_only). Festlegen braucht die Tariffunktion budget (403 plan_required); alles leer
+        entfernt das Budget. Antwort wie GET.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                monthlyTotal: { type: number, nullable: true, minimum: 0, maximum: 100000, description: Budget je Monat in €, null = keins }
+                byGroup:
+                  type: object
+                  description: Budget je Monat und Kostengruppe (kraftstoff, fix, wartung, unterwegs, sonstiges)
+                  additionalProperties: { type: number, minimum: 0, maximum: 100000, nullable: true }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/BudgetStatus"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "403":
+          $ref: "#/components/responses/Forbidden"
+        "404":
+          $ref: "#/components/responses/NotFound"
+
   /api/v1/sync/changes:
     get:
       tags: [Sync]
@@ -4277,7 +4340,7 @@ components:
           description: Werden Tarifgrenzen durchgesetzt (PLAN_LIMITS_ENABLED)?
         features:
           type: object
-          description: "Rechte des geltenden Tarifs: maxVehicles (aktive Fahrzeuge), maxArchivedVehicles (verkaufte und stillgelegte, #79) und tripCategories (Zahl oder null = unbegrenzt), sharing, comparison, pdfReport, pushReminders, fleet (boolean). Die Fahrzeugzahlen gelten nur mit PLAN_LIMITS_ENABLED, sonst null."
+          description: "Rechte des geltenden Tarifs: maxVehicles (aktive Fahrzeuge), maxArchivedVehicles (verkaufte und stillgelegte, #79) und tripCategories (Zahl oder null = unbegrenzt), sharing, comparison, pdfReport, pushReminders, budget (Budget festlegen, #80), fleet (boolean). Die Fahrzeugzahlen gelten nur mit PLAN_LIMITS_ENABLED, sonst null."
           additionalProperties: true
         token:
           type: object
@@ -5189,6 +5252,67 @@ components:
         refKm:
           type: integer
 
+    BudgetGroup:
+      type: object
+      additionalProperties: false
+      properties:
+        key: { type: string }
+        name: { type: string }
+        actual: { type: number }
+        budget: { type: number, nullable: true }
+        percent: { type: integer, nullable: true }
+        status: { type: string, nullable: true, enum: [ok, near, over, null] }
+    BudgetPeriod:
+      type: object
+      additionalProperties: false
+      properties:
+        period: { oneOf: [{ type: string }, { type: integer }], description: "Monat JJJJ-MM bzw. Jahr" }
+        actual: { type: number }
+        budget: { type: number, nullable: true }
+        percent: { type: integer, nullable: true }
+        status: { type: string, nullable: true, enum: [ok, near, over, null] }
+        byGroup: { type: array, items: { $ref: "#/components/schemas/BudgetGroup" } }
+    BudgetStatus:
+      type: object
+      additionalProperties: false
+      required: [budget, month, year, forecast]
+      properties:
+        budget:
+          type: object
+          nullable: true
+          additionalProperties: false
+          properties:
+            monthlyTotal: { type: number, nullable: true }
+            byGroup: { type: object, additionalProperties: { type: number } }
+            updatedAt: { type: string, format: date-time }
+        month: { $ref: "#/components/schemas/BudgetPeriod" }
+        year: { $ref: "#/components/schemas/BudgetPeriod" }
+        forecast:
+          type: object
+          additionalProperties: false
+          properties:
+            total: { type: number }
+            actual: { type: number }
+            expected: { type: number }
+            byGroup:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties: { key: { type: string }, name: { type: string }, total: { type: number } }
+            items:
+              type: array
+              items:
+                type: object
+                additionalProperties: false
+                properties:
+                  group: { type: string }
+                  label: { type: string }
+                  amount: { type: number, nullable: true, description: null = Betrag unbekannt, zählt nicht mit }
+                  due_date: { type: string, format: date, nullable: true }
+                  basis: { type: string, enum: [previous_year, average, none, due, overdue, average_12_months] }
+            exceedsBudget: { type: boolean, nullable: true }
+            overBy: { type: number, nullable: true }
     Fillup:
       type: object
       additionalProperties: false

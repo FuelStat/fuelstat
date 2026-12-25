@@ -20,6 +20,7 @@ const PLANS = {
     comparison: false,
     pdfReport: false,
     pushReminders: false,
+    budget: false, // Budget je Fahrzeug festlegen (#80); Ist-Kosten und Prognose sieht jedes Konto
     fleet: false
   },
   plus: {
@@ -33,6 +34,7 @@ const PLANS = {
     comparison: true,
     pdfReport: true,
     pushReminders: true,
+    budget: true,
     fleet: false
   },
   fleet: {
@@ -46,6 +48,7 @@ const PLANS = {
     comparison: true,
     pdfReport: true,
     pushReminders: true,
+    budget: true,
     fleet: true
   }
 };

@@ -22,6 +22,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Unter Benachrichtigungen siehst du auf einen Blick, ob und über welchen Mailserver E-Mails verschickt werden (#49).
 - Bessere Lesbarkeit: Bernsteinfarbene Hinweise wie „Beta“ oder „Tachostand fehlt“ haben mehr Kontrast.
 
+### Behoben
+- Ist ein Fahrzeug mit dir nur zum Ansehen geteilt, bietet Biazu kein Formular zum Erfassen und keinen Import mehr an, die sich ohnehin nicht speichern ließen (#230).
+
 ### Sicherheit
 - Schutz vor Überlast: Grenzen für Anfragen gelten jetzt auch nach einem Neustart weiter, dazu eine Obergrenze für den ganzen Dienst und Tageskontingente für die Tankstellen- und Ladestationssuche (#126).
 - Passwörter dürfen höchstens 72 Byte lang sein, das sind 72 Zeichen ohne Umlaute und Sonderzeichen. Längere wurden bisher nur zum Teil geprüft und werden jetzt mit einer Meldung abgelehnt (#199).

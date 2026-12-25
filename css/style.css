@@ -2050,3 +2050,154 @@ details > summary {
 @supports (-webkit-touch-callout: none) {
     .form-control, .form-select, .form-control-sm, .form-select-sm { font-size: max(1rem, 16px); }
 }
+
+/* Bericht zum Drucken (#49): Kopf mit Fahrzeugbild, Kennzahlen, Diagramm; immer hell, auch beim Drucken */
+.bericht-seite {
+    background: var(--fs-card);
+    padding: var(--fs-space-l);
+    max-width: 1100px;
+    margin: 0 auto;
+}
+.bericht-kopf {
+    display: flex;
+    gap: var(--fs-space-m);
+    align-items: center;
+}
+.bericht-bild {
+    width: 96px;
+    height: 72px;
+    object-fit: cover;
+    border-radius: var(--fs-radius-tile);
+    flex-shrink: 0;
+}
+.bericht-marke {
+    font: var(--fs-font-unit);
+    color: var(--fs-brand);
+    text-transform: uppercase;
+    letter-spacing: .04em;
+}
+.bericht-diagramm {
+    position: relative;
+    height: 220px;
+}
+.bericht-seite table { page-break-inside: auto; }
+/* Zahlen und Daten nicht umbrechen („210,00 €“), nur die letzte Spalte (Ort, Anbieter, Beschreibung) darf */
+.bericht-seite td:not(:last-child), .bericht-seite th:not(:last-child) { white-space: nowrap; }
+.bericht-seite tr { page-break-inside: avoid; }
+@media print {
+    .bericht-seite { padding: 0; max-width: none; }
+    .bericht-seite .no-print { display: none !important; }
+    .bericht-seite a { text-decoration: none; color: inherit; }
+    .bericht-seite .kennzahl { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .bericht-seite .table-responsive { overflow: visible; }
+}
+
+/* Breite Tabellen auf dem Handy als Liste (#49, Admin-Benutzer): jede Zeile eine Karte, jede Zelle „Beschriftung: Wert“.
+   Die Beschriftung kommt aus data-label; Zellen ohne data-label (Auswahl, Aktionen) stehen ohne Beschriftung. */
+@media (max-width: 767.98px) {
+    .tabelle-als-liste thead {
+        display: block;
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+    }
+    .tabelle-als-liste,
+    .tabelle-als-liste tbody,
+    .tabelle-als-liste tr,
+    .tabelle-als-liste td {
+        display: block;
+        width: 100%;
+    }
+    .tabelle-als-liste tr {
+        position: relative;
+        background: var(--fs-card);
+        border-radius: var(--fs-radius-tile);
+        padding: var(--fs-space-s);
+        margin-bottom: var(--fs-space-s);
+    }
+    .tabelle-als-liste td {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: var(--fs-space-s);
+        padding: var(--fs-space-xxs) 0;
+        border: 0;
+        background: transparent;
+        text-align: end;
+    }
+    .tabelle-als-liste td[data-label]::before {
+        content: attr(data-label);
+        font: var(--fs-font-label);
+        color: var(--fs-text-secondary);
+        text-align: start;
+    }
+    .tabelle-als-liste td.liste-titel {
+        font-weight: 600;
+        padding-inline-end: var(--fs-space-l);
+        overflow-wrap: anywhere;
+        text-align: start;
+        justify-content: flex-start;
+    }
+    .tabelle-als-liste td.liste-titel::before { content: none; }
+    .tabelle-als-liste td[data-label]:empty { display: none; }
+    .tabelle-als-liste td.liste-ohne-titel:first-child {
+        position: absolute;
+        top: var(--fs-space-s);
+        right: var(--fs-space-s);
+        width: auto;
+        padding: 0;
+    }
+    .tabelle-als-liste td.liste-aktionen {
+        justify-content: flex-end;
+        padding-top: var(--fs-space-xs);
+    }
+}
+
+/* Schritte (#49, Import): nummerierte Kreise mit Linie dazwischen; erledigt mit Haken, aktuell in Markenfarbe */
+.schritte {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    gap: var(--fs-space-xs);
+    counter-reset: none;
+}
+.schritte li {
+    flex: 1 1 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--fs-space-xxs);
+    position: relative;
+    text-align: center;
+    font: var(--fs-font-label);
+    color: var(--fs-text-secondary);
+    min-width: 0;
+}
+.schritte li + li::before {
+    content: "";
+    position: absolute;
+    top: 15px;
+    right: calc(50% + 20px);
+    width: calc(100% - 40px + var(--fs-space-xs));
+    border-top: 2px solid var(--fs-separator);
+}
+.schritt-nr {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font: var(--fs-font-unit);
+    background: var(--fs-card);
+    border: 2px solid var(--fs-separator);
+    color: var(--fs-text-secondary);
+}
+.schritte li.aktuell { color: var(--fs-text); font-weight: 600; }
+.schritte li.aktuell .schritt-nr { background: var(--fs-brand); border-color: var(--fs-brand); color: var(--fs-on-brand); }
+.schritte li.erledigt .schritt-nr { border-color: var(--fs-brand); color: var(--fs-brand); }
+.schritte li.erledigt + li::before,
+.schritte li.erledigt + li.aktuell::before { border-top-color: var(--fs-brand); }

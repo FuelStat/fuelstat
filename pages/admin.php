@@ -132,7 +132,13 @@ include '../includes/header.php';
 ?>
 <div class="container mt-5">
     <h2><i class="fas fa-users-cog me-2"></i>Benutzerverwaltung</h2>
-    <p class="text-body-secondary"><?= count($benutzer) ?> Benutzer, davon <?= $aktivAnzahl ?> in den letzten 7 Tagen aktiv und <?= $betaAnzahl ?> Beta-Tester<?= $offenAnzahl ? ' · <a href="#feedback">' . $offenAnzahl . ' offene Feedbacks</a>' : '' ?></p>
+    <?php $heute = $betrieb['periods']['today'] ?? null; ?>
+    <div class="kennzahl-raster kennzahl-raster-4 my-3">
+        <div><div class="kennzahl auf-seite"><div>Benutzer</div><div class="kennzahl-wert"><?= count($benutzer) ?></div><div><?= $betaAnzahl ?> Beta-Tester</div></div></div>
+        <div><a class="kennzahl auf-seite text-decoration-none" href="?aktiv=7"><div>Aktiv in 7 Tagen</div><div class="kennzahl-wert"><?= $aktivAnzahl ?></div><div>angemeldet oder eingetragen</div></a></div>
+        <div><a class="kennzahl auf-seite text-decoration-none" href="#feedback"><div>Offenes Feedback</div><div class="kennzahl-wert"><?= $offenAnzahl ?></div><div><?= count($feedback) ?> insgesamt</div></a></div>
+        <div><a class="kennzahl auf-seite text-decoration-none" href="#betrieb"><div>Anfragen heute</div><div class="kennzahl-wert"><?= $heute ? number_format((int)$heute['requests'], 0, ',', '.') : leerWert() ?></div><div class="<?= !empty($heute['server_errors']) ? 'text-danger-emphasis fw-semibold' : '' ?>"><?= $heute ? (int)$heute['server_errors'] . ' Serverfehler' : 'Statistik nicht erreichbar' ?></div></a></div>
+    </div>
     <?php if ($error): ?>
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
@@ -178,7 +184,7 @@ include '../includes/header.php';
         <p class="text-body-secondary">In den letzten <?= $aktivTage === 1 ? '24 Stunden' : $aktivTage . ' Tagen' ?> war niemand angemeldet. <a href="admin.php">Filter zurücksetzen</a></p>
     <?php endif; ?>
     <div class="table-responsive">
-        <table class="table align-middle">
+        <table class="table align-middle tabelle-als-liste">
             <thead>
                 <tr>
                     <th><input class="form-check-input" type="checkbox" id="tarifAlle" aria-label="Alle Benutzer auswählen" title="Alle auswählen"></th>
@@ -196,20 +202,20 @@ include '../includes/header.php';
             <tbody>
             <?php foreach ($angezeigt as $u): $istIch = ($u['id'] ?? '') === ($ich['id'] ?? ''); ?>
                 <tr>
-                    <td><input class="form-check-input tarif-auswahl" type="checkbox" name="user_ids[]" form="tarifSammel" value="<?= htmlspecialchars($u['id']) ?>" aria-label="<?= htmlspecialchars($u['email'] ?? '') ?> auswählen"></td>
-                    <td><?= htmlspecialchars($u['email'] ?? '') ?><?= $istIch ? ' <span class="badge text-bg-primary">Du</span>' : '' ?></td>
-                    <td><?= htmlspecialchars($u['username'] ?? '') ?></td>
-                    <td class="text-end"><?= (int)($u['vehicle_count'] ?? 0) ?></td>
+                    <td class="liste-ohne-titel"><input class="form-check-input tarif-auswahl" type="checkbox" name="user_ids[]" form="tarifSammel" value="<?= htmlspecialchars($u['id']) ?>" aria-label="<?= htmlspecialchars($u['email'] ?? '') ?> auswählen"></td>
+                    <td data-label="E-Mail" class="liste-titel"><?= htmlspecialchars($u['email'] ?? '') ?><?= $istIch ? ' <span class="badge text-bg-primary">Du</span>' : '' ?></td>
+                    <td data-label="Benutzername"><?= htmlspecialchars($u['username'] ?? '') ?></td>
+                    <td data-label="Fahrzeuge" class="text-end"><?= (int)($u['vehicle_count'] ?? 0) ?></td>
                     <?php $tl = (int)($u['fillup_count'] ?? 0); $fa = (int)($u['trip_count'] ?? 0); $au = (int)($u['expense_count'] ?? 0); $neu = (int)($u['entries_recent'] ?? 0); ?>
-                    <td class="text-end text-nowrap" title="<?= $tl ?> Tank- und Ladevorgänge, <?= $fa ?> Fahrten, <?= $au ?> Ausgaben; <?= $neu ?> in <?= $zeitraumText ?>">
-                        <?= number_format($tl + $fa + $au, 0, ',', '.') ?>
-                        <div class="small <?= $neu ? 'text-success-emphasis' : 'text-body-secondary' ?>"><?= $neu ? '+' . $neu : leerWert() ?> <span class="visually-hidden">in <?= $zeitraumText ?></span></div>
+                    <td data-label="Einträge" class="text-end text-nowrap" title="<?= $tl ?> Tank- und Ladevorgänge, <?= $fa ?> Fahrten, <?= $au ?> Ausgaben; <?= $neu ?> in <?= $zeitraumText ?>">
+                        <span><?= number_format($tl + $fa + $au, 0, ',', '.') ?>
+                        <span class="d-block small <?= $neu ? 'text-success-emphasis' : 'text-body-secondary' ?>"><?= $neu ? '+' . $neu : leerWert() ?> <span class="visually-hidden">in <?= $zeitraumText ?></span></span></span>
                     </td>
-                    <td><?= zeitpunkt($u['last_seen_at'] ?? null) ?></td>
-                    <td><?= zeitpunkt($u['last_login_at'] ?? null) ?></td>
-                    <td><?= zeitpunkt($u['last_entry_at'] ?? null) ?></td>
-                    <td><?= !empty($u['mfa_enabled']) ? '<i class="fas fa-check text-success"></i>' : leerWert() ?></td>
-                    <td>
+                    <td data-label="Zuletzt aktiv"><?= zeitpunkt($u['last_seen_at'] ?? null) ?></td>
+                    <td data-label="Letzter Login"><?= zeitpunkt($u['last_login_at'] ?? null) ?></td>
+                    <td data-label="Letzter Eintrag"><?= zeitpunkt($u['last_entry_at'] ?? null) ?></td>
+                    <td data-label="Zwei-Faktor"><?= !empty($u['mfa_enabled']) ? '<i class="fas fa-check text-success"></i>' : leerWert() ?></td>
+                    <td data-label="Beta-Tester">
                         <form method="post" class="form-check form-switch mb-0">
                             <input type="hidden" name="aktion" value="beta">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
@@ -217,7 +223,7 @@ include '../includes/header.php';
                             <input class="form-check-input" type="checkbox" role="switch" aria-label="Beta-Tester" data-auto-submit <?= !empty($u['beta_tester']) ? 'checked' : '' ?>>
                         </form>
                     </td>
-                    <td>
+                    <td data-label="Tarif">
                         <form method="post" class="d-flex gap-1 align-items-center mb-0">
                             <input type="hidden" name="aktion" value="tarif">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">
@@ -231,8 +237,8 @@ include '../includes/header.php';
                                    value="<?= !empty($u['plan_until']) ? htmlspecialchars(date('Y-m-d', strtotime($u['plan_until']))) : '' ?>" data-auto-submit>
                         </form>
                     </td>
-                    <td><?= isset($u['created_at']) ? date('d.m.Y', strtotime($u['created_at'])) : '' ?></td>
-                    <td class="text-end">
+                    <td data-label="Registriert"><?= isset($u['created_at']) ? date('d.m.Y', strtotime($u['created_at'])) : '' ?></td>
+                    <td class="text-end liste-ohne-titel liste-aktionen">
                         <?php if (!$istIch): ?>
                         <form method="post" class="d-inline" data-confirm="Diesen Benutzer auf allen Geräten abmelden?">
                             <input type="hidden" name="user_id" value="<?= htmlspecialchars($u['id']) ?>">

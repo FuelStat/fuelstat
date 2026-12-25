@@ -229,6 +229,11 @@ include '../includes/header.php';
                     <h2 class="h4 mb-3"><i class="fas fa-envelope me-2 text-primary" aria-hidden="true"></i>E-Mail</h2>
 
                     <h3 class="h5">Mailserver (SMTP)</h3>
+                    <div class="kennzahl mb-3" role="status">
+                        <div>Versand von E-Mails</div>
+                        <div class="kennzahl-wert"><?= $eigenerServer ? 'Eigener Mailserver' : ($standardServer ? 'Mailserver von ' . appNameHtml() : 'Nicht eingerichtet') ?></div>
+                        <div><?= $eigenerServer ? htmlspecialchars((string)$s['smtp_host']) : ($standardServer ? 'Mails kommen vom Server des Betreibers; einen eigenen kannst du unten eintragen.' : 'Trag unten einen Mailserver ein, sonst gibt es keine Mails.') ?></div>
+                    </div>
                     <?php if ($istStandardGeber): ?>
                         <div class="alert alert-info small"><i class="fas fa-server me-2"></i>Dein Mailserver ist der <strong>Standard für alle Benutzer</strong> ohne eigenen Server. Er verschickt deren Erinnerungen an ihre Konto-Adresse und das Feedback an deinen Empfänger.</div>
                     <?php elseif ($standardServer && !$eigenerServer): ?>

@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-25
+
 ## [0.16.0] - 2026-12-25
 
 - **nginx: Komprimierung und Zeichensatz (#247).** Im Beispiel `infra/nginx/fuelstat.conf.example` stehen neu

@@ -6,6 +6,8 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-12-25
+
 ### Neu
 - Ratgeber „Biazu im Vergleich“: was Biazu, Spritmonitor, Fuelio und eine Excel-Tabelle jeweils gut können, was sie kosten und wo die Daten liegen (#247).
 
@@ -301,7 +303,8 @@ Erste Version mit Versionsnummer: alles, was Fuelstat bis zu diesem Stand kann.
 - Automatische Tests (PHP und API) und Prüfung der YAML-Dateien bei jedem Pull Request
 - Datensicherung mit Verschlüsselung und Wiederherstellungsprobe
 
-[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/FuelStat/fuelstat/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/FuelStat/fuelstat/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FuelStat/fuelstat/compare/v0.14.0...v0.15.0
 [0.14.0]: https://github.com/FuelStat/fuelstat/compare/v0.13.1...v0.14.0

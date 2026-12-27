@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice">
+  <!-- Bild für Fahrzeuge ohne eigenes Foto: ruhige Fläche in den Markenfarben mit angedeutetem Auto -->
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0A717A"/><stop offset="1" stop-color="#0A1C33"/>
+    </linearGradient>
+  </defs>
+  <rect width="1600" height="900" fill="url(#g)"/>
+  <circle cx="1280" cy="170" r="420" fill="#5ED3CF" opacity="0.08"/>
+  <rect y="610" width="1600" height="290" fill="#0A1C33" opacity="0.35"/>
+  <g transform="translate(60 -90)" fill="none" stroke="#DCE8F5" stroke-width="14" stroke-linejoin="round" stroke-linecap="round" opacity="0.55">
+    <path d="M380 700 C372 650 398 632 452 622 L566 607 C624 540 692 500 780 494 L1056 490 C1124 490 1162 520 1192 596 L1214 636 C1238 646 1250 668 1246 700"/>
+    <path d="M612 604 C660 552 712 524 786 518 L900 516 L900 604 Z"/>
+    <path d="M940 516 L1046 514 C1096 514 1124 542 1146 604 L940 604 Z"/>
+    <path d="M598 700 L1002 700 M1158 700 L1246 700 M380 700 L442 700"/>
+    <circle cx="520" cy="706" r="60"/>
+    <circle cx="1080" cy="706" r="60"/>
+  </g>
+</svg>

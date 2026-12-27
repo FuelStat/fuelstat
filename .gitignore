@@ -31,6 +31,7 @@ $RECYCLE.BIN/
 /images/*
 !/images/marke/
 !/images/startseite/
+!/images/fahrzeug-platzhalter.svg
 !/images/new-icon-*x*.png
 !/images/icon-*x*.png
 

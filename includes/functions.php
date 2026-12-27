@@ -70,7 +70,7 @@ function fahrzeugBildUrl(array $fahrzeug, string $baseUrl): string
 {
     $url = trim((string)($fahrzeug['image_url'] ?? ''));
     if ($url === '') {
-        return $baseUrl . 'images/platzhalter.jpg';
+        return $baseUrl . 'images/fahrzeug-platzhalter.svg';
     }
     if (preg_match('#^https?://#i', $url)) {
         return $url;

@@ -7,8 +7,12 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Verbessert
+- Ändern zwei Geräte oder Fenster denselben Eintrag, überschreibt das spätere Speichern die andere Änderung nicht mehr unbemerkt. Biazu meldet den Konflikt und zeigt den aktuellen Stand (#266).
 - Fahrzeuge ohne eigenes Foto zeigen ein ruhiges Bild in den Farben von Biazu statt des bisherigen Platzhalters.
 - Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).
+
+### Technik
+- `PATCH` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt optional `expectedUpdatedAt` an; weicht der gespeicherte Stand ab, kommt `409 conflict` mit dem aktuellen `updated_at` (#266).
 
 ## [0.16.1] - 2026-12-25
 

@@ -53,7 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'note' => trim((string)($_POST['notiz'] ?? '')),
             ];
             if ($fahrtId !== '') {
-                $api->patchTrip($fahrtId, $daten);
+                $api->patchTrip($fahrtId, mitStand($daten, $_POST));
                 $_SESSION['success_message'] = 'Fahrt gespeichert.';
             } else {
                 $api->postTrip(['vehicleId' => $fahrzeugId] + $daten);
@@ -63,12 +63,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . $zurueck);
         exit;
     } catch (Throwable $e) {
-        $fehler = $fehlertexte[$e->getMessage()] ?? fehlerText($e);
-        $fahrt = array_merge($fahrt, [
-            'start_place' => $_POST['startort'] ?? '', 'end_place' => $_POST['zielort'] ?? '', 'note' => $_POST['notiz'] ?? '',
-            'purpose' => $_POST['zweck'] ?? 'private', 'odometer_start' => $_POST['tachostand_start'] ?? '',
-            'odometer_end' => $_POST['tachostand_ende'] ?? '', 'distance_km' => $_POST['gefahrene_km'] ?? '',
-        ]);
+        if ($e->getMessage() === 'conflict') {
+            // Konflikt (#266): aktuellen Stand zeigen statt der eigenen Eingabe, sonst scheitert das nächste Speichern wieder
+            $fehler = KONFLIKT_TEXT;
+            $fahrt = $api->getTrip($fahrtId);
+        } else {
+            $fehler = $fehlertexte[$e->getMessage()] ?? fehlerText($e);
+            $fahrt = array_merge($fahrt, [
+                'start_place' => $_POST['startort'] ?? '', 'end_place' => $_POST['zielort'] ?? '', 'note' => $_POST['notiz'] ?? '',
+                'purpose' => $_POST['zweck'] ?? 'private', 'odometer_start' => $_POST['tachostand_start'] ?? '',
+                'odometer_end' => $_POST['tachostand_ende'] ?? '', 'distance_km' => $_POST['gefahrene_km'] ?? '',
+            ]);
+        }
     }
 }
 
@@ -94,6 +100,7 @@ include '../includes/header.php';
       <form method="post" class="card border-0 shadow-sm"><div class="card-body">
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeugId) ?>">
         <input type="hidden" name="id" value="<?= htmlspecialchars($fahrtId) ?>">
+        <?= standFeld($fahrt) ?>
         <div class="row g-2 mb-3">
           <div class="col-7"><label for="datum" class="form-label">Datum</label><input type="date" id="datum" name="datum" class="form-control" value="<?= date('Y-m-d', $zeit) ?>" required></div>
           <div class="col-5"><label for="uhrzeit" class="form-label">Uhrzeit</label><input type="time" id="uhrzeit" name="uhrzeit" class="form-control" value="<?= date('H:i', $zeit) ?>"></div>

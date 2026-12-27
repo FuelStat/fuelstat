@@ -18,7 +18,7 @@ if ($daten['name'] === '' || !array_key_exists($daten['fuelType'], getKraftstoff
 }
 
 try {
-    $api->patchVehicle($fahrzeug_id, $daten);
+    $api->patchVehicle($fahrzeug_id, mitStand($daten, $_POST));
     $bildFehler = speichereFahrzeugBild($api, $fahrzeug_id, $_FILES, $_POST);
     if ($bildFehler !== null) {
         $_SESSION['warning_message'] = 'Fahrzeug gespeichert, aber: ' . $bildFehler;

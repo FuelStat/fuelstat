@@ -49,6 +49,7 @@ $abschnittEnde = fn() => $istNeu ? '</section>' : '</div></div></div>';
 <form method="post" action="<?= htmlspecialchars($formAction) ?>" enctype="multipart/form-data" id="fahrzeugForm" novalidate>
     <?php if (!$istNeu): ?>
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($f['id']) ?>">
+        <?= standFeld($f) ?>
     <?php endif; ?>
 
     <?php if ($istNeu): ?>

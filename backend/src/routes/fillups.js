@@ -12,6 +12,7 @@ const { fuelInfo, unitOf, vehicleFuels, fuelForUnit } = require('../services/fue
 const { checkUnverifiedLimit } = require('../middleware/verified');
 const { vehicleRole, canEditEntry, RECHTE } = require('../services/vehicleAccess');
 const { CHARGE_COLUMNS, hasChargeInput, resolveCharge } = require('../services/charging');
+const { parseExpectedUpdatedAt, isUnchanged, conflict, guardSql } = require('../lib/concurrency');
 
 const router = express.Router();
 
@@ -202,6 +203,7 @@ router.patch('/fillups/:fillupId', auth, async (req, res) => {
          station,
          filled_at,
          created_at,
+         updated_at,
          is_full,
          skip_previous,
          odometer_estimated,
@@ -224,6 +226,10 @@ router.patch('/fillups/:fillupId', auth, async (req, res) => {
 
     // Eingehende Änderungen parsen (teilweise, optional)
     const body = req.body || {};
+    // Konflikt (#266): seit dem Lesen auf einem anderen Gerät geändert?
+    const erwartet = parseExpectedUpdatedAt(body);
+    if (erwartet.error) return res.status(400).json({ error: erwartet.error });
+    if (!isUnchanged(existing.updated_at, erwartet.value)) return conflict(res, existing.updated_at);
 
     // 14 Tage Änderungsfenster ab filled_at. Ausnahme (#41): nur den Tachostand nachtragen ist immer möglich.
     const nurTachostand = Object.keys(body).length > 0 &&
@@ -375,7 +381,7 @@ router.patch('/fillups/:fillupId', auth, async (req, res) => {
          soc_before_pct = $13,
          soc_after_pct = $14,
          charge_minutes = $15
-       WHERE id = $9
+       WHERE id = $9 AND ${guardSql(16)}
        RETURNING
          id,
          user_id,
@@ -409,9 +415,15 @@ router.patch('/fillups/:fillupId', auth, async (req, res) => {
         charge.chargeType,
         charge.socBeforePct,
         charge.socAfterPct,
-        charge.chargeMinutes
+        charge.chargeMinutes,
+        erwartet.value
       ]
     );
+    // Zwischen Prüfung und Speichern geändert (zwei gleichzeitige Anfragen)
+    if (updateRes.rowCount === 0) {
+      const jetzt = await pool.query('SELECT updated_at FROM fillups WHERE id = $1', [fillupId]);
+      return jetzt.rowCount ? conflict(res, jetzt.rows[0].updated_at) : res.status(404).json({ error: 'fillup_not_found' });
+    }
 
     const updated = updateRes.rows[0];
 

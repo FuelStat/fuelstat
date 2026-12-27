@@ -770,7 +770,18 @@ Die Apps erfassen auch ohne Netz und übertragen später. Dafür gibt es vier Ba
 - Neu geteilte Fahrzeuge kommen mit allen Einträgen. Entzogener Zugriff, verlassene und gelöschte Fahrzeuge stehen in `deleted` mit `type: "vehicle"`; ihre Einträge stehen dann nicht einzeln dort.
 - `filled_at` bzw. `occurred_at` bzw. `started_at` ist der Zeitpunkt des Tankens, der Ausgabe oder der Fahrt. `created_at` ist der Zeitpunkt der Übertragung, `updated_at` der der letzten Änderung. Bei Fahrzeugen, Tank- und Ladevorgängen, Ausgaben und Fahrten setzt die Datenbank `updated_at` bei jeder Änderung selbst.
 
-**4. Konflikte und Löschungen.** Es gilt die letzte Änderung, die den Server erreicht (last write wins nach `updated_at`). Ist ein Eintrag inzwischen gelöscht, antworten `GET`, `PATCH` und `DELETE` wie bisher mit 404 (`fillup_not_found`, `entry_not_found`, `trip_not_found`), zusätzlich mit `deleted: true` und `deleted_at`. So kann die App den lokalen Eintrag verwerfen, statt erneut zu senden.
+**4. Konflikte und Löschungen.** Ohne weitere Angabe gilt die letzte Änderung, die den Server erreicht (last write wins). Wer das verhindern will, schickt beim `PATCH` den zuletzt gelesenen Stand mit, siehe **5.** Ist ein Eintrag inzwischen gelöscht, antworten `GET`, `PATCH` und `DELETE` wie bisher mit 404 (`fillup_not_found`, `entry_not_found`, `trip_not_found`), zusätzlich mit `deleted: true` und `deleted_at`. So kann die App den lokalen Eintrag verwerfen, statt erneut zu senden.
+
+**5. Konflikte erkennen (#266).** `PATCH` auf `/vehicles/:id`, `/fillups/:id`, `/entries/:id` und `/trips/:id` nimmt optional `expectedUpdatedAt` an: `updated_at`, wie das Gerät es zuletzt gelesen hat (ISO 8601, so genau wie in der Antwort, also auf Millisekunden).
+
+- **Stand passt:** Die Änderung wird gespeichert, die Antwort enthält das neue `updated_at` für die nächste Änderung.
+- **Stand passt nicht**, weil ein anderes Gerät oder die Web-App den Datensatz inzwischen geändert hat: `409 conflict` mit `message` und dem aktuellen `updated_at`; gespeichert wird nichts. Die App lädt den Datensatz neu (`GET` bzw. `/sync/changes`), zeigt beide Fassungen oder wendet ihre Änderung erneut an und schickt dann den neuen Stand mit.
+- Die Prüfung läuft auch bei gleichzeitigen Anfragen sicher: Von mehreren `PATCH` mit demselben Stand gewinnt genau eine.
+- Kein Zeitpunkt: 400 `invalid_expectedUpdatedAt`. Ohne die Angabe bleibt alles wie bisher.
+
+```json
+{ "error": "conflict", "message": "Das wurde inzwischen an anderer Stelle geändert. Bitte neu laden und dann noch einmal ändern.", "updated_at": "2026-12-27T10:15:00.123Z" }
+```
 
 ## Listen seitenweise laden
 

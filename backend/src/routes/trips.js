@@ -7,6 +7,7 @@ const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const plans = require('../services/plans');
 const trips = require('../services/trips');
 const { pool } = require('../db');
+const { parseExpectedUpdatedAt, isUnchanged, conflict, guardSql } = require('../lib/concurrency');
 const { UUID_RE, clientId, serverError } = require('../lib/http');
 const { loadPlanUser } = require('../lib/planUser');
 const { auth } = require('../middleware/auth');
@@ -164,17 +165,25 @@ router.patch('/trips/:tripId', auth, async (req, res) => {
   try {
     const t = await ladeFahrt(req, res, { aendern: true });
     if (!t) return;
+    // Konflikt (#266): seit dem Lesen auf einem anderen Gerät geändert?
+    const erwartet = parseExpectedUpdatedAt(req.body);
+    if (erwartet.error) return res.status(400).json({ error: erwartet.error });
+    if (!isUnchanged(t.updated_at, erwartet.value)) return conflict(res, t.updated_at);
     const p = trips.parseTrip(req.body, t);
     if (p.error) return res.status(400).json(p);
     // Bisheriger Zweck bleibt erlaubt (z. B. nach dem Herabstufen), ein neuer muss im Tarif enthalten sein
     if (p.values.purpose !== t.purpose && (await purposeError(res, req.user.sub, p.values.purpose))) return;
     const v = p.values;
-    await pool.query(
+    const u = await pool.query(
       `UPDATE trips SET started_at = $2, ended_at = $3, odometer_start = $4, odometer_end = $5, distance_km = $6,
               start_place = $7, end_place = $8, purpose = $9, note = $10, updated_at = now()
-        WHERE id = $1`,
-      [t.id, v.started_at, v.ended_at, v.odometer_start, v.odometer_end, v.distance_km, v.start_place, v.end_place, v.purpose, v.note]
+        WHERE id = $1 AND ${guardSql(11)}`,
+      [t.id, v.started_at, v.ended_at, v.odometer_start, v.odometer_end, v.distance_km, v.start_place, v.end_place, v.purpose, v.note, erwartet.value]
     );
+    if (u.rowCount === 0) {
+      const jetzt = await pool.query('SELECT updated_at FROM trips WHERE id = $1', [t.id]);
+      return jetzt.rowCount ? conflict(res, jetzt.rows[0].updated_at) : res.status(404).json({ error: 'trip_not_found' });
+    }
     const row = (await pool.query(ROW_SELECT, [t.id])).rows[0];
     const warnings = await checkOdometer(pool, req.user.sub, row.vehicle_id, { id: row.id, odometer_km: row.odometer_end, occurred_at: row.started_at });
     res.json({ ...row, warnings });

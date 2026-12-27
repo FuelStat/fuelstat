@@ -1570,7 +1570,17 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          $ref: "#/components/responses/VehicleArchived"
+          description: "vehicle_archived (archiviertes Fahrzeug, #79) oder conflict (expectedUpdatedAt passt nicht, #266)"
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [error]
+                properties:
+                  error: { type: string, enum: [vehicle_archived, conflict] }
+                  message: { type: string }
+                  status: { type: string, enum: [sold, decommissioned] }
+                  updated_at: { type: string, format: date-time, nullable: true }
         "500":
           $ref: "#/components/responses/ServerError"
 
@@ -2233,7 +2243,7 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
         "409":
-          description: Conflict (fillup_edit_window_expired)
+          description: "fillup_edit_window_expired, oder conflict (expectedUpdatedAt passt nicht, #266; mit updated_at)"
           content:
             application/json:
               schema:
@@ -2381,6 +2391,8 @@ paths:
           $ref: "#/components/responses/Unauthorized"
         "404":
           $ref: "#/components/responses/NotFound"
+        "409":
+          $ref: "#/components/responses/Conflict"
         "500":
           $ref: "#/components/responses/ServerError"
     delete:
@@ -2550,6 +2562,8 @@ paths:
           description: entry_not_editable | plan_required
         "404":
           description: trip_not_found
+        "409":
+          $ref: "#/components/responses/Conflict"
     delete:
       tags: [Trips]
       summary: Delete a trip (owner all, editor own trips)
@@ -3954,6 +3968,23 @@ components:
           example:
             error: invalid_request
             detail: "Validation failed"
+    Conflict:
+      description: >
+        conflict (#266): Der Datensatz wurde seit dem Lesen geändert (expectedUpdatedAt passt nicht). Nichts gespeichert;
+        updated_at ist der aktuelle Stand. Neu laden, Änderung erneut anwenden.
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [error]
+            properties:
+              error: { type: string, enum: [conflict] }
+              message: { type: string }
+              updated_at: { type: string, format: date-time, nullable: true }
+          example:
+            error: conflict
+            message: "Das wurde inzwischen an anderer Stelle geändert. Bitte neu laden und dann noch einmal ändern."
+            updated_at: "2026-12-27T10:15:00.123Z"
     VehicleArchived:
       description: >
         Das Fahrzeug ist verkauft oder stillgelegt und nur lesbar (#79). Gilt für jede schreibende Anfrage zu einem
@@ -4102,6 +4133,12 @@ components:
       type: object
       additionalProperties: false
       properties:
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: >
+            Optional (#266): updated_at, wie das Gerät es zuletzt gelesen hat. Weicht der gespeicherte Stand ab,
+            antwortet die API mit 409 conflict und speichert nichts. Ohne Angabe gewinnt, wer zuletzt speichert.
         id:
           type: string
           format: uuid
@@ -4667,6 +4704,12 @@ components:
       type: object
       additionalProperties: false
       properties:
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: >
+            Optional (#266): updated_at, wie das Gerät es zuletzt gelesen hat. Weicht der gespeicherte Stand ab,
+            antwortet die API mit 409 conflict und speichert nichts. Ohne Angabe gewinnt, wer zuletzt speichert.
         name:
           type: string
           minLength: 1
@@ -5183,6 +5226,12 @@ components:
       additionalProperties: false
       description: Nur innerhalb von 14 Tagen nach filled_at – außer der Body enthält ausschließlich odometerKm und odometerEstimated (Tachostand nachtragen)
       properties:
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: >
+            Optional (#266): updated_at, wie das Gerät es zuletzt gelesen hat. Weicht der gespeicherte Stand ab,
+            antwortet die API mit 409 conflict und speichert nichts. Ohne Angabe gewinnt, wer zuletzt speichert.
         odometerKm:
           type: integer
           minimum: 0
@@ -5721,6 +5770,12 @@ components:
       additionalProperties: false
       description: Alle Felder optional; nur gesendete Felder werden geändert
       properties:
+        expectedUpdatedAt:
+          type: string
+          format: date-time
+          description: >
+            Optional (#266): updated_at, wie das Gerät es zuletzt gelesen hat. Weicht der gespeicherte Stand ab,
+            antwortet die API mit 409 conflict und speichert nichts. Ohne Angabe gewinnt, wer zuletzt speichert.
         category:
           $ref: "#/components/schemas/EntryCategory"
         amountEur:

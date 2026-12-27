@@ -196,7 +196,10 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   await f({ odometerKm: 1000, amount: 40, totalCostEur: 70, station: 'Aral', filledAt: tageZurueck(12) });
   const f2 = await f({ odometerKm: 1500, amount: 30, totalCostEur: 54, filledAt: tageZurueck(8) });
   await f({ odometerKm: 1600, amount: 10, totalCostEur: 4, unit: 'kwh', filledAt: tageZurueck(2) });
-  await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Shell' }, status: 200 });
+  const geaendert = await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Shell', expectedUpdatedAt: f2.body.updated_at }, status: 200 });
+  // Konflikt (#266): derselbe alte Stand noch einmal → 409 conflict mit dem aktuellen updated_at
+  await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Jet', expectedUpdatedAt: f2.body.updated_at }, status: 409 });
+  await vertrag('PATCH', '/fillups/{fillupId}', { fillupId: f2.body.id }, { token, body: { station: 'Jet', expectedUpdatedAt: geaendert.body.updated_at }, status: 200 });
   // Budget und Prognose (#80)
   await vertrag('GET', '/vehicles/{vehicleId}/budget', { vehicleId }, { token, status: 200 });
   await vertrag('PUT', '/vehicles/{vehicleId}/budget', { vehicleId }, { token, body: { monthlyTotal: 150, byGroup: { kraftstoff: 100 } }, status: 200 });

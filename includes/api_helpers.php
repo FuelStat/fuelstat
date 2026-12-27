@@ -528,6 +528,9 @@ function fahrzeugZusatzAusPost(array $post): array
 function fahrzeugFehlerText(Throwable $e): string
 {
     $code = $e->getMessage();
+    if ($code === 'conflict') {
+        return KONFLIKT_TEXT;
+    }
     if (str_starts_with($code, 'invalid_')) {
         $feld = substr($code, 8);
         $namen = array_map(fn($f) => $f[1], fahrzeugZusatzFelder()) + ['saleDate' => 'Verkaufsdatum', 'salePrice' => 'Verkaufspreis', 'saleOdometerKm' => 'Tachostand beim Verkauf', 'decommissionedFrom' => 'Stilllegung ab', 'decommissionedUntil' => 'Stilllegung bis', 'status' => 'Status', 'year' => 'Baujahr', 'odometerKm' => 'Tachostand', 'tankCapacity' => 'Tank-/Akkugröße', 'batteryCapacity' => 'Akkugröße', 'name' => 'Name', 'brand' => 'Marke', 'model' => 'Modell'];
@@ -830,8 +833,30 @@ function fehlerText(Throwable $e): string
 }
 
 /** Verständliche Meldung für Fehler der Ausgaben-API (Kategorie, Tarif) */
+/** Gelesener Stand für die Konfliktprüfung (#266): verstecktes Feld im Bearbeiten-Formular (leer beim Anlegen) */
+function standFeld(?array $datensatz): string
+{
+    $stand = (string)($datensatz['updated_at'] ?? '');
+    return $stand === '' ? '' : '<input type="hidden" name="expected_updated_at" value="' . htmlspecialchars($stand) . '">';
+}
+
+/** Den gelesenen Stand aus dem Formular mitschicken; die API antwortet bei einer Änderung dazwischen mit 409 conflict */
+function mitStand(array $daten, array $post): array
+{
+    $stand = trim((string)($post['expected_updated_at'] ?? ''));
+    if ($stand !== '' && strtotime($stand) !== false) {
+        $daten['expectedUpdatedAt'] = $stand;
+    }
+    return $daten;
+}
+
+const KONFLIKT_TEXT = 'Das wurde inzwischen an anderer Stelle geändert, zum Beispiel in der App oder in einem anderen Fenster. Deine Änderung ist nicht gespeichert. Hier siehst du den aktuellen Stand; bitte noch einmal ändern.';
+
 function eintragFehlerText(Throwable $e): string
 {
+    if ($e->getMessage() === 'conflict') {
+        return KONFLIKT_TEXT;
+    }
     $hinweis = tarifHinweis($e);
     if ($hinweis !== null) {
         return $hinweis;

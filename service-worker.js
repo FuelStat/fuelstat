@@ -13,7 +13,7 @@
 // - CSS/JS/Schriften/Bilder der App mit ?v=… (Version) oder fester Datei: aus dem Cache, sonst vom Netz und merken.
 //   Neue Versionen haben eine neue Adresse (?v=Änderungszeit), veraltete Dateien gibt es dadurch nicht.
 // - API und alles andere: nicht abfangen.
-const cacheName = 'biazu-v10';
+const cacheName = 'biazu-v11';
 // v3 (#207): neuer Name; v2 (#206): die Fahrzeugseite mit Reitern gibt es nicht mehr, gemerkt werden Start und die Ansichten
 const seitenCache = 'biazu-seiten-v3';
 const bilderCache = 'biazu-bilder-v2';
@@ -21,7 +21,7 @@ const SEITEN_MAX = 20;
 const BILDER_MAX = 60;
 const SEITEN_MAX_ALTER = 7 * 24 * 60 * 60 * 1000;
 const vorab = [
-  './images/platzhalter.jpg',
+  './images/fahrzeug-platzhalter.svg',
   './images/marke/icon-192.png',
   './images/marke/icon-512.png'
 ];

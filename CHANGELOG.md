@@ -7,6 +7,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Verbessert
+- Fahrzeuge ohne eigenes Foto zeigen ein ruhiges Bild in den Farben von Biazu statt des bisherigen Platzhalters.
 - Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).
 
 ## [0.16.1] - 2026-12-25

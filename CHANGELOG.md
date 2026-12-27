@@ -6,6 +6,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Verbessert
+- Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).
+
 ## [0.16.1] - 2026-12-25
 
 ### Neu

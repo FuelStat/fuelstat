@@ -34,4 +34,5 @@ starte_api
 PHP_PID=$!
 sleep 1
 
-BASE="http://127.0.0.1:$WEB_PORT/" API="$API" ADMIN_EMAIL="$ADMIN_EMAIL" node tests/e2e/rundgang.js
+# SKRIPT=tests/e2e/startseite-bilder.js nimmt stattdessen die Screenshots für die Startseite auf
+BASE="http://127.0.0.1:$WEB_PORT/" API="$API" ADMIN_EMAIL="$ADMIN_EMAIL" node "${SKRIPT:-tests/e2e/rundgang.js}"

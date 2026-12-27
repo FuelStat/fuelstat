@@ -1832,6 +1832,30 @@ details > summary {
 /* --- Willkommen und Anmeldung --------------------------------------------------------------------
    Markenfläche (docs/design.md 2): Navy wie das App-Icon in beiden Modi, weiße Schrift, Teal-Akzente.
    Die festen Werte hier sind die Markenwerte aus Abschnitt 2 (BrandDeep hell, Brand dunkel). */
+/* Screenshots der App auf der Startseite (#247): auf dem Handy seitlich verschiebbar, ab Tablet nebeneinander.
+   Je Bild eine helle und eine dunkle Fassung; sichtbar ist die zur Darstellung passende (verstecktes lazy-Bild lädt nicht). */
+.startseite-bilder {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(11.5rem, 14rem);
+    justify-content: safe center;
+    gap: var(--fs-space-m);
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: var(--fs-space-s);
+}
+.startseite-bild { margin: 0; scroll-snap-align: center; text-align: center; }
+.startseite-bild img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--fs-radius-card);
+    border: 1px solid var(--fs-separator);
+}
+.startseite-bild figcaption { margin-top: var(--fs-space-s); font: var(--fs-font-label); color: var(--fs-text-secondary); }
+.startseite-bild .bild-dunkel { display: none; }
+[data-bs-theme="dark"] .startseite-bild .bild-hell { display: none; }
+[data-bs-theme="dark"] .startseite-bild .bild-dunkel { display: inline; }
+
 .willkommen-hero {
     --willkommen-navy: rgb(var(--fs-scrim-rgb));
     --willkommen-teal: #5ED3CF;

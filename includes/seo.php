@@ -135,6 +135,7 @@ if (!function_exists('seoStrukturDaten')) {
                 'browserRequirements' => 'Aktueller Browser mit JavaScript',
                 'inLanguage' => 'de',
                 'image' => $baseUrl . 'images/marke/biazu-social.png',
+                'screenshot' => [$baseUrl . 'images/startseite/start-hell.webp', $baseUrl . 'images/startseite/statistik-hell.webp', $baseUrl . 'images/startseite/kosten-hell.webp'],
                 'offers' => ['@type' => 'Offer', 'price' => '0', 'priceCurrency' => 'EUR'],
                 'isAccessibleForFree' => true,
                 'publisher' => ['@type' => 'Organization', 'name' => APP_NAME, 'url' => $baseUrl],

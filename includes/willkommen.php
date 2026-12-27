@@ -46,6 +46,30 @@ $funktionen = [
     <?php endif; ?>
 </section>
 
+<?php
+// Screenshots der App (#247), erzeugt mit tests/e2e/startseite-bilder.js; je hell und dunkel, passend zur Darstellung
+$bilder = [
+    ['start', 'Start', 'Start mit Fahrzeugbild, den Kennzahlen Verbrauch, Kosten je Kilometer und Kosten in diesem Monat sowie den nächsten Terminen: Versicherung, TÜV und Inspektion.'],
+    ['erfassen', 'Tanken erfassen', 'Formular zum Tanken: Tachostand, Datum, Tankstelle, Liter und Preis pro Liter; den Gesamtpreis rechnet das Formular aus.'],
+    ['statistik', 'Verbrauch', 'Statistik mit Durchschnittsverbrauch, Kraftstoffkosten pro 100 km, CO₂, sparsamstem und durstigstem Monat und einem Diagramm des Verbrauchs je Tankfüllung.'],
+    ['kosten', 'Gesamtkosten und Budget', 'Gesamtkosten mit Wertverlust, pro Monat und pro Kilometer, darunter Budget und Prognose für das laufende Jahr.'],
+];
+$bildUrl = fn(string $name, string $schema) => $baseUrl . 'images/startseite/' . $name . '-' . $schema . '.webp?v=' . (@filemtime(__DIR__ . '/../images/startseite/' . $name . '-' . $schema . '.webp') ?: 1);
+?>
+<section class="mb-5" aria-labelledby="bilderTitel">
+    <h2 class="text-center mb-3" id="bilderTitel">So sieht <?= appNameHtml() ?> aus</h2>
+    <div class="startseite-bilder" tabindex="0" role="region" aria-label="Bilder der App, seitlich verschiebbar">
+        <?php foreach ($bilder as [$name, $titel, $alt]): ?>
+        <figure class="startseite-bild">
+            <img class="bild-hell" src="<?= htmlspecialchars($bildUrl($name, 'hell')) ?>" alt="<?= htmlspecialchars($alt) ?>" width="390" height="844" loading="lazy" decoding="async">
+            <img class="bild-dunkel" src="<?= htmlspecialchars($bildUrl($name, 'dunkel')) ?>" alt="<?= htmlspecialchars($alt) ?>" width="390" height="844" loading="lazy" decoding="async">
+            <figcaption><?= htmlspecialchars($titel) ?></figcaption>
+        </figure>
+        <?php endforeach; ?>
+    </div>
+    <p class="text-center text-body-secondary small mt-2 mb-0">Beispieldaten. Auf dem Handy im Browser oder als installierte App.</p>
+</section>
+
 <section class="mb-5">
     <h2 class="text-center mb-3">Was <?= appNameHtml() ?> für dich erledigt</h2>
     <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-3">

@@ -30,6 +30,7 @@ $RECYCLE.BIN/
 # Falls du aktuell direkt /images/ für Uploads benutzt:
 /images/*
 !/images/marke/
+!/images/startseite/
 !/images/new-icon-*x*.png
 !/images/icon-*x*.png
 

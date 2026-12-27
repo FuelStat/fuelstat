@@ -5,6 +5,7 @@ const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const media = require('../services/media');
 const plans = require('../services/plans');
 const { pool } = require('../db');
+const { parseExpectedUpdatedAt, isUnchanged, conflict, guardSql } = require('../lib/concurrency');
 const { clientId, optionalNumber, optionalText, serverError } = require('../lib/http');
 const { tooLongText } = require('../lib/textLimits');
 const { auth } = require('../middleware/auth');
@@ -286,8 +287,12 @@ router.patch('/vehicles/:vehicleId', auth, async (req, res) => {
     // Sorten (#140): geänderte Antriebsart ohne Sortenliste setzt die Sorten der neuen Antriebsart; der Standard
     // bleibt, solange er in der Liste ist
     const cur = (await pool.query(
-      'SELECT fuel_type, fuels, default_fuel, status, sale_date, decommissioned_from, decommissioned_until, image_url FROM vehicles WHERE id = $1', [vehicleId]
+      'SELECT fuel_type, fuels, default_fuel, status, sale_date, decommissioned_from, decommissioned_until, image_url, updated_at FROM vehicles WHERE id = $1', [vehicleId]
     )).rows[0];
+    // Konflikt (#266): seit dem Lesen auf einem anderen Gerät geändert?
+    const erwartet = parseExpectedUpdatedAt(req.body);
+    if (erwartet.error) return res.status(400).json({ error: erwartet.error });
+    if (!isUnchanged(cur.updated_at, erwartet.value)) return conflict(res, cur.updated_at);
     // Bild nur aus eigenen Uploads des Besitzers (#196); der bisherige Wert darf unverändert zurückkommen
     if (imageUrl !== undefined) {
       const bild = await media.checkOwnUpload(pool, imageUrl, { accountId: req.user.sub, current: cur.image_url });
@@ -388,16 +393,22 @@ router.patch('/vehicles/:vehicleId', auth, async (req, res) => {
     fields.push(`updated_at = now()`);
     values.push(vehicleId);
     values.push(req.user.sub);
+    values.push(erwartet.value);
 
     const r = await pool.query(
       `UPDATE vehicles
        SET ${fields.join(', ')}
-       WHERE id = $${idx++} AND user_id = $${idx}
+       WHERE id = $${idx++} AND user_id = $${idx++} AND ${guardSql(idx)}
        RETURNING id, name, fuel_type, fuels, default_fuel, brand, model, year, image_url,
                  odometer_km, mileage_km, tank_capacity, battery_capacity, sort_order, ${VEHICLE_EXTRA_COLUMNS}, ${vehicleStatus.STATUS_COLUMNS},
                  created_at, updated_at`,
       values
     );
+    // Zwischen Prüfung und Speichern geändert (zwei gleichzeitige Anfragen)
+    if (r.rowCount === 0) {
+      const jetzt = await pool.query('SELECT updated_at FROM vehicles WHERE id = $1', [vehicleId]);
+      return jetzt.rowCount ? conflict(res, jetzt.rows[0].updated_at) : res.status(404).json({ error: 'vehicle_not_found' });
+    }
 
     res.json({ ...r.rows[0], role: 'owner', owner_id: req.user.sub, owner_name: null });
   } catch (e) {

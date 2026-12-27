@@ -43,7 +43,7 @@ if ($type === 'entry') {
         if ($bauteile !== null) {
             $daten['parts'] = $bauteile;
         }
-        $api->patchEntry($eintrag_id, $daten);
+        $api->patchEntry($eintrag_id, mitStand($daten, $_POST));
         $_SESSION['success_message'] = (['trip' => 'Fahrt', 'odometer' => 'Kilometerstand'][$art] ?? 'Ausgabe') . ' aktualisiert.';
     } catch (Throwable $e) {
         $_SESSION['error_message'] = eintragFehlerText($e);
@@ -85,7 +85,7 @@ try {
     if ($sorte !== null) {
         $einheit = sortenKatalog()['sorten'][$sorte]['unit'] ?? $einheit;
     }
-    $api->patchFillup($eintrag_id, ladeangabenAusFormular($_POST, $einheit) + ($sorte !== null ? ['fuel' => $sorte] : ['unit' => $einheit]) + [
+    $api->patchFillup($eintrag_id, mitStand(ladeangabenAusFormular($_POST, $einheit) + ($sorte !== null ? ['fuel' => $sorte] : ['unit' => $einheit]) + [
         'odometerKm' => $tachostand,
         'odometerEstimated' => $tachoGeschaetzt,
         'amount' => $menge,
@@ -94,12 +94,17 @@ try {
         'filledAt' => $filledAt,
         'isFull' => $vollgetankt,
         'skipPrevious' => $skipPrevious,
-    ]);
+    ], $_POST));
     $_SESSION['success_message'] = begriffeFuerEinheit($vehicle['fuel_type'] ?? 'other', $einheit)['vorgang'] . ' aktualisiert.';
 } catch (Throwable $e) {
     $_SESSION['error_message'] = $e->getMessage() === 'fillup_edit_window_expired'
         ? 'Tank- und Ladevorgänge können nur innerhalb von 14 Tagen bearbeitet werden. Ältere Einträge kannst du löschen und neu anlegen.'
         : eintragFehlerText($e);
+    // Konflikt (#266): zurück ins Formular, das jetzt den aktuellen Stand zeigt
+    if ($e->getMessage() === 'conflict') {
+        header('Location: eintrag_bearbeiten.php?id=' . rawurlencode($eintrag_id) . '&fahrzeug_id=' . rawurlencode($fahrzeug_id) . '&type=fillup');
+        exit;
+    }
 }
 header('Location: ../' . fahrzeugSeite('eintraege', (string)($fahrzeug_id)));
 exit;

@@ -30,6 +30,7 @@ if ($type === 'entry') {
     <h1 class="h3 d-none d-lg-block mb-3"><?= $artTitel ?> bearbeiten</h1>
     <form method="post" action="eintrag_update.php" id="eintragFormular">
         <input type="hidden" name="id" value="<?= htmlspecialchars($eintrag_id) ?>">
+        <?= standFeld($eintrag) ?>
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
         <input type="hidden" name="type" value="entry">
         <?php if ($art !== 'expense'): ?>
@@ -164,6 +165,7 @@ $bearbeitbar = isset($eintrag['filled_at']) && strtotime($eintrag['filled_at']) 
     <?php endif; ?>
     <form method="post" action="eintrag_update.php" id="eintragFormular">
         <input type="hidden" name="id" value="<?= htmlspecialchars($eintrag_id) ?>">
+        <?= standFeld($eintrag) ?>
         <input type="hidden" name="fahrzeug_id" value="<?= htmlspecialchars($fahrzeug_id) ?>">
         <input type="hidden" name="type" value="fillup">
         <fieldset <?= $bearbeitbar ? '' : 'disabled' ?>>

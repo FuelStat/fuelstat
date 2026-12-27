@@ -4,6 +4,7 @@ const express = require('express');
 const { pageOrReply, queryPage, pageOfArray } = require('../lib/pagination');
 const categories = require('../services/categories');
 const { pool } = require('../db');
+const { parseExpectedUpdatedAt, isUnchanged, conflict, guardSql } = require('../lib/concurrency');
 const { clientId, optionalNumber, serverError } = require('../lib/http');
 const { tooLongText } = require('../lib/textLimits');
 const { loadPlanUser } = require('../lib/planUser');
@@ -208,10 +209,14 @@ router.patch('/entries/:entryId', auth, async (req, res) => {
 
   try {
     // Besitzer ändern alle Einträge, Mitfahrer nur selbst erfasste (#53)
-    const alt = await pool.query('SELECT category, user_id, vehicle_id, amount_eur FROM expenses WHERE id = $1', [entryId]);
+    const alt = await pool.query('SELECT category, user_id, vehicle_id, amount_eur, updated_at FROM expenses WHERE id = $1', [entryId]);
     const role = alt.rowCount ? await vehicleRole(pool, req.user.sub, alt.rows[0].vehicle_id) : null;
     if (!role) return res.status(404).json({ error: 'entry_not_found' });
     if (!canEditEntry(role, alt.rows[0].user_id, req.user.sub)) return res.status(403).json({ error: 'entry_not_editable' });
+    // Konflikt (#266): seit dem Lesen auf einem anderen Gerät geändert?
+    const erwartet = parseExpectedUpdatedAt(body);
+    if (erwartet.error) return res.status(400).json({ error: erwartet.error });
+    if (!isUnchanged(alt.rows[0].updated_at, erwartet.value)) return conflict(res, alt.rows[0].updated_at);
     // Neue Kategorie prüfen; die bisherige bleibt immer erlaubt (auch nach dem Herabstufen oder aus alten Importen)
     if (body.category !== undefined) {
       const neu = String(body.category).trim();
@@ -240,13 +245,16 @@ router.patch('/entries/:entryId', auth, async (req, res) => {
     try {
       await client.query('BEGIN');
       if (fields.length) {
-        values.push(entryId);
-        r = await client.query(`UPDATE expenses SET ${fields.join(', ')} WHERE id = $${idx} RETURNING ${ENTRY_COLUMNS}`, values);
+        values.push(entryId, erwartet.value);
+        r = await client.query(`UPDATE expenses SET ${fields.join(', ')} WHERE id = $${idx} AND ${guardSql(idx + 1)} RETURNING ${ENTRY_COLUMNS}`, values);
       } else {
         r = await client.query(`SELECT ${ENTRY_COLUMNS} FROM expenses WHERE id = $1`, [entryId]);
       }
       if (r.rowCount === 0) {
         await client.query('ROLLBACK');
+        // Zwischen Prüfung und Speichern geändert (zwei gleichzeitige Anfragen)
+        const jetzt = await pool.query('SELECT updated_at FROM expenses WHERE id = $1', [entryId]);
+        if (jetzt.rowCount && erwartet.value) return conflict(res, jetzt.rows[0].updated_at);
         return res.status(404).json({ error: 'entry_not_found' });
       }
       if (ersetzen !== null) await parts.saveParts(client, entryId, ersetzen);

@@ -400,6 +400,22 @@ async function ablaeufe3(browser, d) {
   await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
   pruefe(wo, (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand === 'Testmarke', 'Marke nicht gespeichert');
 
+  // Konflikt (#266): Formular offen, dazwischen ändert ein anderes Gerät; Speichern überschreibt das nicht
+  wo = 'Ablauf Konflikt zwei Geräte';
+  await page.goto(BASE + `pages/fahrzeug_bearbeiten.php?id=${fz.id}`);
+  await api('PATCH', `/vehicles/${fz.id}`, { token: t, body: { brand: 'Anderes Gerät' } });
+  await page.fill('#brand', 'Veraltet');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  const nachKonflikt = (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand;
+  pruefe(wo, nachKonflikt === 'Anderes Gerät', `Marke ist „${nachKonflikt}“, die Änderung des anderen Geräts wurde überschrieben`);
+  pruefe(wo + ' Hinweis', /inzwischen an anderer Stelle geändert/.test(await page.content()), 'kein Hinweis auf den Konflikt');
+  pruefe(wo + ' aktueller Stand', (await page.inputValue('#brand', { timeout: 3000 }).catch(() => '')) === 'Anderes Gerät', 'Formular zeigt nicht den aktuellen Stand');
+  if (!page.url().includes('fahrzeug_bearbeiten')) await page.goto(BASE + `pages/fahrzeug_bearbeiten.php?id=${fz.id}`);
+  // Mit dem aktuellen Stand klappt das Speichern wieder
+  await page.fill('#brand', 'Testmarke');
+  await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
+  pruefe(wo + ' danach', (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand === 'Testmarke', 'Speichern nach dem Konflikt klappt nicht');
+
   const anzahl = async (pfad) => (await api('GET', `/vehicles/${fz.id}/${pfad}?per_page=1&page=1`, { token: t })).pagination.total;
 
   // Ausgabe, Fahrt, Kilometerstand über das Formular

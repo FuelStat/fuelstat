@@ -357,7 +357,7 @@ Healthcheck, ohne Auth. Prüft auch die Datenbank mit `SELECT 1`, höchstens 2 S
   "terms_version": "2026-11-09",
   "apps": {
     "ios": { "minimum_version": "0.2.2", "recommended_version": "0.2.2" },
-    "android": { "minimum_version": null, "recommended_version": null }
+    "android": { "minimum_version": "0.2.0", "recommended_version": "0.2.0" }
   },
   "passkeys_enabled": true
 }

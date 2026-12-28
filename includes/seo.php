@@ -166,7 +166,7 @@ if (!function_exists('willkommenFragen')) {
         return [
             ["Was kostet $app?", "$app ist während der Beta kostenlos. Alle Funktionen sind nutzbar, ohne Werbung und ohne Tracking."],
             ["Für welche Fahrzeuge eignet sich $app?", "Für Benziner, Diesel, Gas, Elektroautos und Plug-in-Hybride. Bei Hybriden erfasst du Tanken und Laden am selben Fahrzeug, $app rechnet den Verbrauch je Energieart."],
-            ["Gibt es eine App fürs Handy?", "$app läuft im Browser und lässt sich auf iPhone und Android wie eine App auf den Home-Bildschirm legen. Eine eigene iPhone-App ist geplant."],
+            ["Gibt es eine App fürs Handy?", "Ja. Für Android gibt es eine eigene App als Beta, zum Installieren von GitHub (https://github.com/FuelStat/fuelstat-android/releases/latest). Auf dem iPhone läuft $app im Browser und lässt sich wie eine App auf den Home-Bildschirm legen; eine eigene iPhone-App ist in Arbeit."],
             ["Kann ich meine Daten aus einer anderen App übernehmen?", "Ja. Tankfüllungen und Ausgaben lassen sich per CSV importieren, zum Beispiel aus Excel oder Spritmonitor. Exportieren kannst du jederzeit als CSV oder PDF-Bericht."],
             ["Wer sieht meine Daten?", "Nur du. $app zeigt keine Werbung, nutzt kein Tracking und gibt nichts an Analysedienste weiter. Andere sehen ein Fahrzeug nur, wenn du es bewusst mit ihnen teilst."],
             ["Hieß $app früher anders?", "Ja, bis Dezember 2026 hieß $app " . UMBENENNUNG_ALTER_NAME . ". Konten und Daten sind gleich geblieben."],

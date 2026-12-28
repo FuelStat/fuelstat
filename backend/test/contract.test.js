@@ -173,6 +173,10 @@ test('Antworten passen zur OpenAPI (Ablauf wie in der App)', async () => {
   await vertrag('GET', '/health', {}, { client: 'ios/0.1.0', status: 200 });
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.1 (7)', status: 426 });
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.2 (7)', status: 200 });
+  // Mindestversion Android: 0.2.0 ist die erste veröffentlichte Version
+  assert.deepEqual(health.body.apps.android, { minimum_version: '0.2.0', recommended_version: '0.2.0' });
+  await vertrag('GET', '/fuels', {}, { client: 'android/0.1.9', status: 426 });
+  await vertrag('GET', '/fuels', {}, { client: 'android/0.2.0', status: 200 });
   // Alter Header-Name (abgekündigt, #207) wirkt genauso
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.1 (7)', clientHeader: 'x-fuelstat-client', status: 426 });
   await vertrag('GET', '/fuels', {}, { client: 'ios/0.2.2 (7)', clientHeader: 'x-fuelstat-client', status: 200 });

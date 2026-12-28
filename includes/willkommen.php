@@ -150,7 +150,7 @@ $bildUrl = fn(string $name, string $schema) => $baseUrl . 'images/startseite/' .
 
 <section class="text-center bg-body-tertiary rounded-4 px-4 py-5 mb-4">
     <h2 class="h4 mb-3">Bereit für den ersten Tank- oder Ladestopp?</h2>
-    <p class="text-body-secondary mb-4"><?= appNameHtml() ?> läuft im Browser und lässt sich auf dem Handy wie eine App installieren.</p>
+    <p class="text-body-secondary mb-4"><?= appNameHtml() ?> läuft im Browser und lässt sich auf dem Handy wie eine App installieren. Für Android gibt es außerdem eine <a href="https://github.com/FuelStat/fuelstat-android/releases/latest" rel="noopener">eigene App als Beta</a>.</p>
     <div class="d-flex flex-column flex-sm-row justify-content-center gap-2">
         <?php if ($registrierungOffen): ?>
             <a href="<?= htmlspecialchars($baseUrl) ?>pages/register.php" class="btn btn-primary px-4">Jetzt registrieren</a>

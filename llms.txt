@@ -8,6 +8,7 @@
 - [Registrieren](https://biazu.de/pages/register.php): kostenloses Konto
 - [Neuigkeiten](https://biazu.de/pages/neuigkeiten.php): Änderungen je Version
 - [Über Biazu](https://biazu.de/pages/ueber.php): wer dahintersteht, offener Quellcode, Kosten
+- [Android-App (Beta)](https://github.com/FuelStat/fuelstat-android/releases/latest): zum Installieren von GitHub, Android 8 oder neuer
 
 ## Ratgeber
 

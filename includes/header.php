@@ -186,6 +186,7 @@ $seitenInfo = [
     'register.php'             => ['Registrieren', null],
     'datenschutz.php'          => ['Datenschutz', null],
     'impressum.php'            => ['Impressum', null],
+    'android.php'              => ['Android-App', null],
     'ueber.php'                => ['Über ' . APP_NAME, null],
     'ratgeber.php'             => ['Ratgeber', null],
     'ratgeber-verbrauch.php'   => ['Verbrauch berechnen', 'pages/ratgeber.php'],
@@ -530,6 +531,11 @@ $profilBildUrl = !empty($currentUser['profile_image_url'])
 
 <!-- Hauptinhalt (wird in footer.php geschlossen) -->
 <main class="hauptinhalt" id="inhalt">
+<?php
+// Android-App (Beta): Hinweis nur auf Android-Geräten, wegklickbar (includes/android_app.php)
+require_once __DIR__ . '/android_app.php';
+echo androidHinweis($baseUrl, $skript);
+?>
 
 <?php if ($angemeldet && is_array($currentUser) && !empty($currentUser['pending_invitations']) && $skript !== 'einladungen.php'): ?>
 <!-- Offene Einladungen zu geteilten Fahrzeugen (#53) -->

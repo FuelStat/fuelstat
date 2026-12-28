@@ -518,6 +518,7 @@ siehe 1.1. Fachwörter nur aus dem Glossar.
 | Benachrichtigungen | Profil → Benachrichtigungen | |
 | Neuigkeiten, Feedback, Rechtliches | Profil → Über | Fußzeile (Web) |
 | Ratgeber, „Über {App}“ (öffentlich, #247) | Fußzeile (Web) | Start ohne Anmeldung (Häufige Fragen) |
+| Android-App installieren (Beta, APK) | Seite `pages/android.php`, nur auf Android-Geräten (sonst Start), nicht in der Suche | Hinweis oben auf Android-Geräten (Meldung, wegklickbar, nie zusammen mit dem Cookie-Hinweis) |
 
 Ein Inhalt, der hier fehlt, bekommt vor der Umsetzung eine Zeile in dieser Tabelle. Der Pull-Request nennt sie.
 

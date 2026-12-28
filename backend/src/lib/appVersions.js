@@ -13,7 +13,9 @@ const APP_VERSIONS = {
   ios: { minimum: '0.2.2', recommended: '0.2.2' },
   // Android 0.2.0: erste veröffentlichte Version (FuelStat/fuelstat-android, Tag v0.2.0, 28.12.2026); ältere gab es nur als
   // Entwicklungsstand. Sie versteht Seiten, Gerätesitzungen, Archiv, 202 bei der Registrierung und 409 conflict.
-  android: { minimum: '0.2.0', recommended: '0.2.0' }
+  // Android 0.2.1: neue App-ID de.biazu.app, nur sie kann App Links und Passkeys (#194); 0.2.0 läuft weiter, bekommt
+  // aber den Hinweis auf das Update
+  android: { minimum: '0.2.0', recommended: '0.2.1' }
 };
 
 // Erste App-Version, die die Registrierung ohne Token versteht (#141: 202, Konto erst nach dem Link aus der Mail).

@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
 - **Android-App: `assetlinks.json` (#194).** Die API liefert `/.well-known/assetlinks.json` aus; nginx muss die Datei an
   die API weiterleiten. Im `server`-Block der App, vor `location ^~ /api/v1/`, ergänzen (Beispiel in
   `infra/nginx/fuelstat.conf.example`):
@@ -45,7 +47,7 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
   Gezählt werden nur öffentliche Seiten; die Datenschutzerklärung zeigt den Absatz „Besucherzählung“ von selbst. In
   GoatCounter unter Settings die eigene Adresse (biazu.de) als erlaubte Herkunft eintragen, falls die Instanz das prüft.
 
-- **Mindest-App-Version Android 0.2.0.** Erst ausrollen, wenn auf allen eigenen Android-Geräten die App 0.2.0 oder neuer installiert ist; ältere Entwicklungsstände bekommen danach 426 und zeigen den Hinweis zum Aktualisieren.
+- **Mindest-App-Version Android 0.2.0.** Erst ausrollen, wenn auf allen eigenen Android-Geräten die App 0.2.0 oder neuer installiert ist; ältere Entwicklungsstände bekommen danach 426 und zeigen den Hinweis zum Aktualisieren. Empfohlen ist 0.2.1 (neue App-ID `de.biazu.app`): 0.2.0 zeigt nach dem Ausrollen „Update verfügbar“; die neue Version wird zusätzlich installiert, danach die alte entfernen.
 
 ## [0.16.2] - 2026-12-28
 

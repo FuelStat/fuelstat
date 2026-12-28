@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-28
+
 ## [0.16.1] - 2026-12-25
 
 ## [0.16.0] - 2026-12-25

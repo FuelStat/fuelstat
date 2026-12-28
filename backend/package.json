@@ -8,7 +8,7 @@
     "test": "RATE_LIMIT_STORE=${RATE_LIMIT_STORE:-memory} REGISTER_LIMIT_PER_HOUR=${REGISTER_LIMIT_PER_HOUR:-100000} REGISTER_LIMIT_PER_DAY=${REGISTER_LIMIT_PER_DAY:-100000} node --test test/*.test.js"
   },
   "dependencies": {
-    "@simplewebauthn/server": "14.2.0",
+    "@simplewebauthn/server": "14.2.1",
     "bcrypt": "^6.0.0",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.6",

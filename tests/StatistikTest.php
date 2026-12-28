@@ -13,7 +13,7 @@ $s = statistikSkript();
 assert(str_contains($s, 'data-goatcounter="https://statistik.example.de/count"'));
 assert(str_contains($s, 'src="https://statistik.example.de/count.js"'));
 assert(substr_count($s, 'nonce="' . cspNonce() . '"') === 2);
-assert(str_contains($s, 'location.pathname'));
+assert(str_contains($s, 'location.host + location.pathname'));
 assert(!str_contains($s, 'location.search'));
 
 // Neuer Name hat Vorrang; ungültige Werte zählen nicht (kein https, falscher Pfad, eingeschleuster Text)

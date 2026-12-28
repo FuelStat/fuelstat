@@ -23,6 +23,8 @@ if (!function_exists('statistikZaehlUrl')) {
     /**
      * Zählskript für eine öffentliche Seite. Gezählt wird nur der Pfad ohne Abfrageteil: Links aus Mails
      * (z. B. ?token= beim Zurücksetzen des Passworts) landen so nie in der Statistik.
+     * Vor dem Pfad steht der Seitenname (biazu.de/index.php), damit sich mehrere Seiten eine GoatCounter-Site teilen
+     * können, wie es GoatCounter für mehrere Domains vorsieht.
      */
     function statistikSkript(): string
     {
@@ -32,7 +34,7 @@ if (!function_exists('statistikZaehlUrl')) {
         }
         $nonce = htmlspecialchars(cspNonce());
         $skript = substr($url, 0, -strlen('/count')) . '/count.js';
-        return '<script nonce="' . $nonce . '">window.goatcounter = { path: function () { return location.pathname; } };</script>' . "\n"
+        return '<script nonce="' . $nonce . '">window.goatcounter = { path: function () { return location.host + location.pathname; } };</script>' . "\n"
             . '<script nonce="' . $nonce . '" data-goatcounter="' . htmlspecialchars($url) . '" async src="' . htmlspecialchars($skript) . '"></script>' . "\n";
     }
 }

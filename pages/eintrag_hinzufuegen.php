@@ -697,6 +697,5 @@ if (btnSuche) btnSuche.addEventListener('click', function () {
 </script>
 
 <?php
-$tachoAnschaffung = $vehicle['odometer_km'] ?? null;
 include '../includes/tacho_pruefung.php';
 include '../includes/footer.php'; ?>

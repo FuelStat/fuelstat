@@ -29,6 +29,9 @@ try {
     exit;
 } catch (Throwable $e) {
     $_SESSION['error_message'] = fahrzeugFehlerText($e);
+    if ($e->getMessage() === 'conflict') {
+        konfliktEingabenMerken('fahrzeugForm', $_POST);
+    }
     header('Location: fahrzeug_bearbeiten.php?id=' . rawurlencode($fahrzeug_id));
     exit;
 }

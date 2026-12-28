@@ -133,8 +133,14 @@ $vergleichsGruppen = array_filter($gruppen, fn($g) => array_sum(array_map(fn($z)
 // Größte Einzelausgaben (ohne Tankfüllungen): die fünf größten liefert die API (#180)
 $groesste = array_map(fn($x) => [
     'kategorie' => $x['category'], 'kosten' => $x['cost'], 'datum' => (new DateTimeImmutable((string)$x['at']))->setTimezone(new DateTimeZone('Europe/Berlin'))->format('Y-m-d'),
-    'beschreibung' => (string)($x['description'] ?? ''), 'standort' => (string)($x['vendor'] ?? ''),
+    'beschreibung' => (string)($x['description'] ?? ''), 'standort' => (string)($x['vendor'] ?? ''), 'id' => (string)($x['id'] ?? ''),
 ], $kosten['largestExpenses'] ?? []);
+// Kategorie öffnet die passenden Einträge (wie in den Apps): Tanken/Laden über die Art, sonst Suche nach der Kategorie
+$kategorieLink = function (string $k) use ($fahrzeug_id): string {
+    [$name, $einheit] = array_pad(explode(':', $k, 2), 2, null);
+    $query = $name === 'Tankfuellung' ? ['art' => $einheit === 'kwh' ? 'laden' : 'tanken'] : ['q' => $name];
+    return '../' . fahrzeugSeite('eintraege', (string)$fahrzeug_id, $query);
+};
 
 $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jahre';
 ?>
@@ -268,7 +274,7 @@ $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jah
                         <?php foreach ($kategorien as $k => $d): $anteil = $gesamt > 0 ? $d['summe'] / $gesamt * 100 : 0; $farbe = $kategorieFarben[$k] ?? getKategorieFarbe(null); ?>
                         <li class="mb-2">
                             <div class="d-flex justify-content-between align-items-baseline gap-2 small">
-                                <span class="text-truncate"><span class="farb-punkt" style="--farbe: <?= $farbe ?>" aria-hidden="true"></span><i class="fas <?= $kategorieIcon($k) ?> fa-fw me-1" aria-hidden="true"></i><?= htmlspecialchars($kategorieName($k)) ?> <span class="text-body-secondary">(<?= $d['anzahl'] ?>)</span></span>
+                                <span class="text-truncate"><span class="farb-punkt" style="--farbe: <?= $farbe ?>" aria-hidden="true"></span><i class="fas <?= $kategorieIcon($k) ?> fa-fw me-1" aria-hidden="true"></i><a href="<?= htmlspecialchars($kategorieLink($k)) ?>" class="text-reset" title="Einträge dieser Kategorie anzeigen"><?= htmlspecialchars($kategorieName($k)) ?></a> <span class="text-body-secondary">(<?= $d['anzahl'] ?>)</span></span>
                                 <span class="text-nowrap fw-semibold"><?= $zahl($d['summe']) ?> €</span>
                             </div>
                             <div class="progress mt-1" style="height: 4px;" role="presentation">
@@ -297,10 +303,10 @@ $zeitraumText = $selectedYear !== null ? 'im Jahr ' . $selectedYear : 'aller Jah
         <div class="card-header bg-transparent py-3"><h3 class="h6 mb-0">Größte Einzelausgaben <small class="text-body-secondary fw-normal">ohne <?= $begriffe['vorgaenge'] ?></small></h3></div>
         <ul class="list-group list-group-flush">
             <?php foreach ($groesste as $e): $farbe = $kategorieFarben[$e['kategorie']] ?? getKategorieFarbe(null); ?>
-            <li class="list-group-item d-flex align-items-center gap-3 py-3">
+            <li class="list-group-item d-flex align-items-center gap-3 py-3 position-relative">
                 <?= symbolKreis(getCategoryIcon($e['kategorie'], $fuelType), $farbe) ?>
                 <div class="flex-grow-1 min-w-0">
-                    <div class="fw-semibold text-truncate"><?= htmlspecialchars($e['beschreibung'] ?: $kategorieName($e['kategorie'])) ?></div>
+                    <div class="fw-semibold text-truncate"><?php if ($e['id'] !== ''): ?><a class="text-reset stretched-link" href="eintrag_bearbeiten.php?type=entry&amp;id=<?= urlencode($e['id']) ?>&amp;fahrzeug_id=<?= urlencode((string)$fahrzeug_id) ?>"><?php endif; ?><?= htmlspecialchars($e['beschreibung'] ?: $kategorieName($e['kategorie'])) ?><?= $e['id'] !== '' ? '</a>' : '' ?></div>
                     <div class="small text-body-secondary text-truncate"><?= date('d.m.Y', strtotime($e['datum'])) ?> · <?= htmlspecialchars($kategorieName($e['kategorie'])) ?><?= !empty($e['standort']) ? ' · ' . htmlspecialchars($e['standort']) : '' ?></div>
                 </div>
                 <span class="fw-semibold text-nowrap"><?= $zahl($e['kosten']) ?> €</span>

@@ -7,6 +7,10 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Verbessert
+- Ändert jemand anderes einen Eintrag, während du ihn bearbeitest, bleiben deine Eingaben nach dem Hinweis im Formular stehen; Speichern übernimmt sie, Abbrechen verwirft sie, wie in der Android-App (#266).
+- Beim Bearbeiten eines Tank- oder Ladevorgangs lässt sich der Tachostand als „Nur geschätzt“ markieren und die Markierung wieder entfernen.
+- Unter Statistik → Kosten öffnet ein Klick auf eine Kategorie die passenden Einträge, ein Klick auf eine der größten Ausgaben den Eintrag selbst.
+- Die Warnung bei einem unplausiblen Tachostand kommt jetzt von der API, mit denselben Regeln wie beim Speichern und in den Apps. Fahrten zählen dabei mit.
 - Bei Tank- und Ladevorgängen, die älter als 14 Tage sind, lässt sich der Tachostand jetzt auch korrigieren, nicht nur nachtragen, wenn er fehlte oder geschätzt war. So war es in der API schon immer erlaubt, und die Android-App kann es auch.
 - Der Hinweis „Tachostand fehlt“ auf Start öffnet die Einträge gefiltert auf die betroffenen Tankfüllungen; der Filter „Ohne Tachostand“ lässt sich dort mit Art, Jahr und Suche kombinieren (#187).
 - Ändern zwei Geräte oder Fenster denselben Eintrag, überschreibt das spätere Speichern die andere Änderung nicht mehr unbemerkt. Biazu meldet den Konflikt und zeigt den aktuellen Stand (#266).
@@ -14,6 +18,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 - Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).
 
 ### Technik
+- Neu `GET /vehicles/:vehicleId/odometer-check` prüft einen Tachostand, ohne zu speichern (Warnungen wie beim Speichern).
 - `PATCH` auf Fahrzeuge, Tank- und Ladevorgänge, Ausgaben und Fahrten nimmt optional `expectedUpdatedAt` an; weicht der gespeicherte Stand ab, kommt `409 conflict` mit dem aktuellen `updated_at` (#266).
 
 ## [0.16.1] - 2026-12-25

@@ -850,7 +850,56 @@ function mitStand(array $daten, array $post): array
     return $daten;
 }
 
-const KONFLIKT_TEXT = 'Das wurde inzwischen an anderer Stelle geändert, zum Beispiel in der App oder in einem anderen Fenster. Deine Änderung ist nicht gespeichert. Hier siehst du den aktuellen Stand; bitte noch einmal ändern.';
+const KONFLIKT_TEXT = 'Das wurde inzwischen an anderer Stelle geändert, zum Beispiel in der App oder in einem anderen Fenster. Deine Eingaben stehen noch im Formular, sind aber nicht gespeichert. Speichern übernimmt sie und ersetzt die andere Änderung; Abbrechen verwirft sie.';
+
+/** Konflikt (#266): Eingaben des Formulars merken, damit sie nach dem Neuladen mit dem aktuellen Stand wieder dastehen */
+function konfliktEingabenMerken(string $formular, array $post): void
+{
+    $_SESSION['konflikt_eingaben'] = [
+        'formular' => $formular,
+        'werte' => array_diff_key($post, array_flip(['csrf_token', 'expected_updated_at', 'id', 'fahrzeug_id', 'type'])),
+    ];
+}
+
+/** Gemerkte Eingaben als Skript wieder ins Formular setzen (einmalig); leer, wenn nichts gemerkt ist */
+function konfliktEingabenSkript(string $formular): string
+{
+    $gemerkt = $_SESSION['konflikt_eingaben'] ?? null;
+    if (!is_array($gemerkt) || ($gemerkt['formular'] ?? '') !== $formular) {
+        return '';
+    }
+    unset($_SESSION['konflikt_eingaben']);
+    // Verschachtelte Namen (a[b][c]) wieder flach machen, wie sie im Formular stehen
+    $flach = [];
+    $gehe = function ($wert, string $name) use (&$gehe, &$flach) {
+        if (is_array($wert)) {
+            foreach ($wert as $k => $v) {
+                $gehe($v, is_int($k) ? $name . '[]' : $name . '[' . $k . ']');
+            }
+            return;
+        }
+        $flach[] = [$name, (string)$wert];
+    };
+    foreach ($gemerkt['werte'] as $k => $v) {
+        $gehe($v, (string)$k);
+    }
+    $json = json_encode($flach, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP);
+    return '<script nonce="' . htmlspecialchars(cspNonce()) . '">(function () {
+  var f = document.getElementById(' . json_encode($formular) . ');
+  if (!f) return;
+  var werte = ' . $json . ';
+  var gesetzt = {};
+  werte.forEach(function (p) { (gesetzt[p[0]] = gesetzt[p[0]] || []).push(p[1]); });
+  Array.prototype.forEach.call(f.elements, function (el) {
+    if (!el.name || el.type === "hidden" || el.type === "file" || el.type === "submit" || el.type === "button") return;
+    var v = gesetzt[el.name];
+    if (el.type === "checkbox" || el.type === "radio") { el.checked = !!v && v.indexOf(el.value) !== -1; }
+    else if (v) { el.value = v.length > 1 && /\[\]$/.test(el.name) ? v.shift() : v[0]; }
+    else if (el.type !== "radio") { return; }
+    el.dispatchEvent(new Event("change", { bubbles: true }));
+  });
+})();</script>';
+}
 
 function eintragFehlerText(Throwable $e): string
 {

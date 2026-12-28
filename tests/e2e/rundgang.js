@@ -264,6 +264,26 @@ async function ablaeufe2(browser, d) {
   await page.waitForURL(/fahrzeugdaten\.php/, { timeout: 5000 }).catch(() => {});
   pruefe(wo, /fahrzeugdaten\.php/.test(page.url()), `landet auf ${page.url()}`);
 
+  // Warnung zum Tachostand: kommt aus der API (odometer-check) schon im Formular; Abbrechen speichert nichts
+  wo = 'Ablauf Warnung Tachostand';
+  const vorWarnung = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=1&page=1`, { token: d.besitzer.token })).pagination.total;
+  await page.goto(BASE + `pages/eintrag_hinzufuegen.php?fahrzeug_id=${d.benziner.id}`);
+  await page.fill('#tachostand', '5000');
+  await page.locator('#tachostand').press('Tab');
+  const warnung = await page.waitForFunction(() => {
+    const h = [...document.querySelectorAll('#tachostand ~ .form-text.text-warning-emphasis')].find((e) => e.textContent.trim());
+    return h ? h.textContent : null;
+  }, null, { timeout: 5000 }).then((h) => h.jsonValue()).catch(() => '');
+  pruefe(wo, /Niedriger als der Tachostand/.test(warnung || ''), `Warnung „${warnung}“`);
+  await page.fill('#menge', '30');
+  await page.fill('#kosten', '50');
+  let gefragt = '';
+  page.once('dialog', (dlg) => { gefragt = dlg.message(); dlg.dismiss(); });
+  await page.click('#btnSpeichern');
+  await page.waitForTimeout(1500);
+  const nachWarnung = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=1&page=1`, { token: d.besitzer.token })).pagination.total;
+  pruefe(wo + ' Rückfrage', /unplausibel/.test(gefragt) && nachWarnung === vorWarnung, `Rückfrage „${gefragt}“, ${nachWarnung - vorWarnung} gespeichert`);
+
   // Tanken über das Formular erfassen
   wo = 'Ablauf Tanken erfassen';
   const vorher = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=1&page=1`, { token: d.besitzer.token })).pagination.total;
@@ -409,9 +429,9 @@ async function ablaeufe3(browser, d) {
   const nachKonflikt = (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand;
   pruefe(wo, nachKonflikt === 'Anderes Gerät', `Marke ist „${nachKonflikt}“, die Änderung des anderen Geräts wurde überschrieben`);
   pruefe(wo + ' Hinweis', /inzwischen an anderer Stelle geändert/.test(await page.content()), 'kein Hinweis auf den Konflikt');
-  pruefe(wo + ' aktueller Stand', (await page.inputValue('#brand', { timeout: 3000 }).catch(() => '')) === 'Anderes Gerät', 'Formular zeigt nicht den aktuellen Stand');
+  pruefe(wo + ' eigene Eingabe', (await page.inputValue('#brand', { timeout: 3000 }).catch(() => '')) === 'Veraltet', 'die eigene Eingabe steht nach dem Konflikt nicht mehr im Formular');
   if (!page.url().includes('fahrzeug_bearbeiten')) await page.goto(BASE + `pages/fahrzeug_bearbeiten.php?id=${fz.id}`);
-  // Mit dem aktuellen Stand klappt das Speichern wieder
+  // Speichern übernimmt die eigene Eingabe bewusst (neuer Stand im Formular)
   await page.fill('#brand', 'Testmarke');
   await Promise.all([page.waitForNavigation(), page.click('#btnSpeichern')]);
   pruefe(wo + ' danach', (await api('GET', `/vehicles/${fz.id}`, { token: t })).brand === 'Testmarke', 'Speichern nach dem Konflikt klappt nicht');
@@ -552,6 +572,29 @@ async function ablaeufe4(browser, d) {
     pruefe(wo, Number(nachher) === neu, `Tachostand ${nachher} statt ${neu}`);
     await api('PATCH', `/fillups/${alt.id}`, { token: d.besitzer.token, body: { odometerKm: Number(alt.odometer_km) } });
   }
+
+  // „Nur geschätzt“ beim Bearbeiten (wie in der Android-App)
+  wo = 'Ablauf Nur geschätzt';
+  const frisch = (await api('GET', `/vehicles/${d.benziner.id}/fillups?per_page=100&page=1`, { token: d.besitzer.token })).data
+    .find((f) => new Date(f.filled_at) > new Date(Date.now() - 10 * 86400000) && f.odometer_km !== null);
+  if (frisch) {
+    await page.goto(BASE + `pages/eintrag_bearbeiten.php?type=fillup&id=${frisch.id}&fahrzeug_id=${d.benziner.id}`);
+    await page.check('#tachostand_geschaetzt');
+    await Promise.all([page.waitForNavigation(), page.click('form#eintragFormular button[type=submit]')]);
+    const g = await api('GET', `/fillups/${frisch.id}`, { token: d.besitzer.token });
+    pruefe(wo, g.odometer_estimated === true, 'Markierung „geschätzt“ nicht gespeichert');
+    await api('PATCH', `/fillups/${frisch.id}`, { token: d.besitzer.token, body: { odometerEstimated: false } });
+  } else pruefe(wo, false, 'keine Tankfüllung der letzten 10 Tage mit Tachostand');
+
+  // Kosten: Kategorie öffnet die passenden Einträge
+  wo = 'Ablauf Kategorie zu Einträgen';
+  await page.goto(BASE + `pages/statistik.php?id=${d.benziner.id}&teil=kosten`);
+  const werkstatt = page.locator('a[title="Einträge dieser Kategorie anzeigen"]:has-text("Werkstatt")').first();
+  if (await werkstatt.count()) {
+    await Promise.all([page.waitForNavigation(), werkstatt.click()]);
+    const texte = await page.locator('#eintragListe .eintrag-zeile').allTextContents();
+    pruefe(wo, texte.length > 0 && texte.every((x) => /Werkstatt/.test(x)), `${texte.length} Zeilen: ${texte.slice(0, 2).join(' | ')}`);
+  } else pruefe(wo, false, 'kein Link bei der Kategorie Werkstatt');
 
   // Hinweis „Tachostand fehlt“ führt zur gefilterten Liste (#187)
   wo = 'Ablauf Filter ohne Tachostand';

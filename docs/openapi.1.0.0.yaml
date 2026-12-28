@@ -1792,6 +1792,47 @@ paths:
         "404":
           description: vehicle_not_found
 
+  /api/v1/vehicles/{vehicleId}/odometer-check:
+    get:
+      tags: [Vehicles]
+      summary: Tachostand prüfen, ohne zu speichern
+      description: Dieselben Warnungen wie beim Speichern eines Eintrags (Tachostand-Prüfung), für die Anzeige im Formular.
+      operationId: checkOdometer
+      parameters:
+        - $ref: "#/components/parameters/VehicleId"
+        - name: odometerKm
+          in: query
+          required: true
+          schema: { type: number, minimum: 0 }
+        - name: at
+          in: query
+          required: false
+          description: Zeitpunkt oder Datum (YYYY-MM-DD) des Eintrags; Standard jetzt
+          schema: { type: string }
+        - name: excludeId
+          in: query
+          required: false
+          description: Der gerade bearbeitete Eintrag; zählt nicht mit
+          schema: { type: string, format: uuid }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [warnings]
+                properties:
+                  warnings:
+                    type: array
+                    items:
+                      $ref: "#/components/schemas/OdometerWarning"
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "401":
+          $ref: "#/components/responses/Unauthorized"
+        "404":
+          $ref: "#/components/responses/NotFound"
   /api/v1/vehicles/{vehicleId}/reminders:
     get:
       tags: [Vehicles]

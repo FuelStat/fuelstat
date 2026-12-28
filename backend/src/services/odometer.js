@@ -1,4 +1,5 @@
-// Plausibilitätsprüfung des Tachostands (#51), dieselben Regeln wie im Formular (includes/tacho_pruefung.php):
+// Plausibilitätsprüfung des Tachostands (#51), einzige Stelle mit den Regeln; das Web-Formular fragt sie über
+// GET /vehicles/:id/odometer-check ab (includes/tacho_pruefung.php):
 // kleiner als ein früherer Eintrag, größer als ein späterer, unplausibler Sprung (> 2.000 km und > 800 km/Tag),
 // kleiner als bei Anschaffung. Das Ergebnis sind Warnungen, keine Ablehnung (z. B. nach einem Tachotausch).
 // Einträge ohne Tachostand oder mit geschätztem Wert (#41) zählen nicht.

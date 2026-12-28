@@ -64,6 +64,7 @@ Pfade relativ zu `/api/v1`. „Auth“: ohne = öffentlich, ✓ = angemeldet, Ad
 | GET | `/vehicles/:vehicleId/consumption` | ✓ | Verbrauch je Energieart (und je Einheit): Abschnitte, Monate, Jahre, Ø/Min/Max, Mengen, CO₂, Stromanteil; Preise je Sorte |
 | GET | `/stations?lat=&lng=&radius=&type=` | ✓ | Tankstellen in der Nähe mit aktuellen Preisen (Tankerkönig) |
 | GET | `/charging-stations?lat=&lng=&radius=` | ✓ | Ladestationen in der Nähe (Open Charge Map) |
+| GET | `/vehicles/:vehicleId/odometer-check` | ✓ | Tachostand prüfen, ohne zu speichern (Warnungen wie beim Speichern) |
 | GET | `/vehicles/:vehicleId/reminders` | ✓ | Fälligkeiten TÜV, Wartung, Versicherung, Steuer; letzter Reifenwechsel |
 | GET · POST | `/vehicles/:vehicleId/parts` | ✓ | Bauteile für Einträge: Auswahl (eingebaut und eigene), eigenes Bauteil anlegen (#78) |
 | PATCH · DELETE | `/vehicles/:vehicleId/parts/:partId` | ✓ | Eigenes Bauteil umbenennen bzw. löschen |
@@ -888,7 +889,9 @@ Anmelden mit Face ID, Fingerabdruck, Windows Hello oder Sicherheitsschlüssel (W
 | `jump` | mehr als 2.000 km und mehr als 800 km pro Tag seit dem letzten Eintrag |
 | `below_purchase` | kleiner als der Tachostand bei Anschaffung (nur ohne früheren Eintrag) |
 
-Verglichen wird mit allen echten Tachoständen des Fahrzeugs (Tankfüllungen, Ladungen, Ausgaben); fehlende und geschätzte Werte zählen nicht. Dieselben Regeln nutzt das Formular (`includes/tacho_pruefung.php`).
+Verglichen wird mit allen echten Tachoständen des Fahrzeugs (Tankfüllungen, Ladungen, Ausgaben, Fahrten); fehlende und geschätzte Werte zählen nicht.
+
+**Vor dem Speichern prüfen:** `GET /vehicles/:vehicleId/odometer-check?odometerKm=61000&at=2026-12-27&excludeId=…` liefert `{ "warnings": [ … ] }` mit denselben Regeln, speichert aber nichts. `at` ist ein Zeitpunkt oder ein Datum (Standard: jetzt), `excludeId` der gerade bearbeitete Eintrag. Lesezugriff aufs Fahrzeug genügt. Fehler: 400 `invalid_odometerKm`, `invalid_at`, `invalid_excludeId`; 404 `vehicle_not_found`. Die Web-App zeigt so die Warnung schon beim Tippen (`includes/tacho_pruefung.php`), die Apps können es genauso nutzen.
 
 ## Tankfüllungen: vollgetankt und Lücken
 

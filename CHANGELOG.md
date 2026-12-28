@@ -6,14 +6,15 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-12-28
+
 ### Verbessert
-- Ändert jemand anderes einen Eintrag, während du ihn bearbeitest, bleiben deine Eingaben nach dem Hinweis im Formular stehen; Speichern übernimmt sie, Abbrechen verwirft sie, wie in der Android-App (#266).
+- Ändern zwei Geräte oder Fenster denselben Eintrag, überschreibt das spätere Speichern die andere Änderung nicht mehr unbemerkt. Biazu meldet den Konflikt; deine Eingaben bleiben im Formular stehen, Speichern übernimmt sie, Abbrechen verwirft sie (#266).
 - Beim Bearbeiten eines Tank- oder Ladevorgangs lässt sich der Tachostand als „Nur geschätzt“ markieren und die Markierung wieder entfernen.
 - Unter Statistik → Kosten öffnet ein Klick auf eine Kategorie die passenden Einträge, ein Klick auf eine der größten Ausgaben den Eintrag selbst.
 - Die Warnung bei einem unplausiblen Tachostand kommt jetzt von der API, mit denselben Regeln wie beim Speichern und in den Apps. Fahrten zählen dabei mit.
 - Bei Tank- und Ladevorgängen, die älter als 14 Tage sind, lässt sich der Tachostand jetzt auch korrigieren, nicht nur nachtragen, wenn er fehlte oder geschätzt war. So war es in der API schon immer erlaubt, und die Android-App kann es auch.
 - Der Hinweis „Tachostand fehlt“ auf Start öffnet die Einträge gefiltert auf die betroffenen Tankfüllungen; der Filter „Ohne Tachostand“ lässt sich dort mit Art, Jahr und Suche kombinieren (#187).
-- Ändern zwei Geräte oder Fenster denselben Eintrag, überschreibt das spätere Speichern die andere Änderung nicht mehr unbemerkt. Biazu meldet den Konflikt und zeigt den aktuellen Stand (#266).
 - Fahrzeuge ohne eigenes Foto zeigen ein ruhiges Bild in den Farben von Biazu statt des bisherigen Platzhalters.
 - Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).
 
@@ -318,7 +319,8 @@ Erste Version mit Versionsnummer: alles, was Fuelstat bis zu diesem Stand kann.
 - Automatische Tests (PHP und API) und Prüfung der YAML-Dateien bei jedem Pull Request
 - Datensicherung mit Verschlüsselung und Wiederherstellungsprobe
 
-[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.2...HEAD
+[0.16.2]: https://github.com/FuelStat/fuelstat/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/FuelStat/fuelstat/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/FuelStat/fuelstat/compare/v0.15.0...v0.16.0
 [0.15.0]: https://github.com/FuelStat/fuelstat/compare/v0.14.0...v0.15.0

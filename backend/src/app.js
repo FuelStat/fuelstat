@@ -24,6 +24,8 @@ app.use(helmet());
 app.use(requestMetrics());
 // Globale Obergrenze der API (#126)
 app.use(globalLimiter);
+// Android-App (#194): App Links und Passkeys; nginx leitet /.well-known/assetlinks.json hierher
+app.get('/.well-known/assetlinks.json', require('./lib/androidApps').assetLinksHandler());
 // Signierte Bilder vor dem allgemeinen Rate-Limit: eigene, großzügige Grenze (eine Seite lädt mehrere Bilder)
 app.use('/api/v1', require('./routes/files'));
 app.use(apiLimiter);

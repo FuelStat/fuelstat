@@ -8,6 +8,27 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **Android-App: `assetlinks.json` (#194).** Die API liefert `/.well-known/assetlinks.json` aus; nginx muss die Datei an
+  die API weiterleiten. Im `server`-Block der App, vor `location ^~ /api/v1/`, ergänzen (Beispiel in
+  `infra/nginx/fuelstat.conf.example`):
+
+  ```nginx
+  location = /.well-known/assetlinks.json {
+      proxy_pass http://127.0.0.1:3000;
+      proxy_set_header Host $host;
+  }
+  ```
+
+  Danach prüfen, neu laden und testen (erwartet: JSON mit `de.biazu.app`, ohne Weiterleitung):
+
+  ```bash
+  sudo nginx -t && sudo systemctl reload nginx
+  curl -si https://biazu.de/.well-known/assetlinks.json | head -20
+  ```
+
+  Ohne Eintrag in `infra/.env` gilt die offizielle App. Eigene Builds (z. B. Debug) zusätzlich über `ANDROID_APPS`
+  (siehe `infra/.env.example`), dann die API neu starten.
+
 - **Besucherzählung (optional).** Wer eine eigene GoatCounter-Instanz hat, trägt ihre Zähladresse im PHP-Block der
   nginx-Konfiguration ein (Beispiel in `infra/nginx/fuelstat.conf.example`):
 

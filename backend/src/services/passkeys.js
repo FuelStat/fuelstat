@@ -9,6 +9,7 @@
 // - Nutzerprüfung (Face ID, PIN …) ist Pflicht; damit ersetzt ein Passkey Passwort und 2FA.
 // - Challenges liegen nur im Speicher (5 Minuten, einmal verwendbar). Ein Neustart der API verwirft sie; dann
 //   startet der Browser einfach neu.
+const { androidApps, passkeyOrigins } = require('../lib/androidApps');
 const { randomBytes } = require('crypto');
 const swa = require('@simplewebauthn/server');
 const { APP_NAME } = require('../lib/appName');
@@ -37,7 +38,8 @@ function config(env = process.env) {
   if (/^[\d.]+$/.test(rpID) || rpID.includes(':')) return null;
   const sicher = (o) => o.startsWith('https://') || /^http:\/\/localhost(:\d+)?$/.test(o);
   if (!origins.every(sicher)) return null;
-  return { rpID, origins };
+  // Android-App (#194): Credential Manager meldet android:apk-key-hash:… als Herkunft (lib/androidApps.js)
+  return { rpID, origins: [...origins, ...passkeyOrigins(androidApps(env))] };
 }
 
 // --- Challenges (einmal verwendbar) ---

@@ -348,6 +348,11 @@ test('Mail-Links (#175): mit quelle=app nur, wenn die Anfrage aus der App kommt'
     assert.match(ausApp, /^From: Biazu </m);
     assert.match(ausApp, /^Subject: .*Biazu/m);
     assert.match(ausApp, /Deine Biazu-App/);
+    // Android-App (#194): gleiche Links (direkt geprüft, ein weiterer Aufruf liefe in die Reset-Grenze je IP)
+    const { fromApp } = require('../src/lib/appVersions');
+    const anfrage = (kopf) => ({ header: (n) => kopf[n.toLowerCase()] });
+    assert.equal(fromApp(anfrage({ 'x-biazu-client': 'android/0.2.1 (3)' })), true);
+    assert.equal(fromApp(anfrage({})), false);
     assert.doesNotMatch(await neueMail(undefined), /quelle=app/);
   } finally {
     delete process.env.APP_URL;

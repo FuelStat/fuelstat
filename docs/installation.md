@@ -59,6 +59,7 @@ Was die Beispielkonfiguration erledigt:
 | HTTPS | Weiterleitung von HTTP, Let's Encrypt über `/.well-known/acme-challenge/`, HSTS und weitere Sicherheits-Header. Die Content-Security-Policy setzt PHP selbst (`includes/csp.php`, mit Nonce je Seite); nginx setzt keine eigene, sonst gelten beide und Seiten brechen |
 | API | `/api/v1/` → Node-API auf `127.0.0.1:3000` (auch die signierten Bilder unter `/api/v1/files/`) |
 | PHP | PHP-FPM mit `FUELSTAT_API_BASE_URL=http://127.0.0.1:3000/api/v1` (API direkt, nicht über das Internet) |
+| Besucherzählung (optional) | `FUELSTAT_GOATCOUNTER=https://…/count`: Zähladresse einer eigenen GoatCounter-Instanz; zählt nur öffentliche Seiten ohne Cookies, die Datenschutzerklärung nennt es dann selbst |
 | Uploads | Upload-Grenze 20 MB (`client_max_body_size`); `/uploads/` ist gesperrt, Bilder gibt nur die API heraus |
 | Caching | CSS/JS mit `?v=` ein Jahr `immutable` (`map $arg_v $asset_cache` ganz oben), ohne Version `no-cache`; Bilder und Schriften 30 Tage; `service-worker.js` immer `no-cache`. PHP-Seiten setzen selbst `private, no-cache` |
 | Sperren | Snippet `fuelstat-sicherheit.conf`, siehe unten |

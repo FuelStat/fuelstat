@@ -8,6 +8,22 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **Besucherzählung (optional).** Wer eine eigene GoatCounter-Instanz hat, trägt ihre Zähladresse im PHP-Block der
+  nginx-Konfiguration ein (Beispiel in `infra/nginx/fuelstat.conf.example`):
+
+  ```nginx
+  fastcgi_param FUELSTAT_GOATCOUNTER https://statistik.example.de/count;
+  ```
+
+  Danach prüfen und neu laden:
+
+  ```bash
+  sudo nginx -t && sudo systemctl reload nginx
+  ```
+
+  Gezählt werden nur öffentliche Seiten; die Datenschutzerklärung zeigt den Absatz „Besucherzählung“ von selbst. In
+  GoatCounter unter Settings die eigene Adresse (biazu.de) als erlaubte Herkunft eintragen, falls die Instanz das prüft.
+
 - **Mindest-App-Version Android 0.2.0.** Erst ausrollen, wenn auf allen eigenen Android-Geräten die App 0.2.0 oder neuer installiert ist; ältere Entwicklungsstände bekommen danach 426 und zeigen den Hinweis zum Aktualisieren.
 
 ## [0.16.2] - 2026-12-28

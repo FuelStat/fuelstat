@@ -9,11 +9,13 @@ $angabe = fn(string $k) => ($b[$k] ?? '') !== ''
     : '<span class="text-danger">[' . $k . ' fehlt in includes/betreiber.php]</span>';
 // E-Mail wie auf caraggiu.com mit [at] statt @
 $email = ($b['email'] ?? '') !== '' ? htmlspecialchars(str_replace('@', '[at]', $b['email'])) : $angabe('email');
+require_once __DIR__ . '/../includes/statistik.php';
+$zaehlung = statistikZaehlUrl() !== null;
 ?>
 
 <div class="container mt-5 mb-5 rechtstext">
   <h1 class="mb-3">Datenschutzerklärung</h1>
-  <p class="lead">Kurz gesagt: <?= appNameHtml() ?> speichert nur, was du selbst einträgst und was für den Betrieb nötig ist. Es gibt kein Tracking, keine Werbung, keine Analyse-Tools und keine Weitergabe oder Verkauf deiner Daten.</p>
+  <p class="lead">Kurz gesagt: <?= appNameHtml() ?> speichert nur, was du selbst einträgst und was für den Betrieb nötig ist. Es gibt kein Tracking, keine Werbung<?= $zaehlung ? ', nur eine anonyme Besucherzählung der öffentlichen Seiten ohne Cookies,' : ', keine Analyse-Tools' ?> und keine Weitergabe oder Verkauf deiner Daten.</p>
 
   <h2 class="h5 mt-4">1. Verantwortlicher</h2>
   <p><?= $angabe('name') ?><br><?= $angabe('strasse') ?><br><?= $angabe('plz_ort') ?><?= ($b['telefon'] ?? '') !== '' ? '<br>Telefon: ' . htmlspecialchars($b['telefon']) : '' ?><br>E-Mail: <?= $email ?></p>
@@ -21,6 +23,10 @@ $email = ($b['email'] ?? '') !== '' ? htmlspecialchars(str_replace('@', '[at]', 
   <h2 class="h5 mt-4">2. Hosting und Server-Logfiles</h2>
   <p><?= appNameHtml() ?> läuft auf einem Server des Betreibers<?= ($b['hoster'] ?? '') !== '' ? ' bei ' . htmlspecialchars($b['hoster']) . ', der die Daten als Auftragsverarbeiter verarbeitet' : '' ?>. Bei jedem Aufruf speichert der Webserver automatisch: IP-Adresse, Datum und Uhrzeit, aufgerufene Adresse, Statuscode, übertragene Datenmenge, Referrer und Browserkennung. Das ist nötig, um den Dienst sicher zu betreiben und Angriffe oder Fehler zu erkennen (Art. 6 Abs. 1 lit. f DSGVO). Die Logfiles werden nach <?= (int)($b['log_tage'] ?? 14) ?> Tagen gelöscht.</p>
   <p>Zusätzlich zählt die <?= appNameHtml() ?>-API Anfragen als Summen je Tag: Funktion (z. B. „Fahrzeugliste“), Ergebnis (erfolgreich oder Fehler), Antwortzeit und App (Web, iOS mit Version). Für die Liste der Konten mit den meisten Anfragen zählt sie außerdem je Konto und Tag nur die Anzahl; diese Zahlen werden nach 30 Tagen gelöscht. Keine Inhalte, keine IP-Adressen, keine Standorte. Zweck: Überlastung, Fehler und Missbrauch erkennen (Art. 6 Abs. 1 lit. f DSGVO). Sehen kann das nur der Betreiber.</p>
+
+  <?php if ($zaehlung): ?>
+  <p id="besucherzaehlung"><strong>Besucherzählung:</strong> Auf den öffentlichen Seiten (Startseite, Ratgeber, Anmelden, Registrieren) zähle ich Besuche mit <a href="https://www.goatcounter.com/" rel="noopener">GoatCounter</a>, das ich selbst auf meinem Server betreibe; die Daten gehen an niemanden sonst. Erfasst werden die aufgerufene Seite ohne Parameter, die Seite, von der du kommst (Referrer), Browser und Betriebssystem, Bildschirmgröße und das Land. GoatCounter setzt keine Cookies, speichert nichts in deinem Browser und speichert keine IP-Adressen; um Besuche nicht doppelt zu zählen, verwendet es eine Kennung, die nach einigen Stunden verfällt und sich nicht auf dich zurückführen lässt. Seiten nach der Anmeldung zähle ich nicht. Zweck ist zu erkennen, welche Inhalte gelesen werden und woher Besucher kommen; Rechtsgrundlage ist mein berechtigtes Interesse (Art. 6 Abs. 1 lit. f DSGVO).</p>
+  <?php endif; ?>
 
   <h2 class="h5 mt-4">3. Benutzerkonto</h2>
   <p>Für dein Konto speichere ich deine E-Mail-Adresse, optional einen Benutzernamen und ein Profilbild sowie den Zeitpunkt der Registrierung. Rechtsgrundlage ist die Nutzung der App (Art. 6 Abs. 1 lit. b DSGVO).</p>

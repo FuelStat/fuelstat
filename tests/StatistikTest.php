@@ -23,4 +23,15 @@ foreach (['http://x.de/count', 'https://x.de/zaehlen', 'https://x.de/count"><scr
     putenv('BIAZU_GOATCOUNTER=' . $falsch);
     assert(statistikZaehlUrl() === null, $falsch);
 }
+// Abfrageteil: nur leer oder Kampagnen-Parameter; Token aus Mail-Links nie
+assert(statistikAbfrageUnbedenklich(''));
+assert(statistikAbfrageUnbedenklich('utm_source=reddit&utm_campaign=start'));
+assert(statistikAbfrageUnbedenklich('ref=alternativeto'));
+assert(!statistikAbfrageUnbedenklich('token=abc123'));
+assert(!statistikAbfrageUnbedenklich('utm_source=x&token=abc'));
+putenv('BIAZU_GOATCOUNTER=https://zaehler.example.de/count');
+$_SERVER['QUERY_STRING'] = 'token=geheim';
+assert(statistikSkript() === '');
+$_SERVER['QUERY_STRING'] = '';
+assert(str_contains(statistikSkript(), 'referrer: function'));
 echo "All tests passed\n";

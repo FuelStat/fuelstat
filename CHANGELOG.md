@@ -7,7 +7,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Neu
-- Anonyme Besucherzählung der öffentlichen Seiten (Startseite, Ratgeber, Anmelden), ohne Cookies und ohne IP-Adressen, mit einer selbst betriebenen GoatCounter-Instanz; Seiten nach der Anmeldung werden nicht gezählt. Die Datenschutzerklärung beschreibt sie. Gezählt wird mit dem Seitennamen vor dem Pfad (`biazu.de/…`), damit sich mehrere Webseiten eine GoatCounter-Site teilen können.
+- Anonyme Besucherzählung der öffentlichen Seiten (Startseite, Ratgeber, Anmelden), ohne Cookies und ohne IP-Adressen, mit einer selbst betriebenen GoatCounter-Instanz; Seiten nach der Anmeldung werden nicht gezählt. Die Datenschutzerklärung beschreibt sie. Gezählt wird mit dem Seitennamen vor dem Pfad (`biazu.de/…`), damit sich mehrere Webseiten eine GoatCounter-Site teilen können. Seiten aus Mail-Links (mit Token) werden nicht gezählt, die eigene Seite nie als Herkunft.
 - Biazu gibt es jetzt auch als Android-App (Beta, zum Installieren von GitHub). Die Webseite verlinkt sie auf der Startseite, in den häufigen Fragen und unter „Über Biazu“.
 
 ### Technik

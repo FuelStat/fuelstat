@@ -484,6 +484,26 @@ test('Tachostand-Prüfung (#51): Warnung statt Ablehnung', async () => {
   // PATCH korrigiert die Warnung
   const korrigiert = await api('PATCH', `/fillups/${zurueck.id}`, { token: u.token, body: { odometerKm: 6600 } });
   assert.deepEqual(korrigiert.body.warnings, []);
+
+  // Prüfen ohne Speichern: dieselben Regeln, nichts wird angelegt
+  const vorher = (await api('GET', `/vehicles/${v}/fillups?per_page=1&page=1`, { token: u.token })).body.pagination.total;
+  const pruefen = (q) => api('GET', `/vehicles/${v}/odometer-check?${new URLSearchParams(q)}`, { token: u.token });
+  let r = await pruefen({ odometerKm: 6200, at: '2026-01-29' });
+  assert.equal(r.status, 200);
+  assert.deepEqual(r.body.warnings.map((w) => w.code), ['lower_than_previous']);
+  r = await pruefen({ odometerKm: 30000, at: '2026-01-29' });
+  assert.deepEqual(r.body.warnings.map((w) => w.code), ['jump']);
+  r = await pruefen({ odometerKm: 16600, at: '2026-01-29T18:00:00Z' });
+  assert.deepEqual(r.body.warnings, []);
+  // Der bearbeitete Eintrag zählt nicht gegen sich selbst
+  r = await pruefen({ odometerKm: 6000, at: '2026-01-25', excludeId: zurueck.id });
+  assert.deepEqual(r.body.warnings.map((w) => w.code), ['lower_than_previous'], '6000 liegt unter 6500 vom 20.01.');
+  assert.equal((await pruefen({ at: '2026-01-29' })).body.error, 'invalid_odometerKm');
+  assert.equal((await pruefen({ odometerKm: 1, at: 'gestern' })).body.error, 'invalid_at');
+  assert.equal((await pruefen({ odometerKm: 1, excludeId: 'x' })).body.error, 'invalid_excludeId');
+  assert.equal((await api('GET', `/vehicles/${v}/fillups?per_page=1&page=1`, { token: u.token })).body.pagination.total, vorher);
+  const fremd = await newUser();
+  assert.equal((await api('GET', `/vehicles/${v}/odometer-check?odometerKm=1`, { token: fremd.token })).status, 404);
 });
 
 test('Kilometerstand notieren (#42) zählt als aktueller Tachostand, nicht als Kosten', async () => {

@@ -196,6 +196,12 @@ class FuelstatApi
     public function postFillup(array $data): array { return $this->request('POST', '/fillups', $data); }
     public function patchFillup(string $fillupId, array $data): array { return $this->request('PATCH', '/fillups/' . rawurlencode($fillupId), $data); }
     public function deleteFillup(string $fillupId): array { return $this->request('DELETE', '/fillups/' . rawurlencode($fillupId)); }
+    /** Tachostand prüfen, ohne zu speichern (Warnungen wie beim Speichern, #51) */
+    public function checkOdometer(string $vehicleId, int $km, string $datum, ?string $ausnahmeId = null): array
+    {
+        $q = array_filter(['odometerKm' => $km, 'at' => $datum, 'excludeId' => $ausnahmeId], fn($v) => $v !== null && $v !== '');
+        return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/odometer-check?' . http_build_query($q));
+    }
     public function getVehicleStats(string $vehicleId): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/stats'); }
     /** Verbrauch, Mengen und CO₂ je Einheit (#82) */
     public function getVehicleConsumption(string $vehicleId): array { return $this->request('GET', '/vehicles/' . rawurlencode($vehicleId) . '/consumption'); }

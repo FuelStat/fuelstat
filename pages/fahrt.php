@@ -64,17 +64,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         exit;
     } catch (Throwable $e) {
         if ($e->getMessage() === 'conflict') {
-            // Konflikt (#266): aktuellen Stand zeigen statt der eigenen Eingabe, sonst scheitert das nächste Speichern wieder
+            // Konflikt (#266): neuer Stand für das nächste Speichern, die eigenen Eingaben bleiben im Formular
             $fehler = KONFLIKT_TEXT;
             $fahrt = $api->getTrip($fahrtId);
         } else {
             $fehler = $fehlertexte[$e->getMessage()] ?? fehlerText($e);
-            $fahrt = array_merge($fahrt, [
-                'start_place' => $_POST['startort'] ?? '', 'end_place' => $_POST['zielort'] ?? '', 'note' => $_POST['notiz'] ?? '',
-                'purpose' => $_POST['zweck'] ?? 'private', 'odometer_start' => $_POST['tachostand_start'] ?? '',
-                'odometer_end' => $_POST['tachostand_ende'] ?? '', 'distance_km' => $_POST['gefahrene_km'] ?? '',
-            ]);
         }
+        $fahrt = array_merge($fahrt, [
+            'start_place' => $_POST['startort'] ?? '', 'end_place' => $_POST['zielort'] ?? '', 'note' => $_POST['notiz'] ?? '',
+            'purpose' => $_POST['zweck'] ?? 'private', 'odometer_start' => $_POST['tachostand_start'] ?? '',
+            'odometer_end' => $_POST['tachostand_ende'] ?? '', 'distance_km' => $_POST['gefahrene_km'] ?? '',
+        ]);
     }
 }
 

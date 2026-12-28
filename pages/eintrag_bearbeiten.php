@@ -113,6 +113,7 @@ if ($type === 'entry') {
     <?php
     $tachoAusnahmeId = $eintrag_id;
     include '../includes/tacho_pruefung.php';
+    echo konfliktEingabenSkript('eintragFormular');
     include '../includes/footer.php';
     exit;
 }
@@ -182,11 +183,11 @@ $bearbeitbar = isset($eintrag['filled_at']) && strtotime($eintrag['filled_at']) 
                 <label class="form-label fw-semibold" for="tachostand">Tachostand (km)</label>
                 <input type="number" class="form-control form-control-lg" id="tachostand" name="tachostand" min="0" step="1" inputmode="numeric" pattern="[0-9]*"
                        value="<?= $tachostand !== null ? (int)$tachostand : '' ?>" placeholder="fehlt, kann leer bleiben">
-                <?php if ($tachoGeschaetzt): ?>
-                    <!-- Bleibt der Wert unverändert, bleibt er als Schätzung markiert -->
-                    <input type="hidden" name="tachostand_geschaetzt_wert" value="<?= (int)$tachostand ?>">
-                    <div class="form-text text-warning-emphasis">Geschätzter Wert. Bitte durch den echten Tachostand ersetzen.</div>
-                <?php endif; ?>
+                <!-- Schätzung (#41): zählt nicht für den Verbrauch; hier ein- und ausschaltbar wie in den Apps -->
+                <div class="form-check form-switch mt-2">
+                    <input class="form-check-input" type="checkbox" role="switch" id="tachostand_geschaetzt" name="tachostand_geschaetzt" value="1" <?= $tachoGeschaetzt ? 'checked' : '' ?>>
+                    <label class="form-check-label" for="tachostand_geschaetzt">Nur geschätzt <span class="text-body-secondary">(zählt nicht für den Verbrauch)</span></label>
+                </div>
             </div>
             <div class="col-12 col-sm-5">
                 <label class="form-label fw-semibold" for="datum">Datum</label>
@@ -311,4 +312,5 @@ window.addEventListener('DOMContentLoaded', () => {
 <?php
 $tachoAusnahmeId = $eintrag_id;
 include '../includes/tacho_pruefung.php';
+echo konfliktEingabenSkript('eintragFormular');
 include '../includes/footer.php'; ?>

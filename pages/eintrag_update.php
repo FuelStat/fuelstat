@@ -47,6 +47,9 @@ if ($type === 'entry') {
         $_SESSION['success_message'] = (['trip' => 'Fahrt', 'odometer' => 'Kilometerstand'][$art] ?? 'Ausgabe') . ' aktualisiert.';
     } catch (Throwable $e) {
         $_SESSION['error_message'] = eintragFehlerText($e);
+        if ($e->getMessage() === 'conflict') {
+            konfliktEingabenMerken('eintragFormular', $_POST);
+        }
         header('Location: eintrag_bearbeiten.php?id=' . rawurlencode($eintrag_id) . '&fahrzeug_id=' . rawurlencode($fahrzeug_id) . '&type=entry');
         exit;
     }
@@ -55,11 +58,10 @@ if ($type === 'entry') {
 }
 
 $datum = $_POST['datum'] ?? '';
-// Leer = Tachostand fehlt (#41); ein unveränderter geschätzter Wert bleibt als Schätzung markiert
+// Leer = Tachostand fehlt (#41); „Nur geschätzt“ markiert den Wert als Schätzung (zählt nicht für den Verbrauch)
 $tachoEingabe = trim((string)($_POST['tachostand'] ?? ''));
 $tachostand = $tachoEingabe !== '' ? (int)$tachoEingabe : null;
-$tachoGeschaetzt = $tachostand !== null && isset($_POST['tachostand_geschaetzt_wert'])
-    && (int)$_POST['tachostand_geschaetzt_wert'] === $tachostand;
+$tachoGeschaetzt = $tachostand !== null && !empty($_POST['tachostand_geschaetzt']);
 // Fehlt Menge oder Gesamtpreis, aus dem Preis pro Einheit berechnen; leer wird nie still zu 0
 $werte = mengeUndKostenAusFormular($_POST);
 if ($werte['fehler'] !== null) {
@@ -100,8 +102,9 @@ try {
     $_SESSION['error_message'] = $e->getMessage() === 'fillup_edit_window_expired'
         ? 'Tank- und Ladevorgänge können nur innerhalb von 14 Tagen bearbeitet werden. Ältere Einträge kannst du löschen und neu anlegen.'
         : eintragFehlerText($e);
-    // Konflikt (#266): zurück ins Formular, das jetzt den aktuellen Stand zeigt
+    // Konflikt (#266): zurück ins Formular mit dem aktuellen Stand und den eigenen Eingaben
     if ($e->getMessage() === 'conflict') {
+        konfliktEingabenMerken('eintragFormular', $_POST);
         header('Location: eintrag_bearbeiten.php?id=' . rawurlencode($eintrag_id) . '&fahrzeug_id=' . rawurlencode($fahrzeug_id) . '&type=fillup');
         exit;
     }

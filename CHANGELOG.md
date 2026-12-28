@@ -7,6 +7,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Neu
+- Anonyme Besucherzählung der öffentlichen Seiten (Startseite, Ratgeber, Anmelden), ohne Cookies und ohne IP-Adressen, mit einer selbst betriebenen GoatCounter-Instanz; Seiten nach der Anmeldung werden nicht gezählt. Die Datenschutzerklärung beschreibt sie.
 - Biazu gibt es jetzt auch als Android-App (Beta, zum Installieren von GitHub). Die Webseite verlinkt sie auf der Startseite, in den häufigen Fragen und unter „Über Biazu“.
 
 ### Technik

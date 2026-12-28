@@ -98,6 +98,9 @@ server {
         fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
         fastcgi_param HTTPS on;
         fastcgi_param FUELSTAT_API_BASE_URL http://127.0.0.1:3000/api/v1;
+        # Optional: anonyme Besucherzählung der öffentlichen Seiten mit einer eigenen GoatCounter-Instanz
+        # (Zähladresse, endet auf /count). Leer oder weggelassen: keine Zählung. Datenschutzerklärung nennt sie dann.
+        # fastcgi_param FUELSTAT_GOATCOUNTER https://statistik.example.de/count;
         # Optional: anderer Name als „Biazu“ (wie APP_NAME in infra/.env)
         # fastcgi_param APP_NAME Biazu;
         fastcgi_pass unix:/run/php/php8.4-fpm.sock;

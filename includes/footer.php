@@ -228,5 +228,12 @@
   }
 </script>
 
+<?php
+// Anonyme Besucherzählung (GoatCounter), nur auf öffentlichen Seiten, also abgemeldet; ohne Einstellung leer
+require_once __DIR__ . '/statistik.php';
+if (empty($angemeldet)) {
+    echo statistikSkript();
+}
+?>
 </body>
 </html>

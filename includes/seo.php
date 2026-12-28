@@ -168,7 +168,7 @@ if (!function_exists('willkommenFragen')) {
             ["Für welche Fahrzeuge eignet sich $app?", "Für Benziner, Diesel, Gas, Elektroautos und Plug-in-Hybride. Bei Hybriden erfasst du Tanken und Laden am selben Fahrzeug, $app rechnet den Verbrauch je Energieart."],
             ["Gibt es eine App fürs Handy?", "Ja. Für Android gibt es eine eigene App als Beta, zum Installieren von GitHub (https://github.com/FuelStat/fuelstat-android/releases/latest). Auf dem iPhone läuft $app im Browser und lässt sich wie eine App auf den Home-Bildschirm legen; eine eigene iPhone-App ist in Arbeit."],
             ["Kann ich meine Daten aus einer anderen App übernehmen?", "Ja. Tankfüllungen und Ausgaben lassen sich per CSV importieren, zum Beispiel aus Excel oder Spritmonitor. Exportieren kannst du jederzeit als CSV oder PDF-Bericht."],
-            ["Wer sieht meine Daten?", "Nur du. $app zeigt keine Werbung, nutzt kein Tracking und gibt nichts an Analysedienste weiter. Andere sehen ein Fahrzeug nur, wenn du es bewusst mit ihnen teilst."],
+            ["Wer sieht meine Daten?", "Nur du. $app zeigt keine Werbung, verfolgt dich nicht über andere Seiten hinweg und gibt nichts an fremde Analysedienste weiter. Andere sehen ein Fahrzeug nur, wenn du es bewusst mit ihnen teilst."],
             ["Hieß $app früher anders?", "Ja, bis Dezember 2026 hieß $app " . UMBENENNUNG_ALTER_NAME . ". Konten und Daten sind gleich geblieben."],
         ];
     }

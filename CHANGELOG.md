@@ -6,6 +6,8 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-12-28
+
 ### Neu
 - Android-App: Links aus Bestätigungs- und Passwort-Mails öffnen direkt die App, und Anmelden mit Passkey funktioniert in der App. Auf Android-Geräten bietet die Webseite nach einem solchen Link außerdem „In der Biazu-App fortsetzen“ an (#194).
 - Anonyme Besucherzählung der öffentlichen Seiten (Startseite, Ratgeber, Anmelden), ohne Cookies und ohne IP-Adressen, mit einer selbst betriebenen GoatCounter-Instanz; Seiten nach der Anmeldung werden nicht gezählt. Die Datenschutzerklärung beschreibt sie. Gezählt wird mit dem Seitennamen vor dem Pfad (`biazu.de/…`), damit sich mehrere Webseiten eine GoatCounter-Site teilen können. Seiten aus Mail-Links (mit Token) werden nicht gezählt, die eigene Seite nie als Herkunft.
@@ -13,7 +15,7 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ### Technik
 - `GET /.well-known/assetlinks.json` (Digital Asset Links) für die Android-App, und Passkeys nehmen die Herkunft `android:apk-key-hash:…` der eingetragenen Apps an; Einstellung `ANDROID_APPS`, Standard ist die offizielle App (#194).
-- Mindest-App-Version für Android: 0.2.0 (`GET /health`, `apps.android`); ältere Entwicklungsstände bekommen 426 `app_update_required`.
+- Mindest-App-Version für Android: 0.2.0 (`GET /health`, `apps.android`); ältere Entwicklungsstände bekommen 426 `app_update_required`. Empfohlen ist 0.2.1 (neue App-ID `de.biazu.app`, nur sie kann App Links und Passkeys); 0.2.0 zeigt deshalb den Hinweis auf das Update.
 
 ## [0.16.2] - 2026-12-28
 
@@ -328,7 +330,8 @@ Erste Version mit Versionsnummer: alles, was Fuelstat bis zu diesem Stand kann.
 - Automatische Tests (PHP und API) und Prüfung der YAML-Dateien bei jedem Pull Request
 - Datensicherung mit Verschlüsselung und Wiederherstellungsprobe
 
-[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.16.2...HEAD
+[Unreleased]: https://github.com/FuelStat/fuelstat/compare/v0.17.0...HEAD
+[0.17.0]: https://github.com/FuelStat/fuelstat/compare/v0.16.2...v0.17.0
 [0.16.2]: https://github.com/FuelStat/fuelstat/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/FuelStat/fuelstat/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/FuelStat/fuelstat/compare/v0.15.0...v0.16.0

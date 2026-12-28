@@ -8,6 +8,8 @@ Was beim Ausrollen einer Version zu tun ist, soweit es über `sudo infra/ausroll
 
 ## [Unreleased]
 
+- **Mindest-App-Version Android 0.2.0.** Erst ausrollen, wenn auf allen eigenen Android-Geräten die App 0.2.0 oder neuer installiert ist; ältere Entwicklungsstände bekommen danach 426 und zeigen den Hinweis zum Aktualisieren.
+
 ## [0.16.2] - 2026-12-28
 
 ## [0.16.1] - 2026-12-25

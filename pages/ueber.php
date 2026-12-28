@@ -20,7 +20,7 @@ $b = require __DIR__ . '/../includes/betreiber.php';
     </ul>
 
     <h2 class="h5 mt-4">Offener Quellcode</h2>
-    <p>Der Quellcode von Web-App und Schnittstelle ist offen (Lizenz AGPL 3.0) und liegt auf <a href="https://github.com/FuelStat/fuelstat" rel="noopener">GitHub</a>. Wer mag, kann <?= appNameHtml() ?> auch auf dem eigenen Server betreiben. Die Apps für iOS und Android sind in Arbeit.</p>
+    <p>Der Quellcode von Web-App und Schnittstelle ist offen (Lizenz AGPL 3.0) und liegt auf <a href="https://github.com/FuelStat/fuelstat" rel="noopener">GitHub</a>. Wer mag, kann <?= appNameHtml() ?> auch auf dem eigenen Server betreiben. Die <a href="https://github.com/FuelStat/fuelstat-android/releases/latest" rel="noopener">Android-App</a> gibt es als Beta zum Installieren von GitHub, die App fürs iPhone ist in Arbeit.</p>
 
     <h2 class="h5 mt-4">Was kostet <?= appNameHtml() ?>?</h2>
     <p>Während der Beta ist <?= appNameHtml() ?> kostenlos, mit allen Funktionen. Was danach gilt, steht rechtzeitig vorher in den <a href="neuigkeiten.php">Neuigkeiten</a>.</p>

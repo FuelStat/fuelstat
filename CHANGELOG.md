@@ -6,6 +6,12 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Neu
+- Biazu gibt es jetzt auch als Android-App (Beta, zum Installieren von GitHub). Die Webseite verlinkt sie auf der Startseite, in den häufigen Fragen und unter „Über Biazu“.
+
+### Technik
+- Mindest-App-Version für Android: 0.2.0 (`GET /health`, `apps.android`); ältere Entwicklungsstände bekommen 426 `app_update_required`.
+
 ## [0.16.2] - 2026-12-28
 
 ### Verbessert

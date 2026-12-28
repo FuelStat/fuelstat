@@ -143,7 +143,7 @@ if (!function_exists('ratgeberArtikel')) {
 <caption class="visually-hidden">' . APP_NAME . ', Spritmonitor, Fuelio und Excel im Vergleich</caption>
 <thead><tr><th>Merkmal</th><th>' . $app . '</th><th>Spritmonitor</th><th>Fuelio</th><th>Excel-Tabelle</th></tr></thead>
 <tbody>
-<tr><th scope="row">Nutzen auf</th><td>Browser auf Computer und Handy, als App installierbar; iPhone-App in Arbeit</td><td>Website, Apps für iPhone und Android</td><td>App für Android und iPhone</td><td>Computer; am Handy mühsam</td></tr>
+<tr><th scope="row">Nutzen auf</th><td>Browser auf Computer und Handy, als App installierbar; Android-App (Beta); iPhone-App in Arbeit</td><td>Website, Apps für iPhone und Android</td><td>App für Android und iPhone</td><td>Computer; am Handy mühsam</td></tr>
 <tr><th scope="row">Kosten</th><td>In der Beta kostenlos; danach ein kostenloser Tarif und Plus mit mehr Funktionen</td><td>Kostenlos; werbefrei in der App für einmalig 0,99 €</td><td>Kostenlos; Pro als Abo</td><td>Office-Lizenz, oder kostenlos mit LibreOffice bzw. Google Tabellen</td></tr>
 <tr><th scope="row">Werbung</th><td>Keine, auch kein Tracking</td><td>Ja, ohne Kauf</td><td>Ja, in der kostenlosen Version</td><td>Keine</td></tr>
 <tr><th scope="row">Daten liegen</th><td>In deinem Konto auf dem Server; auf Wunsch auf deinem eigenen Server (Open Source)</td><td>In deinem Konto bei Spritmonitor</td><td>Auf dem Handy, Sicherung in iCloud bzw. Google Drive</td><td>In deiner Datei</td></tr>

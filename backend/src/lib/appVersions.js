@@ -11,7 +11,9 @@ const APP_VERSIONS = {
   // iOS 0.2.2: kommt mit der Archivierung von Fahrzeugen (409 vehicle_archived, Status, Archiv), den Bauteil-Terminen und den
   // neuen Feldern von 0.13.0 zurecht; ältere Apps zeigen archivierte Fahrzeuge als normale und scheitern beim Erfassen
   ios: { minimum: '0.2.2', recommended: '0.2.2' },
-  android: { minimum: null, recommended: null }
+  // Android 0.2.0: erste veröffentlichte Version (FuelStat/fuelstat-android, Tag v0.2.0, 28.12.2026); ältere gab es nur als
+  // Entwicklungsstand. Sie versteht Seiten, Gerätesitzungen, Archiv, 202 bei der Registrierung und 409 conflict.
+  android: { minimum: '0.2.0', recommended: '0.2.0' }
 };
 
 // Erste App-Version, die die Registrierung ohne Token versteht (#141: 202, Konto erst nach dem Link aus der Mail).

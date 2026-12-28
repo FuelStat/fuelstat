@@ -164,7 +164,7 @@ endif;
             <div class="d-flex flex-wrap gap-2 mt-2">
                 <?php if (($fz['role'] ?? 'owner') !== 'owner'): ?><span class="fs-label"><i class="fas fa-users me-1" aria-hidden="true"></i>Geteilt von <?= htmlspecialchars((string)($fz['owner_name'] ?? '')) ?></span><?php endif; ?>
                 <?php if ($tachoFehlt > 0): ?>
-                <a class="badge text-bg-warning text-decoration-none" href="<?= htmlspecialchars($seite('eintraege')) ?>"><i class="fas fa-gauge-high" aria-hidden="true"></i><?= $tachoFehlt === 1 ? '1 Tachostand fehlt' : $tachoFehlt . ' Tachostände fehlen' ?></a>
+                <a class="badge text-bg-warning text-decoration-none" href="<?= htmlspecialchars(fahrzeugSeite('eintraege', $vid, ['ohne_km' => 1])) ?>"><i class="fas fa-gauge-high" aria-hidden="true"></i><?= $tachoFehlt === 1 ? '1 Tachostand fehlt' : $tachoFehlt . ' Tachostände fehlen' ?></a>
                 <?php endif; ?>
             </div>
             <?php endif; ?>

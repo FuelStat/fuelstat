@@ -85,11 +85,13 @@ try {
 }
 
 $tachoAusnahmeId = $eintrag_id;
+// Echter Tachostand vorhanden: Seite zum Korrigieren (z. B. Tippfehler), sonst zum Nachtragen
+$korrigieren = isset($eintrag['odometer_km']) && empty($eintrag['odometer_estimated']);
 include '../includes/header.php';
 ?>
 
 <div class="container mt-4 mt-lg-5" style="max-width: 36rem;">
-    <h1 class="h3">Tachostand nachtragen</h1>
+    <h1 class="h3"><?= $korrigieren ? 'Tachostand korrigieren' : 'Tachostand nachtragen' ?></h1>
     <p class="text-body-secondary">
         <?= htmlspecialchars($begriffe['vorgang']) ?> <?= $datum ? 'vom ' . date('d.m.Y', strtotime($datum)) : 'ohne Datum' ?>:
         <?= number_format($menge, 2, ',', '.') ?> <?= einheitKurz($einheit) ?>,
@@ -103,6 +105,7 @@ include '../includes/header.php';
         <input type="hidden" name="tachostand_geschaetzt" id="tachostand_geschaetzt" value="">
         <label for="tachostand" class="form-label">Tachostand (km)</label>
         <input type="number" class="form-control form-control-lg" id="tachostand" name="tachostand" min="0" step="1" inputmode="numeric" required autofocus
+               value="<?= $korrigieren ? (int)$eintrag['odometer_km'] : '' ?>"
                placeholder="<?= !empty($eintrag['odometer_estimated']) && isset($eintrag['odometer_km']) ? 'bisher geschätzt: ' . number_format((int)$eintrag['odometer_km'], 0, ',', '.') : '' ?>">
         <div class="form-text">
             <?php if ($davor !== null || $danach !== null): ?>

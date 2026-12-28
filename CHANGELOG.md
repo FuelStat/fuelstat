@@ -7,6 +7,8 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Verbessert
+- Bei Tank- und Ladevorgängen, die älter als 14 Tage sind, lässt sich der Tachostand jetzt auch korrigieren, nicht nur nachtragen, wenn er fehlte oder geschätzt war. So war es in der API schon immer erlaubt, und die Android-App kann es auch.
+- Der Hinweis „Tachostand fehlt“ auf Start öffnet die Einträge gefiltert auf die betroffenen Tankfüllungen; der Filter „Ohne Tachostand“ lässt sich dort mit Art, Jahr und Suche kombinieren (#187).
 - Ändern zwei Geräte oder Fenster denselben Eintrag, überschreibt das spätere Speichern die andere Änderung nicht mehr unbemerkt. Biazu meldet den Konflikt und zeigt den aktuellen Stand (#266).
 - Fahrzeuge ohne eigenes Foto zeigen ein ruhiges Bild in den Farben von Biazu statt des bisherigen Platzhalters.
 - Die Startseite zeigt Bilder der App mit Beispieldaten: Start, Tanken erfassen, Verbrauch und Gesamtkosten, passend zur hellen oder dunklen Darstellung (#247).

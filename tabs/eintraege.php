@@ -10,6 +10,8 @@ $jahr = isset($_GET['jahr']) && $_GET['jahr'] !== '' ? (int)$_GET['jahr'] : null
 $artZuTyp = ['tanken' => 'fuel', 'laden' => 'charge', 'ausgabe' => 'expense', 'fahrt' => 'trip', 'km' => 'odometer'];
 $filterArt = isset($artZuTyp[$_GET['art'] ?? '']) ? (string)$_GET['art'] : '';
 $suche = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 100);
+// Nur Tank-/Ladevorgänge ohne echten Tachostand (#187), z. B. vom Hinweis „Tachostand fehlt“ auf Start
+$ohneKm = ($_GET['ohne_km'] ?? '') === '1';
 $seite = max(1, (int)($_GET['seite'] ?? 1));
 $nur = in_array($_GET['nur'] ?? '', ['liste', 'zeilen'], true) ? $_GET['nur'] : '';
 $proSeite = 50;
@@ -18,12 +20,14 @@ $ladeFehler = false;
 try {
     $liste = $api->getTimeline($fahrzeug_id, [
         'page' => $seite, 'per_page' => $proSeite, 'type' => $artZuTyp[$filterArt] ?? null, 'year' => $jahr, 'q' => $suche,
+        'missing_odometer' => $ohneKm ? 1 : null,
     ]);
 } catch (Throwable $e) {
     $ladeFehler = true;
     $liste = ['data' => [], 'pagination' => ['has_more' => false, 'total' => 0], 'months' => [], 'years' => [], 'kinds' => []];
 }
 $jahrListe = $liste['years'] ?? [];
+$fehlendeKm = (int)($liste['missingOdometer'] ?? 0);
 $monatsSummen = array_column($liste['months'] ?? [], 'total', 'month');
 $weitere = !empty($liste['pagination']['has_more']);
 $eintraege = [];
@@ -142,14 +146,14 @@ $zeigeMonate = function () use ($eintraege, $monatsSummen, $artVon, $euro, $fuel
 };
 
 // Nur die Liste (Filter, Suche) bzw. nur weitere Zeilen (nächste Seite)
-$zeigeListe = function () use ($zeigeMonate, $eintraege, $weitere, $jahr, $filterArt, $suche, $ladeFehler, $liste, $darfErfassen, $fahrzeug_id) { ?>
+$zeigeListe = function () use ($zeigeMonate, $eintraege, $weitere, $jahr, $filterArt, $suche, $ohneKm, $ladeFehler, $liste, $darfErfassen, $fahrzeug_id) { ?>
     <?php if ($ladeFehler): ?>
       <div class="alert alert-warning zustand-fehler" role="alert">
         <span>Das hat gerade nicht geklappt. Versuche es gleich noch einmal.</span>
         <a class="btn btn-secondary btn-sm" href="">Erneut versuchen</a>
       </div>
     <?php elseif (empty($eintraege)): ?>
-      <?php if ($filterArt !== '' || $suche !== ''): ?>
+      <?php if ($filterArt !== '' || $suche !== '' || $ohneKm): ?>
       <div class="leer-filter">
         <p class="text-body-secondary mb-2">Keine Einträge für diesen Filter<?= $jahr !== null ? ' in ' . $jahr : '' ?>.</p>
         <button type="button" class="btn btn-secondary btn-sm" data-filter-zuruecksetzen>Zurücksetzen</button>
@@ -257,6 +261,9 @@ $filterArten = array_filter([
     <?php foreach ($filterArten as $art => $name): ?>
       <button type="button" class="chip <?= $filterArt === $art ? 'active' : '' ?>" data-art="<?= $art ?>" aria-pressed="<?= $filterArt === $art ? 'true' : 'false' ?>"><?= $name ?></button>
     <?php endforeach; ?>
+    <?php if ($fehlendeKm > 0 || $ohneKm): ?>
+      <button type="button" class="chip <?= $ohneKm ? 'active' : '' ?>" data-ohne-km aria-pressed="<?= $ohneKm ? 'true' : 'false' ?>"><i class="fas fa-gauge-high me-1" aria-hidden="true"></i>Ohne Tachostand<?= $fehlendeKm > 0 ? ' (' . $fehlendeKm . ')' : '' ?></button>
+    <?php endif; ?>
   </div>
 
   <div id="eintragListe" aria-busy="false"><?php $zeigeListe(); ?></div>
@@ -269,7 +276,8 @@ $filterArten = array_filter([
   if (!bereich) return;
   var liste = document.getElementById('eintragListe');
   var suche = document.getElementById('eintragSuche');
-  var zustand = { art: <?= json_encode($filterArt) ?>, q: suche.value, seite: 1 };
+  var zustand = { art: <?= json_encode($filterArt) ?>, q: suche.value, ohneKm: <?= json_encode($ohneKm) ?>, seite: 1 };
+  var ohneKmKnopf = bereich.querySelector('#artFilter [data-ohne-km]');
   var anfrage = 0;
 
   function url(nur, seite) {
@@ -277,6 +285,7 @@ $filterArten = array_filter([
     if (bereich.dataset.jahr) p.set('jahr', bereich.dataset.jahr);
     if (zustand.art) p.set('art', zustand.art);
     if (zustand.q) p.set('q', zustand.q);
+    if (zustand.ohneKm) p.set('ohne_km', '1');
     return 'reiter.php?' + p.toString();
   }
   var Z = window.fsZustand;
@@ -330,7 +339,9 @@ $filterArten = array_filter([
     if (!event.target.closest('[data-filter-zuruecksetzen]')) return;
     zustand.art = '';
     zustand.q = '';
+    zustand.ohneKm = false;
     suche.value = '';
+    if (ohneKmKnopf) { ohneKmKnopf.classList.remove('active'); ohneKmKnopf.setAttribute('aria-pressed', 'false'); }
     bereich.querySelectorAll('#artFilter [data-art]').forEach(function (k) {
       k.classList.toggle('active', k.dataset.art === '');
       k.setAttribute('aria-pressed', k.dataset.art === '' ? 'true' : 'false');
@@ -347,6 +358,13 @@ $filterArten = array_filter([
       });
       neuLaden();
     });
+  });
+  // „Ohne Tachostand“ lässt sich mit Art, Jahr und Suche kombinieren
+  if (ohneKmKnopf) ohneKmKnopf.addEventListener('click', function () {
+    zustand.ohneKm = !zustand.ohneKm;
+    ohneKmKnopf.classList.toggle('active', zustand.ohneKm);
+    ohneKmKnopf.setAttribute('aria-pressed', zustand.ohneKm ? 'true' : 'false');
+    neuLaden();
   });
   var warten;
   suche.addEventListener('input', function () {

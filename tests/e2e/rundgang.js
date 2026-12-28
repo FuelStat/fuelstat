@@ -538,6 +538,38 @@ async function ablaeufe4(browser, d) {
   await page.goto(BASE + `pages/eintrag_bearbeiten.php?type=fillup&id=${alt.id}&fahrzeug_id=${d.benziner.id}`);
   const gesperrt = await page.locator('fieldset[disabled]').count();
   pruefe(wo, gesperrt > 0 && (await page.content()).includes('älter als 14 Tage'), 'alter Eintrag lässt sich bearbeiten');
+
+  // Den Tachostand darf man auch nach 14 Tagen korrigieren (wie in der API und der Android-App)
+  wo = 'Ablauf Tachostand korrigieren nach 14 Tagen';
+  const korrigieren = page.locator('a:has-text("Tachostand korrigieren"), a:has-text("Tachostand nachtragen")');
+  pruefe(wo + ' Link', await korrigieren.count() === 1, 'kein Link zum Korrigieren des Tachostands');
+  if (await korrigieren.count()) {
+    await Promise.all([page.waitForNavigation(), korrigieren.first().click()]);
+    const neu = Number(alt.odometer_km) + 1;
+    await page.fill('#tachostand', String(neu));
+    await Promise.all([page.waitForNavigation(), page.click('form button[type=submit]')]);
+    const nachher = (await api('GET', `/fillups/${alt.id}`, { token: d.besitzer.token })).odometer_km;
+    pruefe(wo, Number(nachher) === neu, `Tachostand ${nachher} statt ${neu}`);
+    await api('PATCH', `/fillups/${alt.id}`, { token: d.besitzer.token, body: { odometerKm: Number(alt.odometer_km) } });
+  }
+
+  // Hinweis „Tachostand fehlt“ führt zur gefilterten Liste (#187)
+  wo = 'Ablauf Filter ohne Tachostand';
+  const ohne = await api('POST', '/fillups', { token: d.besitzer.token, body: { vehicleId: d.benziner.id, odometerKm: null, amount: 30, totalCostEur: 52, filledAt: tageZurueck(1) } });
+  await page.goto(BASE + `index.php?fahrzeug=${d.benziner.id}`);
+  const hinweisKm = page.locator('a.badge:has-text("Tachostand fehlt"), a.badge:has-text("Tachostände fehlen")');
+  pruefe(wo + ' Hinweis', await hinweisKm.count() === 1, 'kein Hinweis „Tachostand fehlt“ auf Start');
+  if (await hinweisKm.count()) {
+    await Promise.all([page.waitForNavigation(), hinweisKm.first().click()]);
+    const zeilen = await page.locator('#eintragListe .eintrag-zeile').count();
+    const knopf = page.locator('#artFilter [data-ohne-km]');
+    pruefe(wo, zeilen === 1 && (await knopf.getAttribute('aria-pressed')) === 'true', `${zeilen} Zeilen, Filter ${await knopf.getAttribute('aria-pressed').catch(() => 'fehlt')}`);
+    // Filter ausschalten zeigt wieder alle
+    await knopf.click();
+    await page.waitForTimeout(800);
+    pruefe(wo + ' aus', (await page.locator('#eintragListe .eintrag-zeile').count()) > 1, 'nach dem Ausschalten nicht wieder alle Einträge');
+  }
+  await api('DELETE', `/fillups/${ohne.id}`, { token: d.besitzer.token });
   await ctx.close();
 
   // Mitfahrer: kein „Betrieb“; Einladungs-Hinweis für ein eingeladenes Konto

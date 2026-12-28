@@ -156,11 +156,9 @@ $bearbeitbar = isset($eintrag['filled_at']) && strtotime($eintrag['filled_at']) 
     <h1 class="h3 d-none d-lg-block mb-3" id="titel"><?= $begriffe['vorgang'] ?> bearbeiten</h1>
     <?php if (!$bearbeitbar): ?>
         <div class="alert alert-info">
-            Dieser Eintrag ist älter als 14 Tage und kann nicht mehr geändert werden.
-            Bei Bedarf kannst du ihn löschen und neu anlegen.
-            <?php if ($tachostand === null || $tachoGeschaetzt): ?>
-                Den Tachostand kannst du trotzdem <a href="tachostand_nachtragen.php?id=<?= urlencode($eintrag_id) ?>&amp;fahrzeug_id=<?= urlencode($fahrzeug_id) ?>">nachtragen</a>.
-            <?php endif; ?>
+            Dieser Eintrag ist älter als 14 Tage. Ändern kannst du nur noch den Tachostand, alles andere nicht mehr;
+            bei Bedarf kannst du den Eintrag löschen und neu anlegen.
+            <a class="d-inline-block mt-1" href="tachostand_nachtragen.php?id=<?= urlencode($eintrag_id) ?>&amp;fahrzeug_id=<?= urlencode($fahrzeug_id) ?>"><?= ($tachostand === null || $tachoGeschaetzt) ? 'Tachostand nachtragen' : 'Tachostand korrigieren' ?></a>
         </div>
     <?php endif; ?>
     <form method="post" action="eintrag_update.php" id="eintragFormular">

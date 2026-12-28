@@ -6,6 +6,9 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 
 ## [Unreleased]
 
+### Neu
+- Auf Android-Geräten weist ein kleiner Hinweis oben auf die Android-App hin; er lässt sich wegklicken. Eine eigene Seite erklärt in vier Schritten, wie du die App installierst.
+
 ## [0.17.0] - 2026-12-28
 
 ### Neu

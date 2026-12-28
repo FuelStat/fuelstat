@@ -638,13 +638,79 @@ async function ablaeufe4(browser, d) {
   await ctx.close();
 }
 
+// Android-App (Beta): Hinweis nur auf Android, wegklickbar, nie mit dem Cookie-Hinweis; Installationsseite nur für Android
+async function android(browser, d) {
+  const pruefe = (w, ok, was) => { if (!ok) melde(w, was); geprueft.push(w); };
+  const UA = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36';
+  let wo = 'Android';
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA });
+  const page = await ctx.newPage();
+  beobachte(page, () => wo);
+
+  wo = 'Android Hinweis mit offenem Cookie-Hinweis';
+  await page.goto(BASE + 'index.php');
+  pruefe(wo, !(await page.locator('#androidHinweis').isVisible()), 'Hinweis steht neben dem Cookie-Hinweis');
+  await page.locator('#cookieHinweisOk').click();
+
+  wo = 'Android Hinweis';
+  await page.goto(BASE + 'index.php');
+  pruefe(wo, await page.locator('#androidHinweis').isVisible(), 'Hinweis fehlt auf Android');
+  // Hier mit Content-Security-Policy (Nonce des Hinweis-Skripts); axe läuft unten in einem eigenen Kontext
+  await pruefeSeite(page, wo, { axe: false });
+  await page.locator('#androidHinweis a:has-text("Installieren")').click();
+  await page.waitForLoadState('load');
+
+  wo = 'Android Installationsseite';
+  pruefe(wo, /pages\/android\.php$/.test(page.url()), `Installieren führt zu ${page.url()}`);
+  const robots = await page.locator('meta[name="robots"]').getAttribute('content');
+  pruefe(wo + ' noindex', /noindex/.test(robots || ''), `robots: ${robots}`);
+  const href = await page.locator('a:has-text("App herunterladen")').getAttribute('href');
+  pruefe(wo + ' Download', /releases\/download\/v\d+\.\d+\.\d+\/biazu-\d+\.\d+\.\d+\.apk$/.test(href || ''), `Download-Link ${href}`);
+  pruefe(wo + ' ohne Hinweis', !(await page.locator('#androidHinweis').count()), 'Hinweis steht auf der Installationsseite');
+  await pruefeSeite(page, wo, { axe: false });
+
+  wo = 'Android Hinweis schließen';
+  await page.goto(BASE + 'index.php');
+  await page.locator('#androidHinweisZu').click();
+  await page.reload();
+  pruefe(wo, !(await page.locator('#androidHinweis').isVisible()), 'Hinweis kommt nach dem Schließen wieder');
+
+  wo = 'Android angemeldet';
+  await page.evaluate(() => localStorage.removeItem('biazu-android-hinweis'));
+  await anmelden(page, d.besitzer);
+  pruefe(wo, await page.locator('#androidHinweis').isVisible(), 'Hinweis fehlt nach der Anmeldung');
+  await ctx.close();
+
+  // Barrierefreiheit (axe braucht bypassCSP)
+  const axeCtx = await browser.newContext({ viewport: { width: 390, height: 844 }, userAgent: UA, bypassCSP: true });
+  await axeCtx.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+  const axePage = await axeCtx.newPage();
+  for (const pfad of ['index.php', 'pages/android.php']) {
+    wo = 'Android axe ' + pfad;
+    await axePage.goto(BASE + pfad);
+    await pruefeSeite(axePage, wo);
+  }
+  await axeCtx.close();
+
+  // Andere Geräte: kein Hinweis, die Installationsseite leitet auf den Start
+  for (const [name, ua] of [['iPhone', 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148'], ['Computer', undefined]]) {
+    wo = `Android-Seite auf ${name}`;
+    const c = await browser.newContext({ userAgent: ua });
+    await c.addInitScript(() => { try { localStorage.setItem('biazu-cookie-hinweis', '1'); } catch (e) {} });
+    const p = await c.newPage();
+    await p.goto(BASE + 'pages/android.php');
+    pruefe(wo, !/android\.php/.test(p.url()) && !(await p.locator('#androidHinweis').count()), `bleibt auf ${p.url()} bzw. zeigt den Hinweis`);
+    await c.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch();
   try {
     const d = await testdaten();
     // NUR=ablaeufe3 (kommagetrennt) führt nur einzelne Teile aus, zum schnellen Prüfen beim Entwickeln
     const nur = (process.env.NUR || '').split(',').filter(Boolean);
-    for (const [n, f] of Object.entries({ rundgang, ablaeufe, ablaeufe2, ablaeufe3, ablaeufe4 })) {
+    for (const [n, f] of Object.entries({ rundgang, ablaeufe, ablaeufe2, ablaeufe3, ablaeufe4, android })) {
       if (!nur.length || nur.includes(n)) await f(browser, d);
     }
   } catch (e) {

@@ -1085,9 +1085,10 @@ function tarifNamen(): array
 }
 
 /**
- * Knopf zurück in die iOS-App (#175), nur wenn der Link aus einer Mail mit quelle=app kommt. Er erscheint per Skript
- * nur auf iPhone/iPad (eine Webseite kann nicht prüfen, ob die App installiert ist; ein fuelstat://-Link ohne App
- * ergäbe in Safari eine Fehlermeldung). $pfad z. B. 'email-bestaetigt' oder 'reset-password', $query zusätzliche Werte.
+ * Knopf zurück in die App (#175, Android #194), nur wenn der Link aus einer Mail mit quelle=app kommt. Er erscheint per
+ * Skript nur auf iPhone/iPad und Android (eine Webseite kann nicht prüfen, ob die App installiert ist; ein
+ * fuelstat://-Link ohne App ergäbe eine Fehlermeldung). Auf Android öffnet biazu.de Mail-Links über App Links
+ * (assetlinks.json) meist schon selbst in der App; der Knopf hilft bei selbst gehosteten Servern. $pfad z. B. 'email-bestaetigt' oder 'reset-password', $query zusätzliche Werte.
  */
 function appKnopf(string $pfad, string $text, array $query = [], string $klassen = 'btn btn-primary w-100'): string
 {
@@ -1096,9 +1097,9 @@ function appKnopf(string $pfad, string $text, array $query = [], string $klassen
     }
     global $baseUrl;
     $ziel = 'fuelstat://' . $pfad . '?' . http_build_query($query + ['server' => rtrim((string)$baseUrl, '/')]);
-    return '<a class="' . htmlspecialchars($klassen) . ' d-none" data-nur-ios href="' . htmlspecialchars($ziel) . '">'
+    return '<a class="' . htmlspecialchars($klassen) . ' d-none" data-nur-app href="' . htmlspecialchars($ziel) . '">'
         . '<i class="fas fa-mobile-screen" aria-hidden="true"></i>' . htmlspecialchars($text) . '</a>'
-        . '<script nonce="' . htmlspecialchars(cspNonce()) . '">(function(){var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);'
-        . 'if(!ios)return;var zeigen=function(){document.querySelectorAll("[data-nur-ios]").forEach(function(a){a.classList.remove("d-none");});};'
+        . '<script nonce="' . htmlspecialchars(cspNonce()) . '">(function(){var ua=navigator.userAgent,app=/iPad|iPhone|iPod|Android/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);'
+        . 'if(!app)return;var zeigen=function(){document.querySelectorAll("[data-nur-app]").forEach(function(a){a.classList.remove("d-none");});};'
         . 'if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",zeigen);else zeigen();})();</script>';
 }

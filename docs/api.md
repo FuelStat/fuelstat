@@ -874,6 +874,10 @@ Anmelden mit Face ID, Fingerabdruck, Windows Hello oder Sicherheitsschlüssel (W
 
 **Apps:** Native Passkeys auf iOS brauchen Associated Domains (`webcredentials:`), also das kostenpflichtige Apple-Programm; bis dahin nutzt die iOS-App Passwort und 2FA.
 
+**Android (#194):** Der Credential Manager prüft `/.well-known/assetlinks.json` auf der Domain der Relying Party und meldet als Herkunft `android:apk-key-hash:<base64url des SHA-256-Fingerabdrucks>` statt einer https-Adresse. Beides entsteht aus `ANDROID_APPS` in `infra/.env` (`paket=fingerabdruck`, kommagetrennt; Standard: die offizielle App `de.biazu.app`). Die API erlaubt diese Herkünfte zusätzlich zu `WEBAUTHN_ORIGINS`, sodass die offizielle App auch mit selbst gehosteten Servern Passkeys nutzen kann (nginx muss die Datei an die API weiterleiten, siehe `infra/nginx/fuelstat.conf.example`).
+
+`GET /.well-known/assetlinks.json` (außerhalb von `/api/v1`, öffentlich) liefert je Paket eine Aussage mit `delegate_permission/common.handle_all_urls` (App Links: Mail-Links auf `/pages/email_bestaetigen.php` und `/pages/passwort_zuruecksetzen.php` öffnen die App, wenn sie diese Domain kennt; die offizielle App kennt nur biazu.de) und `delegate_permission/common.get_login_creds` (Passkeys und gespeicherte Anmeldedaten). Mit `ANDROID_APPS=aus` 404.
+
 ## Tachostand-Prüfung
 
 `POST`/`PATCH` auf `/fillups` und `/entries` speichern immer, liefern aber `warnings` mit, wenn der Tachostand unplausibel wirkt (z. B. nach einem Tippfehler; ein Tachotausch bleibt möglich):

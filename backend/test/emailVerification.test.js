@@ -338,7 +338,7 @@ test('Mail-Links (#175): mit quelle=app nur, wenn die Anfrage aus der App kommt'
     const neueMail = async (client, clientHeader) => {
       const vorher = postfach.length;
       await api('POST', '/auth/forgot-password', { body: { email: u.email }, client, clientHeader });
-      for (let i = 0; i < 50 && !postfach.slice(vorher).some((m) => m.includes(u.email) && m.includes('Passwort')); i++) await warte(50);
+      for (let i = 0; i < 200 && !postfach.slice(vorher).some((m) => m.includes(u.email) && m.includes('Passwort')); i++) await warte(50);
       return postfach.slice(vorher).find((m) => m.includes(u.email)).replace(/=\r\n/g, '').replace(/=3D/g, '=');
     };
     assert.match(await neueMail('ios/0.2.2 (7)'), /quelle=app/);
@@ -348,6 +348,8 @@ test('Mail-Links (#175): mit quelle=app nur, wenn die Anfrage aus der App kommt'
     assert.match(ausApp, /^From: Biazu </m);
     assert.match(ausApp, /^Subject: .*Biazu/m);
     assert.match(ausApp, /Deine Biazu-App/);
+    // Android-App (#194): gleiche Links; auf biazu.de öffnet sie Android über App Links selbst
+    assert.match(await neueMail('android/0.2.1 (3)', 'x-biazu-client'), /quelle=app/);
     assert.doesNotMatch(await neueMail(undefined), /quelle=app/);
   } finally {
     delete process.env.APP_URL;

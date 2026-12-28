@@ -104,7 +104,7 @@ include '../includes/header.php';
               <button type="submit" class="btn btn-primary">Konto anlegen</button>
             </form>
           <?php elseif ($erfolg && in_array($_POST['aktion'] ?? '', ['', 'registrierung'], true)): ?>
-            <?php // Bestätigung aus der iOS-App angestoßen (#175): zurück in die App, auf iPhone/iPad ?>
+            <?php // Bestätigung aus einer App angestoßen (#175, #194): zurück in die App, auf iPhone/iPad und Android ?>
             <?php if (($knopf = appKnopf('email-bestaetigt', 'Zurück zur ' . APP_NAME . '-App', [], 'btn btn-primary mb-2')) !== ''): ?><div><?= $knopf ?></div><?php endif; ?>
             <a class="btn <?= $knopf !== '' ? 'btn-outline-primary' : 'btn-primary' ?>" href="<?= htmlspecialchars($baseUrl) ?><?= $angemeldetHier ? 'index.php' : 'pages/login.php' ?>"><?= $angemeldetHier ? 'Weiter zu ' . appNameHtml() : 'Zur Anmeldung' ?></a>
           <?php else: ?>

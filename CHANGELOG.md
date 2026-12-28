@@ -7,10 +7,12 @@ Kategorien je Version: **Neu**, **Verbessert**, **Behoben**, **Sicherheit**, **T
 ## [Unreleased]
 
 ### Neu
+- Android-App: Links aus Bestätigungs- und Passwort-Mails öffnen direkt die App, und Anmelden mit Passkey funktioniert in der App. Auf Android-Geräten bietet die Webseite nach einem solchen Link außerdem „In der Biazu-App fortsetzen“ an (#194).
 - Anonyme Besucherzählung der öffentlichen Seiten (Startseite, Ratgeber, Anmelden), ohne Cookies und ohne IP-Adressen, mit einer selbst betriebenen GoatCounter-Instanz; Seiten nach der Anmeldung werden nicht gezählt. Die Datenschutzerklärung beschreibt sie. Gezählt wird mit dem Seitennamen vor dem Pfad (`biazu.de/…`), damit sich mehrere Webseiten eine GoatCounter-Site teilen können. Seiten aus Mail-Links (mit Token) werden nicht gezählt, die eigene Seite nie als Herkunft.
 - Biazu gibt es jetzt auch als Android-App (Beta, zum Installieren von GitHub). Die Webseite verlinkt sie auf der Startseite, in den häufigen Fragen und unter „Über Biazu“.
 
 ### Technik
+- `GET /.well-known/assetlinks.json` (Digital Asset Links) für die Android-App, und Passkeys nehmen die Herkunft `android:apk-key-hash:…` der eingetragenen Apps an; Einstellung `ANDROID_APPS`, Standard ist die offizielle App (#194).
 - Mindest-App-Version für Android: 0.2.0 (`GET /health`, `apps.android`); ältere Entwicklungsstände bekommen 426 `app_update_required`.
 
 ## [0.16.2] - 2026-12-28

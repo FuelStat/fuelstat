@@ -9,6 +9,7 @@ process.env.NOTIFICATIONS_ENABLED = 'false';
 process.env.APP_URL = 'https://fuelstat.test';
 delete process.env.WEBAUTHN_RP_ID;
 delete process.env.WEBAUTHN_ORIGINS;
+delete process.env.ANDROID_APPS;
 delete process.env.PLAN_LIMITS_ENABLED;
 delete process.env.EMAIL_VERIFICATION;
 
@@ -114,13 +115,54 @@ test.after(async () => {
 });
 
 test('Konfiguration: Relying Party aus APP_URL, nur HTTPS oder localhost', () => {
-  assert.deepEqual(passkeys.config({ APP_URL: 'https://tanken.example.de/' }), { rpID: 'tanken.example.de', origins: ['https://tanken.example.de'] });
-  assert.deepEqual(passkeys.config({ APP_URL: 'http://localhost:8099' }), { rpID: 'localhost', origins: ['http://localhost:8099'] });
+  assert.deepEqual(passkeys.config({ APP_URL: 'https://tanken.example.de/', ANDROID_APPS: 'aus' }), { rpID: 'tanken.example.de', origins: ['https://tanken.example.de'] });
+  assert.deepEqual(passkeys.config({ APP_URL: 'http://localhost:8099', ANDROID_APPS: 'aus' }), { rpID: 'localhost', origins: ['http://localhost:8099'] });
   assert.equal(passkeys.config({ APP_URL: 'http://tanken.example.de' }), null);
   assert.equal(passkeys.config({ APP_URL: 'http://127.0.0.1:8099' }), null);
   assert.equal(passkeys.config({}), null);
-  assert.deepEqual(passkeys.config({ APP_URL: 'https://a.example.de', WEBAUTHN_RP_ID: 'example.de', WEBAUTHN_ORIGINS: 'https://a.example.de, https://b.example.de/' }),
+  assert.deepEqual(passkeys.config({ APP_URL: 'https://a.example.de', WEBAUTHN_RP_ID: 'example.de', WEBAUTHN_ORIGINS: 'https://a.example.de, https://b.example.de/', ANDROID_APPS: 'aus' }),
     { rpID: 'example.de', origins: ['https://a.example.de', 'https://b.example.de'] });
+});
+
+test('Android-App (#194): assetlinks.json und Passkey-Herkunft aus ANDROID_APPS', async () => {
+  const android = require('../src/lib/androidApps');
+  // Standard: offizielle App, Herkunft = base64url des Fingerabdrucks
+  assert.deepEqual(android.androidApps({}), [{ package: 'de.biazu.app', fingerprints: ['6ca0b62a17b08de46b6c0110d6657b5030d85f4ac3f7b911e3194e57a5cbe124'] }]);
+  assert.deepEqual(passkeys.config({ APP_URL: 'https://biazu.example' }).origins,
+    ['https://biazu.example', 'android:apk-key-hash:bKC2KhewjeRrbAEQ1mV7UDDYX0rD97kR4xlOV6XL4SQ']);
+  // Mehrere Pakete, Doppelpunkt-Schreibweise, doppelte und ungültige Einträge
+  const fp2 = 'AB:'.repeat(31) + 'AB';
+  assert.deepEqual(android.androidApps({ ANDROID_APPS: `de.biazu.app=${'11'.repeat(32)}, de.biazu.app.debug=${fp2}, de.biazu.app=${'11'.repeat(32)}, kaputt=12, de.x.y=zz` }),
+    [{ package: 'de.biazu.app', fingerprints: ['11'.repeat(32)] }, { package: 'de.biazu.app.debug', fingerprints: ['ab'.repeat(32)] }]);
+  assert.deepEqual(android.androidApps({ ANDROID_APPS: 'aus' }), []);
+  assert.deepEqual(passkeys.config({ APP_URL: 'https://biazu.example', ANDROID_APPS: 'aus' }).origins, ['https://biazu.example']);
+
+  const r = await fetch(`${base.replace(/\/api\/v1$/, "")}/.well-known/assetlinks.json`);
+  assert.equal(r.status, 200);
+  assert.match(r.headers.get('content-type'), /application\/json/);
+  const links = await r.json();
+  assert.deepEqual(links, [{
+    relation: ['delegate_permission/common.handle_all_urls', 'delegate_permission/common.get_login_creds'],
+    target: { namespace: 'android_app', package_name: 'de.biazu.app',
+      sha256_cert_fingerprints: ['6C:A0:B6:2A:17:B0:8D:E4:6B:6C:01:10:D6:65:7B:50:30:D8:5F:4A:C3:F7:B9:11:E3:19:4E:57:A5:CB:E1:24'] }
+  }]);
+});
+
+test('Passkey aus der Android-App (Herkunft android:apk-key-hash)', async () => {
+  const k = await konto();
+  const a = authenticator({ origin: 'android:apk-key-hash:bKC2KhewjeRrbAEQ1mV7UDDYX0rD97kR4xlOV6XL4SQ' });
+  const o = await api('POST', '/auth/passkeys/register/options', { token: k.token, body: { currentPassword: 'Passwort123' } });
+  const neu = await api('POST', '/auth/passkeys/register', { token: k.token, body: { challengeId: o.body.challengeId, response: a.create(o.body.options), name: 'Pixel' } });
+  assert.equal(neu.status, 201, JSON.stringify(neu.body));
+  const lo = await api('POST', '/auth/passkeys/login/options', { body: {} });
+  const login = await api('POST', '/auth/passkeys/login', { body: { challengeId: lo.body.challengeId, response: a.get(lo.body.options) } });
+  assert.equal(login.status, 200, JSON.stringify(login.body));
+  assert.equal(login.body.user.email, k.email);
+  // Fremde App (anderer Fingerabdruck) wird abgelehnt
+  const fremd = authenticator({ origin: 'android:apk-key-hash:' + Buffer.alloc(32, 7).toString('base64url') });
+  const o2 = await api('POST', '/auth/passkeys/register/options', { token: k.token, body: { currentPassword: 'Passwort123' } });
+  const neu2 = await api('POST', '/auth/passkeys/register', { token: k.token, body: { challengeId: o2.body.challengeId, response: fremd.create(o2.body.options) } });
+  assert.notEqual(neu2.status, 201);
 });
 
 test('Health meldet passkeys_enabled', async () => {
